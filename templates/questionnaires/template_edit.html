@@ -218,6 +218,7 @@
                         {% if q.block %}<span class="badge badge-ghost whitespace-nowrap" title="Bloque del catálogo">{{ q.block.name }}</span>{% endif %}
                         {% if q.target_level %}<span class="badge badge-ghost whitespace-nowrap" title="Nivel de dominio objetivo">{{ q.get_target_level_display }}</span>{% endif %}
                         {% if is_ownership and not q.is_weighted %}<span class="badge badge-soft badge-warning whitespace-nowrap" title="Se califica pero no mueve la calificación">No pondera</span>{% endif %}
+                        {% if is_ownership and q.allow_comment %}<span class="badge badge-ghost whitespace-nowrap" title="Quien evalúa puede dejar un comentario opcional">Con comentarios</span>{% endif %}
                       </div>
                       {% if q.block %}<p class="mt-1 text-sm text-base-content/60"><span class="font-medium">Skills:</span> {{ q.skills|join:" · " }}</p>{% endif %}
                       {% if q.text %}<p class="mt-2 text-base text-base-content/70 whitespace-pre-line">{{ q.text }}</p>{% endif %}
@@ -272,6 +273,8 @@
                       {% for value, label in mastery_choices %}<option value="{{ value }}" {% if q.target_level == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
                     </select></div>
                   <label class="md:col-span-2 flex items-center gap-2 text-base"><input type="checkbox" name="is_weighted" class="checkbox" {% if q.is_weighted %}checked{% endif %}> Pondera (desmárcala si solo se califica, sin mover la calificación)</label>
+                  <input type="hidden" name="comment_fields" value="1">
+                  <label class="md:col-span-2 flex items-center gap-2 text-base"><input type="checkbox" name="allow_comment" class="checkbox" {% if q.allow_comment %}checked{% endif %}> Permite comentarios (quien evalúa puede dejar un comentario opcional en esta pregunta)</label>
                   {% endif %}
                   <div class="md:col-span-2"><label class="fieldset-legend" for="q{{ q.id }}-ac">Criterio de aceptación</label><textarea id="q{{ q.id }}-ac" name="acceptance_criteria" rows="3" class="textarea w-full">{{ q.acceptance_criteria }}</textarea></div>
                   <div><label class="fieldset-legend" for="q{{ q.id }}-del">Entregable</label><textarea id="q{{ q.id }}-del" name="deliverable" rows="2" class="textarea w-full">{{ q.deliverable }}</textarea></div>
@@ -315,6 +318,8 @@
                 {% for value, label in mastery_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
               </select>
               <label class="md:col-span-2 flex items-center gap-2 text-base"><input type="checkbox" name="is_weighted" class="checkbox" checked> Pondera</label>
+              <input type="hidden" name="comment_fields" value="1">
+              <label class="md:col-span-2 flex items-center gap-2 text-base"><input type="checkbox" name="allow_comment" class="checkbox"> Permite comentarios</label>
             </div>
             {% endif %}
             <label class="fieldset-legend" for="add-ac-{{ section.id }}">Criterio de aceptación (opcional)</label>

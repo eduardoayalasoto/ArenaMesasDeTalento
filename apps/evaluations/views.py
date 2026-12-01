@@ -444,13 +444,21 @@ def ownership_autosave(request, pk):
     question = get_object_or_404(
         Question, pk=payload.get("question"), section__template=evaluation.template
     )
-    is_na = bool(payload.get("is_na"))
-    value = None if is_na else payload.get("value")
-
-    OwnershipAnswer.objects.update_or_create(
-        evaluation=evaluation, question=question,
-        defaults={"value": value, "is_na": is_na},
-    )
+    if "comment" in payload and "value" not in payload and "is_na" not in payload:
+        # Solo el comentario: no toca la calificación y solo aplica si la pregunta lo permite.
+        if not question.allow_comment:
+            return JsonResponse({"ok": False, "error": "Esta pregunta no admite comentarios."}, status=400)
+        OwnershipAnswer.objects.update_or_create(
+            evaluation=evaluation, question=question,
+            defaults={"comment": str(payload.get("comment") or "").strip()[:2000]},
+        )
+    else:
+        is_na = bool(payload.get("is_na"))
+        value = None if is_na else payload.get("value")
+        OwnershipAnswer.objects.update_or_create(
+            evaluation=evaluation, question=question,
+            defaults={"value": value, "is_na": is_na},
+        )
     answered, total, average = _progress(evaluation)
     return JsonResponse({
         "ok": True, "answered": answered, "total": total,

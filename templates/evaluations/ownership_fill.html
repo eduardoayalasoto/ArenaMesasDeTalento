@@ -289,6 +289,19 @@
                     </label>
                   {% endfor %}
                 </div>
+                {% if question.allow_comment %}
+                  {% if answers_editable %}
+                    <label class="fieldset-legend mt-4" for="comment-{{ question.id }}">Comentario <span class="text-base-content/60 font-normal">(opcional)</span></label>
+                    <textarea id="comment-{{ question.id }}" rows="2" maxlength="2000" class="textarea w-full"
+                              placeholder="Agrega contexto a tu respuesta."
+                              @change="saveComment({{ question.id }}, $event.target.value)">{{ ans.comment }}</textarea>
+                  {% elif ans.comment %}
+                    <div class="mt-4 rounded-lg bg-base-200 px-3 py-2">
+                      <p class="text-sm font-medium text-base-content/70">Comentario</p>
+                      <p class="text-base text-base-content whitespace-pre-line">{{ ans.comment }}</p>
+                    </div>
+                  {% endif %}
+                {% endif %}
               </div>
             </div>
           </div>
@@ -391,6 +404,21 @@
           const data = await r.json();
           if (data.ok) { this.answered = data.answered; this.total = data.total; this.average = data.average; this.categories = data.categories || []; this.touched = true; }
           else { Alpine.store('ui').notify('No se pudo guardar la respuesta.', 'error'); }
+        } catch (e) { Alpine.store('ui').notify('Sin conexión. Reintenta en un momento.', 'warning'); }
+        finally { this.saving = false; }
+      },
+      // Comentario opcional de una pregunta: se guarda aparte, sin tocar la calificación.
+      async saveComment(question, comment) {
+        this.saving = true;
+        try {
+          const r = await fetch(this.url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': this.csrf },
+            body: JSON.stringify({ question, comment, reason: this.reason }),
+          });
+          const data = await r.json();
+          if (data.ok) { this.touched = true; }
+          else { Alpine.store('ui').notify('No se pudo guardar el comentario.', 'error'); }
         } catch (e) { Alpine.store('ui').notify('Sin conexión. Reintenta en un momento.', 'warning'); }
         finally { this.saving = false; }
       },

@@ -201,6 +201,10 @@ class Question(models.Model):
     )
     allow_na = models.BooleanField("permite N/A", default=True)
     is_required = models.BooleanField("obligatoria", default=True)
+    allow_comment = models.BooleanField(
+        "permite comentarios", default=False,
+        help_text="Si se activa, quien evalúa puede dejar un comentario opcional en esta pregunta.",
+    )
     # Campos del checklist de actividades (spec 007); opcionales, se muestran en "Ver criterio".
     acceptance_criteria = models.TextField("criterio de aceptación", blank=True)
     deliverable = models.TextField("entregable", blank=True)

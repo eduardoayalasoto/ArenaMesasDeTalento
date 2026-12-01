@@ -113,6 +113,7 @@ class OwnershipAnswer(models.Model):
     )
     value = models.PositiveSmallIntegerField("valor", null=True, blank=True)
     is_na = models.BooleanField("no aplica", default=False)
+    comment = models.TextField("comentario", blank=True)
 
     class Meta:
         verbose_name = "respuesta de Ownership"

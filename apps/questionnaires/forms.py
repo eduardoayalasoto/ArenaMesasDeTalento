@@ -141,11 +141,12 @@ class QuestionForm(forms.ModelForm):
     class Meta:
         model = Question
         fields = ["title", "text", "section", "category", "block", "target_level", "is_weighted",
-                  *Question.CHECKLIST_FIELDS]
+                  "allow_comment", *Question.CHECKLIST_FIELDS]
         labels = {
             "block": "Bloque del catálogo",
             "target_level": "Nivel de dominio objetivo",
             "is_weighted": "Pondera",
+            "allow_comment": "Permite comentarios",
             "title": "Título",
             "text": "Descripción",
             "section": "Sección",
@@ -163,6 +164,7 @@ class QuestionForm(forms.ModelForm):
             "block": forms.Select(attrs={"class": "select w-full"}),
             "target_level": forms.Select(attrs={"class": "select w-full"}),
             "is_weighted": forms.CheckboxInput(attrs={"class": "checkbox"}),
+            "allow_comment": forms.CheckboxInput(attrs={"class": "checkbox"}),
             "text": forms.Textarea(attrs={"class": _TEXTAREA, "rows": 2}),
             **{
                 name: forms.Textarea(attrs={"class": _TEXTAREA, "rows": 2})
@@ -195,6 +197,10 @@ class QuestionForm(forms.ModelForm):
         else:
             for name in ("category", "block", "target_level", "is_weighted"):
                 self.fields.pop(name, None)
+        # El interruptor de comentarios solo se toca si el formulario lo trae (marca `comment_fields`):
+        # un guardado que no lo incluye no apaga el campo (un checkbox ausente equivale a «apagado»).
+        if self.is_bound and self.data.get("comment_fields") != "1":
+            self.fields.pop("allow_comment", None)
 
     def clean_section(self):
         # Sin sección en el envío, una pregunta existente se queda donde está (nunca queda sin sección).
