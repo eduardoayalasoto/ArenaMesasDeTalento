@@ -59,7 +59,7 @@
   --color-base-100: oklch(100% 0 0);
   --color-base-200: oklch(93% 0 0);
   --color-base-300: oklch(86% 0 0);
-  --color-base-content: oklch(35.519% 0.032 262.988);
+  --color-base-content: oklch(24% 0.035 262.988);
   /* Paleta oficial de Arena (design kit, ../arena-os/DESIGN_KIT.md §1, 2026-10-28 a pedido
      del usuario: el verde menta no daba contraste). primary = morado secondary-700,
      secondary = navy primary-800; estados con los 700 del kit. Contraste AA con texto blanco. */
@@ -144,8 +144,8 @@
      vuelve a diferenciar cuerpo/títulos más adelante, pero hoy son
      idénticas a propósito. PT Sans se deja vendorizada sin referenciar
      (ver static/vendor/VERSIONS.md) por si se revierte esta decisión. */
-  --font-heading: "Quicksand", "Nunito", sans-serif;
-  --font-sans: "Quicksand", "Nunito", sans-serif;
+  --font-heading: "Inter", "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
 
   /* Escala tipográfica (DESIGN_SYSTEM.md Sección 2). `--text-sm` vuelve a
      11px (2026-09-23, a pedido explícito: "el menú y el paragraph...
@@ -225,6 +225,17 @@
   /* Neutral: intencionalmente NO se sobreescribe --color-gray-* — se
      usa la escala gray por defecto de Tailwind. */
 
+  /* Contraste de texto (2026-11-30, a pedido del usuario: la letra se veía muy clara sobre el fondo).
+     Escala gray de Tailwind desplazada un paso más oscuro SOLO en tema claro: el texto secundario
+     (gray-400/500/600) pasa de ~2.5–4.6:1 a >=4.8:1 (AA) sobre blanco. Se restaura el valor original
+     en `html.dark` (ver @layer base) para no apagar el texto sobre fondo oscuro. 100–300 no se tocan
+     (bordes/divisores). */
+  --color-gray-400: #6b7280;
+  --color-gray-500: #4b5563;
+  --color-gray-600: #374151;
+  --color-gray-700: #1f2937;
+  --color-gray-800: #111827;
+
   /* Elevación — tokens propios (independientes de daisyUI), usados por
      componentes que necesitan más sombra que shadow-sm. */
   --shadow-elevation-2:
@@ -242,6 +253,14 @@
 }
 
 @layer base {
+  /* Restaura la escala gray original en tema oscuro (ver nota de contraste en @theme). */
+  html.dark {
+    --color-gray-400: #9ca3af;
+    --color-gray-500: #6b7280;
+    --color-gray-600: #4b5563;
+    --color-gray-700: #374151;
+    --color-gray-800: #1f2937;
+  }
   /* Foco visible obligatorio (DESIGN_SYSTEM.md Sección 8). */
   :focus-visible {
     outline: 2px solid var(--color-primary-700);
