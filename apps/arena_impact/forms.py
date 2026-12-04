@@ -149,10 +149,9 @@ AI_MODELS = [
 ]
 
 
-class ParametersForm(forms.Form):
-    """Pantalla «Configuración». `help_text` de cada campo = texto del tooltip (ícono info) de la pantalla."""
+class AIConfigForm(forms.Form):
+    """Modelo y clave de la IA. Se guarda solo (htmx) al cambiar cualquiera de los campos."""
 
-    # --- IA ---
     ai_model = forms.ChoiceField(required=False, choices=AI_MODELS, label="Modelo de IA", help_text=(
         "Modelo de Claude que lee los avisos de justificación. Haiku es el más rápido y barato y alcanza para esta tarea; "
         "Sonnet y Opus son más precisos pero más costosos. La IA solo interpreta texto: nunca decide asistencias ni calificaciones."))
@@ -162,6 +161,26 @@ class ParametersForm(forms.Form):
         "Déjala vacía para conservar la actual."))
     ai_clear_key = forms.BooleanField(required=False, label="Quitar la clave guardada", help_text=(
         "Borra la clave guardada en la plataforma. Sin clave, los avisos de justificación quedan «por interpretar» hasta que captures otra."))
+
+    def __init__(self, *args, current_model: str = "", **kwargs):
+        super().__init__(*args, **kwargs)
+        if current_model and current_model not in dict(AI_MODELS):  # modelo del entorno: no se pierde
+            self.fields["ai_model"].choices = [*AI_MODELS, (current_model, current_model)]
+        self.fields.pop("ai_clear_key", None)
+        _style(self)
+
+    def clean_ai_model(self):
+        return self.cleaned_data.get("ai_model") or DEFAULT_AI_MODEL
+
+    def clean_ai_api_key(self):
+        key = (self.cleaned_data.get("ai_api_key") or "").strip()
+        if key and not key.startswith("sk-ant-"):
+            raise forms.ValidationError("La clave de Anthropic empieza con «sk-ant-». Revisa que pegaste la completa.")
+        return key
+
+
+class ParametersForm(forms.Form):
+    """Pantalla «Configuración». `help_text` de cada campo = texto del tooltip (ícono info) de la pantalla."""
 
     # --- Estados de asistencia ---
     present_threshold_pct = forms.DecimalField(label="Presente desde (%)", min_value=0, max_value=100, help_text=(
@@ -223,29 +242,23 @@ class ParametersForm(forms.Form):
     note = forms.CharField(required=False, max_length=300, label="Motivo del cambio", help_text=(
         "Una frase que queda en el historial de versiones para explicar por qué cambiaron las reglas. Recomendado cuando modificas los parámetros de asistencia."))
 
-    def __init__(self, *args, current_model: str = "", **kwargs):
+    def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for key, label in REASONS:
             self.fields[f"reason_{key}"] = forms.BooleanField(required=False, label=label)
-        if current_model and current_model not in dict(AI_MODELS):  # modelo del entorno: no se pierde
-            self.fields["ai_model"].choices = [*AI_MODELS, (current_model, current_model)]
         _style(self)
         # Los checkbox de lista (cuentas excluidas) y los radio se pintan a mano en la plantilla.
         self.fields["score_method"].widget.attrs.pop("class", None)
         self.fields["excluded_user_ids"].widget.attrs.pop("class", None)
 
     @classmethod
-    def initial_from(cls, params, ai_status) -> dict:
+    def initial_from(cls, params) -> dict:
         data = dict(params)
-        data["ai_model"] = ai_status["model"] or DEFAULT_AI_MODEL
         scores = {int(b[1]): round(float(b[0]) * 100) for b in params["bands"]}
         data["band_2_pct"], data["band_3_pct"], data["band_4_pct"] = scores.get(2, 50), scores.get(3, 75), scores.get(4, 90)
         for key, _label in REASONS:
             data[f"reason_{key}"] = params["reasons"].get(key, {}).get("justifies", True)
         return data
-
-    def clean_ai_model(self):
-        return self.cleaned_data.get("ai_model") or DEFAULT_AI_MODEL
 
     def clean(self):
         data = super().clean()

@@ -275,6 +275,11 @@ def export(request):
 
 # --- Configuración -------------------------------------------------------------------------------
 
+def _ai_panel_response(request, form, *, toast=None):
+    resp = render(request, "arena_impact/_ai_panel.html", {"ai": ai_cfg.status(), "ai_form": form})
+    return _toast(resp, *toast) if toast else resp
+
+
 @login_required
 @requires(MANAGE)
 def settings_page(request):
@@ -284,24 +289,23 @@ def settings_page(request):
     from apps.arena_impact.models import ImpactParameterSet
 
     params, row = ap.current()
-    status = ai_cfg.status()
     if request.method == "POST":
-        form = f.ParametersForm(request.POST, current_model=status["model"])
+        form = f.ParametersForm(request.POST)
         if form.is_valid():
             values = form.to_values(dict(params))
-            ai_cfg.save(api_key=form.cleaned_data["ai_api_key"], model=form.cleaned_data["ai_model"],
-                        clear_key=form.cleaned_data["ai_clear_key"], user=request.user)
             if values != dict(params):
                 ap.create_version(values, user=request.user, note=form.cleaned_data["note"])
                 n = ap.recompute_open_periods(actor=request.user)
-                messages.success(request, f"Configuración guardada (nueva versión de reglas). Se recalcularon {n} celda(s) de periodos abiertos.")
+                messages.success(request, f"Reglas guardadas (nueva versión). Se recalcularon {n} celda(s) de periodos abiertos.")
             else:
-                messages.success(request, "Configuración guardada.")
+                messages.info(request, "No hubo cambios en las reglas.")
             return redirect("app_settings")
     else:
-        form = f.ParametersForm(initial=f.ParametersForm.initial_from(params, status), current_model=status["model"])
+        form = f.ParametersForm(initial=f.ParametersForm.initial_from(params))
+    status = ai_cfg.status()
     return render(request, "arena_impact/settings.html", {
         "page_title": "Configuración", "form": form, "row": row, "ai": status,
+        "ai_form": f.AIConfigForm(initial={"ai_model": status["model"]}, current_model=status["model"]),
         "versions": ImpactParameterSet.objects.select_related("created_by")[:8],
         "reasons": [form[f"reason_{k}"] for k, _ in f.REASONS],
         "excluded_count": len(form["excluded_user_ids"].value() or []),
@@ -311,9 +315,37 @@ def settings_page(request):
 @login_required
 @require_POST
 @requires(MANAGE)
+def settings_ai(request):
+    """Guardado automático (htmx) del modelo y la clave de la IA; responde el panel ya actualizado."""
+    current = ai_cfg.status()
+    form = f.AIConfigForm(request.POST, current_model=current["model"])
+    if not form.is_valid():
+        return _ai_panel_response(request, form, toast=("Revisa la clave de la IA.", "error"))
+    new_key, model = form.cleaned_data["ai_api_key"], form.cleaned_data["ai_model"]
+    ai_cfg.save(api_key=new_key, model=model, user=request.user)
+    msg = "Clave de la IA guardada." if new_key else "Modelo de la IA guardado."
+    fresh = f.AIConfigForm(initial={"ai_model": model}, current_model=model)
+    return _ai_panel_response(request, fresh, toast=(msg, "success"))
+
+
+@login_required
+@require_POST
+@requires(MANAGE)
+def settings_ai_clear(request):
+    from django.contrib import messages
+    from django.shortcuts import redirect
+
+    ai_cfg.save(model=ai_cfg.status()["model"], clear_key=True, user=request.user)
+    messages.success(request, "Se quitó la clave guardada en la plataforma.")
+    return redirect("app_settings")
+
+
+@login_required
+@require_POST
+@requires(MANAGE)
 def settings_preview(request):
     params, _row = ap.current()
-    form = f.ParametersForm(request.POST, current_model=ai_cfg.status()["model"])
+    form = f.ParametersForm(request.POST)
     if not form.is_valid():
         return render(request, "arena_impact/_preview.html", {"errors": form.errors})
     preview = ap.preview_impact(form.to_values(dict(params)))

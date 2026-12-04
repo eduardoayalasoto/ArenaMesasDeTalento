@@ -16,6 +16,8 @@ urlpatterns = [
     path("arena-learn/", include("apps.learning.urls")),
     path("impacto-arena/", include("apps.arena_impact.urls")),
     path("configuracion/", arena_impact_views.settings_page, name="app_settings"),
+    path("configuracion/ia/", arena_impact_views.settings_ai, name="app_settings_ai"),
+    path("configuracion/ia/quitar/", arena_impact_views.settings_ai_clear, name="app_settings_ai_clear"),
     path("configuracion/vista-previa/", arena_impact_views.settings_preview, name="app_settings_preview"),
 ]
 

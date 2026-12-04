@@ -6,6 +6,15 @@
     <p class="text-base-content/75">Ajustes del sistema. Pasa el cursor sobre <i data-lucide="info" class="w-4 h-4 inline align-text-bottom" aria-hidden="true"></i> para ver qué hace cada campo.</p>
   </div>
 
+  <div class="space-y-6 mb-6">
+    {# ---------------- Inteligencia artificial ---------------- #}
+  <section class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-5">
+    <h3 class="text-lg font-semibold flex items-center gap-2"><i data-lucide="sparkles" class="w-5 h-5" aria-hidden="true"></i> Inteligencia artificial</h3>
+    <p class="text-base-content/75 mb-4">Lee los avisos de justificación de la Junta Semanal. Solo interpreta texto: las asistencias y calificaciones las decide el sistema.</p>
+    {% include "arena_impact/_ai_panel.html" %}
+  </section>
+  </div>
+
   <form method="post" id="settings-form" class="space-y-6">
     {% csrf_token %}
     {% if form.errors %}
@@ -16,22 +25,6 @@
         </ul>
       {% endcallout %}
     {% endif %}
-
-    {# ---------------- Inteligencia artificial ---------------- #}
-    <section class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-5">
-      <h3 class="text-lg font-semibold flex items-center gap-2"><i data-lucide="sparkles" class="w-5 h-5" aria-hidden="true"></i> Inteligencia artificial</h3>
-      <p class="text-base-content/75 mb-4">Lee los avisos de justificación de la Junta Semanal. Solo interpreta texto: las asistencias y calificaciones las decide el sistema.</p>
-      {% if ai.has_key %}
-        {% callout "success" cls="mb-4" %}Hay una clave activa (termina en …{{ ai.last4 }}, origen: {{ ai.source }}). Para cambiarla, captura otra abajo.{% endcallout %}
-      {% else %}
-        {% callout "warning" cls="mb-4" %}Aún no hay clave de API. Mientras falte, las justificaciones quedan «por interpretar».{% endcallout %}
-      {% endif %}
-      <div class="grid sm:grid-cols-2 gap-x-4">
-        {% include "arena_impact/_param_field.html" with field=form.ai_model %}
-        {% include "arena_impact/_param_field.html" with field=form.ai_api_key %}
-      </div>
-      {% if ai.has_key and ai.source == "panel" %}{% include "arena_impact/_param_field.html" with field=form.ai_clear_key %}{% endif %}
-    </section>
 
     {# ---------------- Impacto Arena: asistencia ---------------- #}
     <div class="pt-2">
@@ -136,13 +129,14 @@
       <h4 class="font-semibold mb-3 flex items-center gap-2"><i data-lucide="database" class="w-4 h-4" aria-hidden="true"></i> Datos y bitácora</h4>
       {% include "arena_impact/_param_field.html" with field=form.purge_files_on_close %}
       <div class="mt-3">{% include "arena_impact/_param_field.html" with field=form.note %}</div>
-      <div class="flex flex-wrap items-center gap-3 mt-2">
-        {% include "components/_button.html" with variant="primary" label="Guardar" icon="save" type="submit" %}
-        {% url 'app_settings_preview' as preview_url %}
-        {% include "components/_button.html" with variant="secondary" label="Ver impacto de los cambios" icon="scan-eye" hx_post=preview_url hx_target="#preview" extra_attrs='hx-include="#settings-form"' %}
-      </div>
-      <div id="preview" class="mt-3 text-base-content/80" aria-live="polite"></div>
     </section>
+    <div id="preview" class="text-base-content/80" aria-live="polite"></div>
+    <div class="sticky bottom-3 z-20 flex flex-wrap items-center gap-3 rounded-2xl border border-base-300 bg-base-100 shadow-lg p-3">
+      <span class="text-base-content/75 mr-auto hidden sm:inline">Las reglas de asistencia se guardan como una versión nueva.</span>
+      {% url 'app_settings_preview' as preview_url %}
+      {% include "components/_button.html" with variant="secondary" label="Ver impacto de los cambios" icon="scan-eye" hx_post=preview_url hx_target="#preview" extra_attrs='hx-include="#settings-form"' %}
+      {% include "components/_button.html" with variant="primary" label="Guardar reglas" icon="save" type="submit" %}
+    </div>
   </form>
 
   <h3 class="text-lg font-semibold mt-8 mb-2">Historial de versiones de las reglas</h3>

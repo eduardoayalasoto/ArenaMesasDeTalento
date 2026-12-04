@@ -1,0 +1,38 @@
+{% load callout_tags %}
+{% comment %}
+Panel de IA de Configuración. Se guarda solo: cualquier cambio del formulario hace hx-post a app_settings_ai y este
+mismo panel se reemplaza con el estado nuevo (clave guardada con su terminación, o aviso de que falta).
+{% endcomment %}
+<div id="ai-panel">
+  {% if ai.has_key %}
+    {% callout "success" cls="mb-4" %}
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span>Clave guardada: <b class="font-mono">sk-ant-••••••••{{ ai.last4 }}</b>
+          <span class="text-base-content/75">({% if ai.source == "panel" %}capturada aquí{% else %}del entorno del servidor{% endif %})</span></span>
+      </div>
+    {% endcallout %}
+  {% else %}
+    {% callout "warning" cls="mb-4" %}Aún no hay clave de API. Pégala abajo y se guarda sola; mientras falte, las justificaciones quedan «por interpretar».{% endcallout %}
+  {% endif %}
+
+  <form id="ai-form" method="post" hx-post="{% url 'app_settings_ai' %}" hx-trigger="change" hx-target="#ai-panel" hx-swap="outerHTML"
+        hx-indicator="#ai-saving" hx-sync="this:replace">
+    {% csrf_token %}
+    <div class="grid sm:grid-cols-2 gap-x-4">
+      {% include "arena_impact/_param_field.html" with field=ai_form.ai_model %}
+      {% include "arena_impact/_param_field.html" with field=ai_form.ai_api_key %}
+    </div>
+    <p class="flex items-center gap-2 text-sm text-base-content/75 min-h-6" aria-live="polite">
+      <span id="ai-saving" class="htmx-indicator inline-flex items-center gap-2 text-primary font-medium">
+        {% include "components/_spinner.html" with size="sm" %} Guardando cambios de la IA…
+      </span>
+      <span class="inline-flex items-center gap-1"><i data-lucide="save" class="w-4 h-4" aria-hidden="true"></i> Los cambios de esta sección se guardan solos al elegir el modelo o al pegar la clave.</span>
+    </p>
+  </form>
+  {% if ai.has_key and ai.source == "panel" %}
+    <div class="mt-2">
+      {% url 'app_settings_ai_clear' as clear_url %}
+      {% include "components/_confirm.html" with confirm_id="ai-clear-key" title="Quitar la clave" message="Se borra la clave guardada en la plataforma. Sin clave, las justificaciones quedan por interpretar hasta que pegues otra." confirm_url=clear_url trigger_label="Quitar clave guardada" trigger_icon="key-round" confirm_label="Quitar clave" %}
+    </div>
+  {% endif %}
+</div>

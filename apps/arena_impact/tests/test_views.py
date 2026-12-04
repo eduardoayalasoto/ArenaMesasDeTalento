@@ -95,7 +95,7 @@ def test_parameters_versioning_preview_and_ai_key_is_encrypted(client, series, n
         "excluded_user_ids": params["excluded_user_ids"],
         "band_2_pct": 50, "band_3_pct": 75, "band_4_pct": 90,
         **{f"reason_{k}": "on" for k in params["reasons"]},
-        "purge_files_on_close": "on", "note": "prueba", "ai_model": "claude-haiku-5-5", "ai_api_key": "sk-ant-secreta-1234",
+        "purge_files_on_close": "on", "note": "prueba",
     }
     # umbrales inválidos -> no guarda
     bad = client.post(reverse("app_settings"), {**form, "absent_threshold_pct": 90})
@@ -107,8 +107,14 @@ def test_parameters_versioning_preview_and_ai_key_is_encrypted(client, series, n
     assert ok.status_code == 302
     new_params, new_row = ap.current()
     assert new_row.version == row.version + 1 and new_params.present == 60
-    # la clave nunca queda en claro y no se muestra completa
+    # la IA se guarda sola (htmx): la clave nunca queda en claro y solo se muestra su terminación
     from apps.arena_impact.models import AIConfig
+
+    badkey = client.post(reverse("app_settings_ai"), {"ai_model": "claude-haiku-5-5", "ai_api_key": "no-es-clave"})
+    assert "empieza con" in badkey.content.decode() and not AIConfig.objects.exists()
+    saved = client.post(reverse("app_settings_ai"), {"ai_model": "claude-haiku-5-5", "ai_api_key": "sk-ant-secreta-1234"})
+    assert saved.status_code == 200 and "••••••••1234" in saved.content.decode() and "secreta" not in saved.content.decode()
+    assert "toast" in saved["HX-Trigger"]
 
     stored = AIConfig.objects.get()
     assert "secreta" not in stored.api_key_enc and stored.key_last4 == "1234"
@@ -228,13 +234,19 @@ def test_settings_screen_tooltips_bands_and_default_model(client, series, nov_pe
     form = {
         **{k: v for k, v in params.items() if not isinstance(v, (dict, list, bool))},
         "score_method": "bands", "band_2_pct": 40, "band_3_pct": 70, "band_4_pct": 95,
-        **{f"reason_{k}": "on" for k in params["reasons"]}, "purge_files_on_close": "on", "note": "bandas", "ai_model": "",
+        **{f"reason_{k}": "on" for k in params["reasons"]}, "purge_files_on_close": "on", "note": "bandas",
     }
     ok = client.post(reverse("app_settings"), form)
     assert ok.status_code == 302
     new_params, _ = ap.current()
     assert new_params.score_method == "bands" and new_params.bands == [[0.0, 1.0], [0.4, 2.0], [0.7, 3.0], [0.95, 4.0]]
+    client.post(reverse("app_settings_ai"), {"ai_model": "", "ai_api_key": ""})
     assert ai_cfg.get_model() == "claude-haiku-5-5"        # vacío = Haiku
+    # quitar la clave pide confirmación (POST aparte) y deja el modelo
+    client.post(reverse("app_settings_ai"), {"ai_model": "claude-sonnet-5-5", "ai_api_key": "sk-ant-otra-9999"})
+    assert ai_cfg.status()["last4"] == "9999" and ai_cfg.get_model() == "claude-sonnet-5-5"
+    client.post(reverse("app_settings_ai_clear"))
+    assert not ai_cfg.status()["has_key"] and ai_cfg.get_model() == "claude-sonnet-5-5"
     # cortes desordenados -> error claro y nada se guarda
     bad = client.post(reverse("app_settings"), {**form, "band_2_pct": 80, "band_3_pct": 70})
     assert bad.status_code == 200 and "ordenadas" in bad.content.decode()
