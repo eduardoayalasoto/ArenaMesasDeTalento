@@ -2,13 +2,13 @@
 {% if state.finished %}
   <div class="border border-base-300 rounded-xl p-4 mb-3">
     <p class="font-medium flex items-center gap-2">
-      {% if state.status == "FAILED" %}<i data-lucide="circle-x" class="w-4 h-4 text-error" aria-hidden="true"></i>
-      {% else %}<i data-lucide="circle-check-big" class="w-4 h-4 text-success" aria-hidden="true"></i>{% endif %}
-      {{ batch.get_kind_display }}: {{ batch.get_status_display }}
+      {% if state.status == "FAILED" %}<i data-lucide="circle-x" class="w-4 h-4 text-error" aria-hidden="true"></i> {{ batch.get_kind_display }}: no se pudo procesar
+      {% else %}<i data-lucide="circle-check-big" class="w-4 h-4 text-success" aria-hidden="true"></i>
+        {% if batch.kind == "ATTENDANCE" %}Asistencia lista: {{ state.total }} sesión(es) guardadas{% else %}Justificaciones listas: {{ state.total }} aviso(s) interpretados{% endif %}{% endif %}
     </p>
     {% if state.stats.errors %}<ul class="text-error list-disc ml-5">{% for e in state.stats.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
     {% if state.stats.pending %}
-      {% callout "info" cls="mt-2" %}Quedan {{ state.stats.pending }} elemento(s) por revisar.{% endcallout %}
+      <p class="text-base-content/75 text-sm mt-1">{{ state.stats.pending }} elemento(s) necesitan tu decisión: ábrelos en «Revisión pendiente» (botón de arriba).</p>
     {% endif %}
     {% if state.stats.ai_error %}
       {% callout "warning" cls="mt-2" %}{{ state.stats.ai_error }}{% endcallout %}
@@ -18,14 +18,13 @@
         </div>
       {% endif %}
     {% endif %}
-    <div class="mt-2 flex gap-2">
-      <a class="btn btn-sm btn-ghost gap-2" href="{% url 'arena_impact:review' %}"><i data-lucide="list-checks" class="w-4 h-4" aria-hidden="true"></i> Revisar pendientes</a>
-      <a class="btn btn-sm btn-ghost gap-2" href="{% url 'arena_impact:matrix' %}"><i data-lucide="table-properties" class="w-4 h-4" aria-hidden="true"></i> Ver matriz</a>
-    </div>
   </div>
 {% else %}
-  <div hx-post="{% url 'arena_impact:process' batch.pk %}" hx-trigger="load delay:1s" hx-swap="outerHTML" class="mb-3">
-    <p class="text-base-content/75">Procesando {{ batch.get_kind_display }}… {{ state.percent }} %</p>
-    <progress class="progress progress-primary w-full" value="{{ state.percent }}" max="100"></progress>
+  <div hx-post="{% url 'arena_impact:process' batch.pk %}" hx-trigger="load delay:1s" hx-swap="outerHTML" class="mb-3 border border-base-300 rounded-xl p-4">
+    <p class="font-medium">
+      {% if batch.kind == "ATTENDANCE" %}Asistencia: guardando sesiones y asistentes{% else %}Justificaciones: la IA está interpretando los avisos{% endif %}
+      <span class="text-base-content/75 font-normal">· {{ state.cursor }} de {{ state.total }} {% if batch.kind == "ATTENDANCE" %}sesiones{% else %}avisos{% endif %}</span>
+    </p>
+    <progress class="progress progress-primary w-full mt-2" value="{{ state.percent }}" max="100" aria-label="Avance del procesamiento"></progress>
   </div>
 {% endif %}

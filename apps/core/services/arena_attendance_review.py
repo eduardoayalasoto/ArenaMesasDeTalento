@@ -20,7 +20,14 @@ def pending_names(period=None):
 def pending_sessions():
     from apps.arena_impact.models import MeetingSession
 
-    return MeetingSession.objects.filter(state__in=["PENDING_REVIEW", "OUT_OF_SERIES"]).order_by("-date")
+    return MeetingSession.objects.filter(state="PENDING_REVIEW").order_by("-date")
+
+
+def out_of_series_sessions():
+    """Informativo: no cuentan ni se consideran pendientes; se pueden reclasificar si de verdad fueron la junta."""
+    from apps.arena_impact.models import MeetingSession
+
+    return MeetingSession.objects.filter(state="OUT_OF_SERIES").order_by("-date", "reported_start")
 
 
 def pending_items():
@@ -80,6 +87,20 @@ def decide_item(item, decision: str, actor, note: str = ""):
     return item
 
 
+def save_notice_decisions(decisions: dict, actor) -> tuple[int, int]:
+    """Aplica {id de aviso: 'accept'|'reject'} solo a los avisos que siguen pendientes. Devuelve (aceptados, rechazados)."""
+    items = {i.pk: i for i in pending_items().filter(pk__in=list(decisions))}
+    accepted = rejected = 0
+    for pk, decision in decisions.items():
+        item = items.get(pk)
+        if item is None:
+            continue
+        decide_item(item, decision, actor)
+        accepted += decision == "accept"
+        rejected += decision == "reject"
+    return accepted, rejected
+
+
 @transaction.atomic
 def set_session_state(session, state: str, actor, note: str = ""):
     session.state = state
@@ -118,4 +139,4 @@ def _rescore(session):
 
 
 __all__ = ["assign_name", "mark_external", "decide_item", "set_session_state", "add_manual_notice",
-           "pending_names", "pending_sessions", "pending_items", "pending_justifications", "matching"]
+           "pending_names", "pending_sessions", "out_of_series_sessions", "save_notice_decisions", "pending_items", "pending_justifications", "matching"]

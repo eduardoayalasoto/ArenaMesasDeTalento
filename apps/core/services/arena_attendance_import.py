@@ -11,6 +11,7 @@ from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
+from django.db.models import Count
 from django.utils import timezone
 
 from apps.core.services import arena_attendance_engine as engine
@@ -51,7 +52,7 @@ def validate_files(texts: list[tuple[str, str]], series) -> list[dict]:
         already = ImportBatch.objects.filter(series=series, kind=res.kind, sha256=res.sha256).exists() if res.kind else False
         warnings = list(res.warnings)
         for d, start, end, dur in res.sessions:
-            if not engine.in_series(series, d, start, ap.current(d)[0]):
+            if not engine.in_series(series, d, start, end, ap.current(d)[0]):
                 warnings.append(
                     f"La sesión del {d:%d/%m/%Y} {start:%H:%M} queda fuera de la serie (no contará salvo que la reclasifiques)."
                 )
@@ -166,11 +167,11 @@ def _attendance_chunk(batch, res: ParseResult) -> bool:
     pending = int(batch.stats.get("pending", 0)) if batch.cursor else 0
     for day, start, end, dur in chunk:
         with transaction.atomic():
-            state = _session_state(batch.series, day, start, dur, by_day, attendees, params)
+            state = _session_state(batch.series, day, start, end, dur, by_day, attendees, params)
             session, created = MeetingSession.objects.get_or_create(
                 series=batch.series, date=day, reported_start=start,
                 defaults=dict(reported_end=end, duration_min=dur, state=state, period=engine.period_for(day),
-                              source_batch=batch),
+                              source_batch=batch, notes=NOISE_NOTE if state == "CANCELLED" else ""),
             )
             if not created:
                 session.duration_min = dur
@@ -207,18 +208,64 @@ def _attendance_chunk(batch, res: ParseResult) -> bool:
     return batch.cursor >= len(sessions)
 
 
-def _session_state(series, day, start, dur, by_day, attendees, params) -> str:
-    """Estado inicial de una sesión del archivo (§7.1)."""
-    if not engine.in_series(series, day, start, params):
+NOISE_NOTE = "Ignorada automáticamente: duró 1 minuto o menos, o tuvo un solo asistente."
+
+
+def _session_state(series, day, start, end, dur, by_day, attendees, params) -> str:
+    """Estado inicial de una sesión del archivo (§7.1). Lo que es ruido (1 min o 1 asistente) se ignora solo."""
+    if not engine.in_series(series, day, start, end, params):
         return "OUT_OF_SERIES"
-    rivals = [s for s in by_day.get(day, []) if engine.in_series(series, day, s[0], params)]
+    rivals = [s for s in by_day.get(day, []) if engine.in_series(series, day, s[0], s[1], params)]
     if len(rivals) > 1:
         best = max(rivals, key=lambda s: attendees.get((day, s[0]), 0))
         if best[0] != start:
             return "OUT_OF_SERIES"
-    if dur < int(params.min_session_min) or attendees.get((day, start), 0) < int(params.min_attendees):
+    count = attendees.get((day, start), 0)
+    if dur <= 1 or count <= 1:
+        return "CANCELLED"
+    if dur < int(params.min_session_min) or count < int(params.min_attendees):
         return "PENDING_REVIEW"
     return "HELD"
+
+
+def update_series_schedule(series, weekdays, start, end) -> bool:
+    """Guarda días y horario (CDMX) de la serie. Devuelve si cambió algo."""
+    weekdays = sorted(int(d) for d in weekdays)
+    if series.weekdays == weekdays and series.start_time == start and series.end_time == end:
+        return False
+    series.weekdays, series.start_time, series.end_time = weekdays, start, end
+    series.save(update_fields=["weekdays", "start_time", "end_time"])
+    return True
+
+
+def reclassify_sessions(series) -> int:
+    """Re-evalúa las sesiones de estado automático (fuera de serie / por revisar / ignoradas por ruido) con el horario
+    y los parámetros vigentes. No toca las que una persona ya decidió (Realizada o Cancelada por revisión)."""
+    from apps.arena_impact.models import MeetingSession
+
+    params, _row = ap.current()
+    every = list(series.sessions.annotate(n=Count("records")))
+    sessions = [x for x in every if x.state in ("OUT_OF_SERIES", "PENDING_REVIEW")
+                or (x.state == "CANCELLED" and x.notes == NOISE_NOTE)]
+    by_day: dict = {}
+    for x in every:
+        by_day.setdefault(x.date, []).append((x.reported_start, x.reported_end, x.duration_min))
+    attendees = {(x.date, x.reported_start): x.n for x in every}
+    moved, periods = 0, set()
+    for s in sessions:
+        state = _session_state(series, s.date, s.reported_start, s.reported_end, s.duration_min, by_day, attendees, params)
+        if state == s.state:
+            continue
+        s.state = state
+        s.notes = NOISE_NOTE if state == "CANCELLED" else ("" if s.notes == NOISE_NOTE else s.notes)
+        s.save(update_fields=["state", "notes"])
+        engine.recompute_session(s, params)
+        moved += 1
+        if s.period_id:
+            periods.add(s.period)
+    for p in periods:
+        engine.recompute_scores(p)
+    return moved
 
 
 def mark_series_gaps(series, start, end) -> list:
@@ -298,4 +345,4 @@ def purge_batch_contents(period) -> int:
 
 
 __all__ = ["validate_files", "create_batch", "process_chunk", "retry_pending", "progress", "read_upload", "UploadError",
-           "mark_series_gaps", "purge_batch_contents", "Decimal", "datetime", "timezone", "get_user_model"]
+           "mark_series_gaps", "purge_batch_contents", "update_series_schedule", "reclassify_sessions", "Decimal", "datetime", "timezone", "get_user_model"]

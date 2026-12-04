@@ -14,6 +14,7 @@ urlpatterns = [
     path("asistencia/revision/", views.review, name="review"),
     path("asistencia/revision/nombre/<int:record_id>/", views.review_name, name="review_name"),
     path("asistencia/revision/aviso/<int:item_id>/", views.review_notice, name="review_notice"),
+    path("asistencia/revision/avisos/guardar/", views.review_notices_save, name="review_notices_save"),
     path("asistencia/revision/sesion/<int:session_id>/", views.review_session, name="review_session"),
     path("asistencia/revision/aviso-manual/", views.manual_notice, name="manual_notice"),
     path("matriz/", views.matrix, name="matrix"),

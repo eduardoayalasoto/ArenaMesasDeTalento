@@ -1,10 +1,13 @@
 {% load callout_tags %}
+<p class="text-base-content/75 mb-3 flex items-start gap-2"><i data-lucide="loader" class="w-4 h-4 mt-1 shrink-0" aria-hidden="true"></i>
+  <span>Procesando tus archivos: primero se guardan las sesiones y los asistentes, y luego la IA interpreta cada aviso de justificación. Puedes dejar esta pantalla abierta hasta que termine.</span></p>
 {% for it in items %}
   {% if it.created %}
-    <div hx-post="{% url 'arena_impact:process' it.batch.pk %}" hx-trigger="load" hx-swap="outerHTML" class="mb-3">
-      <p class="text-base-content/75 flex items-center gap-2">{% include "components/_spinner.html" with size="sm" %} Procesando {{ it.name }}…</p>
+    <div hx-post="{% url 'arena_impact:process' it.batch.pk %}" hx-trigger="load" hx-swap="outerHTML" class="mb-3 border border-base-300 rounded-xl p-4">
+      <p class="font-medium flex items-center gap-2">{% include "components/_spinner.html" with size="sm" %} {{ it.batch.get_kind_display }}: preparando…</p>
+      <p class="text-base-content/75 text-sm">{{ it.name }}</p>
     </div>
   {% else %}
-    {% callout "info" cls="mb-3" %}«{{ it.name }}» ya se había cargado; no se duplicó nada.{% endcallout %}
+    {% callout "info" cls="mb-3" %}«{{ it.name }}» ya se había cargado antes; no se duplicó nada.{% endcallout %}
   {% endif %}
 {% endfor %}

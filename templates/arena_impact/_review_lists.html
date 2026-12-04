@@ -31,41 +31,60 @@
 </section>
 
 <section class="mb-8">
-  <h3 class="text-lg font-semibold mb-2">Avisos por confirmar <span class="badge badge-ghost">{{ items|length }}</span></h3>
-  <div class="bg-base-100 border border-base-300 rounded-2xl shadow-sm overflow-x-auto">
-    <table class="table">
-      <thead><tr><th>Persona</th><th>Fecha</th><th>Aviso</th><th>Por qué está pendiente</th><th></th></tr></thead>
-      <tbody>
-        {% for it in items %}
-          <tr>
-            <td class="font-medium">{{ it.user.full_name }}</td>
-            <td>{{ it.justification.session_date|date:"d/m/Y" }}</td>
-            <td>
-              {{ it.get_kind_display }} · {{ it.get_reason_display }}
-              <p class="text-base-content/75 text-sm">de {{ it.justification.author_raw }}{% if it.justification.original_text %}: «{{ it.justification.original_text|truncatechars:140 }}»{% endif %}</p>
-            </td>
-            <td>{{ it.get_status_display }}{% if it.note %} — {{ it.note }}{% endif %}</td>
-            <td>
-              <form class="flex gap-2" hx-post="{% url 'arena_impact:review_notice' it.pk %}" hx-target="#review-lists" hx-swap="innerHTML">
-                {% csrf_token %}
-                {% include "components/_button.html" with variant="primary" size="sm" label="Aceptar" type="submit" extra_attrs='name="decision" value="accept"' %}
-                {% include "components/_button.html" with variant="ghost" size="sm" label="Rechazar" type="submit" extra_attrs='name="decision" value="reject"' %}
-              </form>
-            </td>
-          </tr>
-        {% empty %}
-          <tr><td colspan="5" class="text-base-content/75">No hay avisos por confirmar.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+  <h3 class="text-lg font-semibold mb-1">Avisos por confirmar <span class="badge badge-ghost">{{ items|length }}</span></h3>
+  <p class="text-base-content/75 mb-2">Todos vienen en <b>Aceptar</b>. Cambia a <b>Rechazar</b> los que no procedan: el cambio se guarda al instante. Al final, <b>Guardar</b> confirma el resto.</p>
+  <form hx-post="{% url 'arena_impact:review_notices_save' %}" hx-target="#review-lists" hx-swap="innerHTML" hx-disabled-elt="find button[type=submit]">
+    {% csrf_token %}
+    <div class="bg-base-100 border border-base-300 rounded-2xl shadow-sm overflow-x-auto">
+      <table class="table">
+        <thead><tr><th>Persona</th><th>Fecha</th><th>Aviso</th><th>Por qué está pendiente</th><th>Decisión</th></tr></thead>
+        <tbody>
+          {% for it in items %}
+            <tr>
+              <td class="font-medium">{{ it.user.full_name }}</td>
+              <td>{{ it.justification.session_date|date:"d/m/Y" }}</td>
+              <td>
+                {{ it.get_kind_display }} · {{ it.get_reason_display }}
+                <p class="text-base-content/75 text-sm">de {{ it.justification.author_raw }}{% if it.justification.original_text %}: «{{ it.justification.original_text|truncatechars:140 }}»{% endif %}</p>
+              </td>
+              <td>{{ it.get_status_display }}{% if it.note %} — {{ it.note }}{% endif %}</td>
+              <td>
+                <fieldset class="flex flex-wrap items-center gap-x-4 gap-y-1" aria-label="Decisión sobre el aviso de {{ it.user.full_name }}">
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" class="radio radio-success radio-sm" name="decision_{{ it.pk }}" value="accept" checked
+                           hx-post="{% url 'arena_impact:review_notice' it.pk %}" hx-vals='{"decision": "accept"}' hx-target="#notice-state-{{ it.pk }}" hx-swap="innerHTML">
+                    <span>Aceptar</span>
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" class="radio radio-error radio-sm" name="decision_{{ it.pk }}" value="reject"
+                           hx-post="{% url 'arena_impact:review_notice' it.pk %}" hx-vals='{"decision": "reject"}' hx-target="#notice-state-{{ it.pk }}" hx-swap="innerHTML">
+                    <span>Rechazar</span>
+                  </label>
+                </fieldset>
+                <p id="notice-state-{{ it.pk }}" class="mt-1 min-h-6" aria-live="polite"><span class="text-sm text-base-content/75">Se acepta al guardar</span></p>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="text-base-content/75">No hay avisos por confirmar.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if items %}
+      <div class="sticky bottom-3 z-20 mt-3 flex flex-wrap items-center gap-3 rounded-2xl border border-base-300 bg-base-100 shadow-lg p-3">
+        <span class="text-base-content/75 mr-auto">Los que sigan en «Aceptar» se confirman al guardar.</span>
+        {% include "components/_button.html" with variant="primary" label="Guardar avisos" icon="save" type="submit" %}
+      </div>
+    {% endif %}
+  </form>
   {% if unparsed %}
     {% callout "warning" cls="mt-3" %}{{ unparsed|length }} aviso(s) siguen «por interpretar» (IA no disponible o sin clave en <a class="link link-primary" href="{% url 'app_settings' %}">Configuración</a>). Captúralos a mano abajo.{% endcallout %}
   {% endif %}
 </section>
 
 <section class="mb-8">
-  <h3 class="text-lg font-semibold mb-2">Sesiones por revisar <span class="badge badge-ghost">{{ sessions|length }}</span></h3>
+  <h3 class="text-lg font-semibold mb-1">Sesiones por revisar <span class="badge badge-ghost">{{ sessions|length }}</span></h3>
+  <p class="text-base-content/75 mb-2">Sesiones del horario de la junta que fueron muy cortas o con pocos asistentes. Las de 1 minuto o 1 solo asistente se ignoran solas.</p>
   <div class="bg-base-100 border border-base-300 rounded-2xl shadow-sm overflow-x-auto">
     <table class="table">
       <thead><tr><th>Fecha</th><th>Horario</th><th>Estado</th><th>¿Se realizó?</th></tr></thead>
@@ -90,6 +109,35 @@
     </table>
   </div>
 </section>
+
+{% if out_of_series %}
+<section class="mb-8">
+  <details class="collapse collapse-arrow bg-base-100 border border-base-300 rounded-2xl">
+    <summary class="collapse-title font-semibold">Fuera del horario de la serie ({{ out_of_series|length }}) · no cuentan ni son pendientes</summary>
+    <div class="collapse-content">
+      <p class="text-base-content/75 mb-2">Su día u hora no coincide con el horario de la serie (<a class="link link-primary" href="{% url 'app_settings' %}">Configuración</a>). Si alguna sí fue la junta, márcala como realizada.</p>
+      <table class="table">
+        <thead><tr><th>Fecha</th><th>Horario</th><th>Asistentes</th><th></th></tr></thead>
+        <tbody>
+          {% for s in out_of_series %}
+            <tr>
+              <td class="font-medium">{{ s.date|date:"d/m/Y" }}</td>
+              <td>{{ s.reported_start|time:"H:i" }}–{{ s.reported_end|time:"H:i" }}</td>
+              <td>{{ s.records.count }}</td>
+              <td>
+                <form hx-post="{% url 'arena_impact:review_session' s.pk %}" hx-target="#review-lists" hx-swap="innerHTML">
+                  {% csrf_token %}
+                  {% include "components/_button.html" with variant="ghost" size="sm" label="Sí fue la junta" type="submit" extra_attrs='name="state" value="HELD"' %}
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+{% endif %}
 
 <section>
   <details class="collapse collapse-arrow bg-base-100 border border-base-300 rounded-2xl">

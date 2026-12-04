@@ -149,6 +149,9 @@ AI_MODELS = [
 ]
 
 
+WEEKDAYS = [("0", "Lun"), ("1", "Mar"), ("2", "Mié"), ("3", "Jue"), ("4", "Vie"), ("5", "Sáb"), ("6", "Dom")]
+
+
 class AIConfigForm(forms.Form):
     """Modelo y clave de la IA. Se guarda solo (htmx) al cambiar cualquiera de los campos."""
 
@@ -199,8 +202,17 @@ class ParametersForm(forms.Form):
         "«Salen del cálculo»: una falta justificada no suma ni resta a la tasa (neutral). «Cuentan como asistencia»: se trata como si la persona hubiera estado."))
 
     # --- Reconocer sesiones ---
-    series_window_min = forms.IntegerField(label="Ventana de inicio (min)", min_value=0, help_text=(
-        "Tolerancia para reconocer que una reunión del reporte pertenece a la Junta Semanal: su hora de inicio debe caer a esta distancia del horario programado de la serie."))
+    series_weekdays = forms.MultipleChoiceField(
+        label="Días de la junta", widget=forms.CheckboxSelectMultiple, choices=WEEKDAYS, help_text=(
+            "Días de la semana en que se espera la reunión. Una sesión de cualquier otro día se ignora y no cuenta como junta."))
+    series_start = forms.TimeField(label="Hora de inicio (CDMX)", widget=forms.TimeInput(attrs={"type": "time"}), help_text=(
+        "Hora programada de inicio, en hora de Ciudad de México (GMT-6), para que todos se midan igual aunque estén en otra zona. "
+        "Los reportes de Teams se convierten a esta zona al extraerlos."))
+    series_end = forms.TimeField(label="Hora de fin (CDMX)", widget=forms.TimeInput(attrs={"type": "time"}), help_text=(
+        "Hora programada de fin, en hora de Ciudad de México (GMT-6)."))
+    series_tolerance_pct = forms.IntegerField(label="Tolerancia del horario (%)", min_value=0, max_value=100, help_text=(
+        "Cuánto puede anticiparse el inicio o extenderse el fin, como porcentaje de la duración programada. "
+        "Con 10 % y una junta de 60 minutos son 6 minutos. Lo que se salga más que eso no se reconoce como la junta."))
     min_session_min = forms.IntegerField(label="Duración mínima de sesión (min)", min_value=0, help_text=(
         "Las sesiones más cortas que esto se mandan a revisión en lugar de contarse como junta realizada."))
     min_attendees = forms.IntegerField(label="Asistentes mínimos", min_value=0, help_text=(
@@ -250,10 +262,14 @@ class ParametersForm(forms.Form):
         # Los checkbox de lista (cuentas excluidas) y los radio se pintan a mano en la plantilla.
         self.fields["score_method"].widget.attrs.pop("class", None)
         self.fields["excluded_user_ids"].widget.attrs.pop("class", None)
+        self.fields["series_weekdays"].widget.attrs.pop("class", None)
 
     @classmethod
-    def initial_from(cls, params) -> dict:
+    def initial_from(cls, params, series=None) -> dict:
         data = dict(params)
+        if series is not None:
+            data.update(series_weekdays=[str(d) for d in series.weekdays], series_start=series.start_time,
+                        series_end=series.end_time)
         scores = {int(b[1]): round(float(b[0]) * 100) for b in params["bands"]}
         data["band_2_pct"], data["band_3_pct"], data["band_4_pct"] = scores.get(2, 50), scores.get(3, 75), scores.get(4, 90)
         for key, _label in REASONS:
@@ -263,6 +279,9 @@ class ParametersForm(forms.Form):
     def clean(self):
         data = super().clean()
         if self.errors:
+            return data
+        if data["series_end"] <= data["series_start"]:
+            self.add_error("series_end", "La hora de fin debe ser posterior a la de inicio.")
             return data
         if data["score_method"] == "bands":
             for key in ("band_2_pct", "band_3_pct", "band_4_pct"):
@@ -279,7 +298,7 @@ class ParametersForm(forms.Form):
         values = dict(base)
         for key in ("present_threshold_pct", "absent_threshold_pct", "partial_credit", "min_ai_confidence"):
             values[key] = float(d[key])
-        for key in ("series_window_min", "min_session_min", "min_attendees", "notice_margin_min", "min_sessions"):
+        for key in ("series_tolerance_pct", "min_session_min", "min_attendees", "notice_margin_min", "min_sessions"):
             values[key] = int(d[key])
         for key in ("reference", "missing_sent_at", "justified_treatment", "third_party_justification", "score_method"):
             values[key] = d[key]

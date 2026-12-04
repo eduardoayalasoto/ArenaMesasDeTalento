@@ -29,10 +29,20 @@ def _minutes(t: time) -> int:
 
 # --- Reconocer sesiones (§7.1) ------------------------------------------------------------
 
-def in_series(series, day: date, start: time, params) -> bool:
+def tolerance_min(series, params) -> int:
+    """Margen del horario: % de la duración programada (10 % de 60 min = 6 min), mínimo 1 minuto."""
+    return max(1, round(series.scheduled_minutes * float(params.series_tolerance_pct) / 100))
+
+
+def in_series(series, day: date, start: time, end: time, params) -> bool:
+    """¿La sesión cae en el día y horario de la serie (hora CDMX)? Se permite anticipar el inicio o extender el
+    fin hasta la tolerancia; una sesión más corta que lo programado, o que arranca tarde, sigue siendo la junta."""
     if day.weekday() not in (series.weekdays or []):
         return False
-    return abs(_minutes(start) - _minutes(series.start_time)) <= int(params.series_window_min)
+    tol = tolerance_min(series, params)
+    return (_minutes(start) >= _minutes(series.start_time) - tol
+            and _minutes(end) <= _minutes(series.end_time) + tol
+            and _minutes(start) < _minutes(series.end_time))
 
 
 def reference_minutes(session, params, max_minutes: int) -> int:
@@ -294,6 +304,6 @@ def recompute_scores(period) -> int:
 
 __all__ = [
     "Cell", "compute_cell", "compute_session_cells", "recompute_session", "recompute_all", "diff_with_params",
-    "compute_attendance_score", "recompute_scores", "score_from_rate", "expected_users", "in_series",
+    "compute_attendance_score", "recompute_scores", "score_from_rate", "expected_users", "in_series", "tolerance_min",
     "credit_counts", "period_for", "Count",
 ]

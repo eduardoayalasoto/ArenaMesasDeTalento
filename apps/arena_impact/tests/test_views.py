@@ -1,5 +1,6 @@
 """Permisos, pantallas, parámetros, score sugerido, ayuda y cliente de IA (spec 012)."""
 
+from datetime import date, time
 from decimal import Decimal
 from types import SimpleNamespace
 
@@ -15,6 +16,7 @@ from apps.core.services import arena_attendance_engine as engine
 from apps.core.services import arena_attendance_import as imp
 from apps.core.services import arena_attendance_matrix as mx
 from apps.core.services import arena_attendance_params as ap
+from apps.core.services import arena_attendance_review as rv
 from apps.core.services.arena_attendance_parsers import parse_attendance
 from apps.core.tests.conftest import make_learn_user
 
@@ -22,6 +24,8 @@ from .conftest import attendance_md
 from .test_flow import DAY, SES, _attendance, _run
 
 pytestmark = pytest.mark.django_db
+
+DAY_DATE = date(2026, 11, 6)
 
 PAGES = [
     ("arena_impact:upload", {}), ("arena_impact:review", {}), ("arena_impact:matrix", {}),
@@ -94,6 +98,7 @@ def test_parameters_versioning_preview_and_ai_key_is_encrypted(client, series, n
         **{k: v for k, v in params.items() if not isinstance(v, (dict, list, bool))},
         "excluded_user_ids": params["excluded_user_ids"],
         "band_2_pct": 50, "band_3_pct": 75, "band_4_pct": 90,
+        "series_weekdays": ["4"], "series_start": "10:00", "series_end": "11:00", "series_tolerance_pct": 10,
         **{f"reason_{k}": "on" for k in params["reasons"]},
         "purge_files_on_close": "on", "note": "prueba",
     }
@@ -233,7 +238,7 @@ def test_settings_screen_tooltips_bands_and_default_model(client, series, nov_pe
     params, _row = ap.current()
     form = {
         **{k: v for k, v in params.items() if not isinstance(v, (dict, list, bool))},
-        "score_method": "bands", "band_2_pct": 40, "band_3_pct": 70, "band_4_pct": 95,
+        "series_weekdays": ["4"], "series_start": "10:00", "series_end": "11:00", "series_tolerance_pct": 10, "score_method": "bands", "band_2_pct": 40, "band_3_pct": 70, "band_4_pct": 95,
         **{f"reason_{k}": "on" for k in params["reasons"]}, "purge_files_on_close": "on", "note": "bandas",
     }
     ok = client.post(reverse("app_settings"), form)
@@ -283,3 +288,67 @@ def test_prompt_constants_match_markdown_files():
     assert prompt_texts.ATTENDANCE_PROMPT == (root / "teams/Prompt_Asistencia.v1.md").read_text(encoding="utf-8")
     assert prompt_texts.JUSTIFICATIONS_PROMPT == (root / "teams/Prompt_Justificaciones.v2.md").read_text(encoding="utf-8")
     assert prompt_texts.INTERPRET_SYSTEM_PROMPT == (root / "interpret_justifications_v1.md").read_text(encoding="utf-8")
+
+
+def test_review_radios_save_immediately_and_bottom_save_confirms_rest(client, series, nov_period, people, team):
+    from apps.arena_impact.models import Justification, JustificationItem
+
+    held = MeetingSession.objects.create(series=series, date=DAY_DATE, reported_start=time(10, 1), reported_end=time(10, 52),
+                                         duration_min=51, state="HELD", period=nov_period)
+    items = []
+    for who in ("ana", "beto", "carla"):
+        j = Justification.objects.create(batch=None, row_hash=f"h-{who}", session_date=DAY_DATE, author_raw="X",
+                                         covers_raw="X", ai_status="DONE", original_text="aviso")
+        items.append(JustificationItem.objects.create(justification=j, user=people[who], session=held, kind="NO_ATTEND",
+                                                      reason="PERSONAL", via="PERSON", confidence=1, status="TO_CONFIRM"))
+    client.force_login(_as("tali.t@arena-analytics.com", "talento", role="TALENTO"))
+    page = client.get(reverse("arena_impact:review")).content.decode()
+    assert page.count('type="radio"') == 6 and page.count(" checked") >= 3          # Aceptar por omisión
+    # cambiar un radio a Rechazar se guarda al instante y no re-pinta la lista
+    r = client.post(reverse("arena_impact:review_notice", args=[items[0].pk]), {"decision": "reject"})
+    assert r.status_code == 200 and "Rechazado" in r.content.decode()
+    items[0].refresh_from_db()
+    assert items[0].status == "REJECTED"
+    # Guardar al final: confirma el resto según su radio
+    r = client.post(reverse("arena_impact:review_notices_save"), {
+        f"decision_{items[0].pk}": "reject", f"decision_{items[1].pk}": "accept", f"decision_{items[2].pk}": "reject"})
+    assert r.status_code == 200
+    for it in items:
+        it.refresh_from_db()
+    assert [i.status for i in items] == ["REJECTED", "ACCEPTED", "REJECTED"]
+    assert "No hay avisos por confirmar" in r.content.decode()
+
+
+def test_schedule_params_reclassify_sessions_and_noise_is_ignored(client, series, nov_period, people):
+    """Horario de la serie editable (CDMX): lo que caía «fuera de serie» vuelve a contar; 1 minuto / 1 asistente se ignora solo."""
+    from apps.core.services.arena_attendance_import import NOISE_NOTE
+
+    rows = [("02/11/2026", "11:31–12:03", "0:32", n, "11:31", "12:03", "0:32")                   # lunes 11:31, fuera de la serie
+            for n in ("Ana Prueba Uno", "Beto Prueba Dos", "Carla Prueba Tres", "Dario Prueba Cuatro")]
+    rows += [("09/11/2026", "11:40–11:41", "0:01", n, "11:40", "11:41", "0:01")                  # 1 minuto: ruido
+             for n in ("Ana Prueba Uno", "Beto Prueba Dos", "Carla Prueba Tres", "Dario Prueba Cuatro")]
+    rows += [("16/11/2026", "11:32–12:10", "0:38", "Ana Prueba Uno", "11:32", "12:10", "0:38")]  # 1 solo asistente: ruido
+    text = attendance_md(rows, sessions=3)
+    batch, _ = imp.create_batch(parse_attendance(text), text, series, people["ana"])
+    _run(batch)
+    assert MeetingSession.objects.filter(state="OUT_OF_SERIES").count() == 3
+    assert not rv.pending_sessions().exists()                     # fuera de serie ya no es «pendiente»
+    client.force_login(_as("tali.t@arena-analytics.com", "talento", role="TALENTO"))
+    params, _row = ap.current()
+    form = {
+        **{k: v for k, v in params.items() if not isinstance(v, (dict, list, bool))},
+        "excluded_user_ids": params["excluded_user_ids"], "band_2_pct": 50, "band_3_pct": 75, "band_4_pct": 90,
+        **{f"reason_{k}": "on" for k in params["reasons"]}, "purge_files_on_close": "on", "note": "horario",
+        "series_weekdays": ["0", "4"], "series_start": "11:30", "series_end": "12:30", "series_tolerance_pct": 10,
+    }
+    assert client.post(reverse("app_settings"), form).status_code == 302
+    series.refresh_from_db()
+    assert series.weekdays == [0, 4] and series.start_time == time(11, 30)
+    states = {s.date: s.state for s in MeetingSession.objects.all()}
+    assert states[date(2026, 11, 2)] == "HELD"
+    assert states[date(2026, 11, 9)] == "CANCELLED" and states[date(2026, 11, 16)] == "CANCELLED"   # ruido, sin revisión
+    assert MeetingSession.objects.get(date=date(2026, 11, 9)).notes == NOISE_NOTE
+    assert SessionOutcome.objects.filter(session__date=date(2026, 11, 2)).exists()
+    # el horario invertido se rechaza
+    bad = client.post(reverse("app_settings"), {**form, "series_end": "11:00"})
+    assert bad.status_code == 200 and "posterior" in bad.content.decode()

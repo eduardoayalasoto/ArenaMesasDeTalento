@@ -123,6 +123,7 @@ def process(request, batch_id):
 def _review_context(request):
     return {
         "names": rv.pending_names(), "sessions": rv.pending_sessions(), "items": rv.pending_items(),
+        "out_of_series": rv.out_of_series_sessions(),
         "unparsed": rv.pending_justifications(),
         "name_form": f.NameAssignForm(), "notice_form": f.NoticeDecisionForm(), "session_form": f.SessionStateForm(),
         "manual_form": f.ManualNoticeForm(),
@@ -161,12 +162,32 @@ def review_name(request, record_id):
 @require_POST
 @requires(MANAGE)
 def review_notice(request, item_id):
+    """Un cambio de radio (Aceptar/Rechazar) se guarda al instante. Responde solo la etiqueta de la fila para que
+    la lista no se reordene ni se pierda el estado de los demás avisos."""
     item = get_object_or_404(JustificationItem, pk=item_id)
     form = f.NoticeDecisionForm(request.POST)
     if not form.is_valid():
-        return _review_response(request, "Decisión no válida.", "error")
+        resp = HttpResponse("", status=422)
+        resp["HX-Reswap"] = "none"
+        return _toast(resp, "Decisión no válida.", "error")
     rv.decide_item(item, form.cleaned_data["decision"], request.user, form.cleaned_data["note"])
-    return _review_response(request, "Aviso actualizado.")
+    resp = render(request, "arena_impact/_notice_state.html", {"decision": form.cleaned_data["decision"]})
+    return _toast(resp, "Aviso guardado.", **{"matrix-changed": True})
+
+
+@login_required
+@require_POST
+@requires(MANAGE)
+def review_notices_save(request):
+    """Guardar al final: todo lo que sigue pendiente se guarda según su radio (Aceptar por omisión)."""
+    decisions = {}
+    for key, value in request.POST.items():
+        if key.startswith("decision_") and value in ("accept", "reject") and key[9:].isdigit():
+            decisions[int(key[9:])] = value
+    accepted, rejected = rv.save_notice_decisions(decisions, request.user)
+    if not (accepted or rejected):
+        return _review_response(request, "No había avisos pendientes por guardar.", "info")
+    return _review_response(request, f"Avisos guardados: {accepted} aceptado(s), {rejected} rechazado(s).")
 
 
 @login_required
@@ -289,19 +310,27 @@ def settings_page(request):
     from apps.arena_impact.models import ImpactParameterSet
 
     params, row = ap.current()
+    series = _series()
     if request.method == "POST":
         form = f.ParametersForm(request.POST)
         if form.is_valid():
             values = form.to_values(dict(params))
-            if values != dict(params):
-                ap.create_version(values, user=request.user, note=form.cleaned_data["note"])
+            d = form.cleaned_data
+            schedule_changed = bool(series) and imp.update_series_schedule(
+                series, d["series_weekdays"], d["series_start"], d["series_end"])
+            rules_changed = values != dict(params)
+            if rules_changed:
+                ap.create_version(values, user=request.user, note=d["note"])
+            if rules_changed or schedule_changed:
+                moved = imp.reclassify_sessions(series) if series else 0
                 n = ap.recompute_open_periods(actor=request.user)
-                messages.success(request, f"Reglas guardadas (nueva versión). Se recalcularon {n} celda(s) de periodos abiertos.")
+                extra = f" {moved} sesión(es) cambiaron de estado con el nuevo horario." if moved else ""
+                messages.success(request, f"Reglas guardadas. Se recalcularon {n} celda(s) de periodos abiertos.{extra}")
             else:
                 messages.info(request, "No hubo cambios en las reglas.")
             return redirect("app_settings")
     else:
-        form = f.ParametersForm(initial=f.ParametersForm.initial_from(params))
+        form = f.ParametersForm(initial=f.ParametersForm.initial_from(params, series))
     status = ai_cfg.status()
     return render(request, "arena_impact/settings.html", {
         "page_title": "Configuración", "form": form, "row": row, "ai": status,

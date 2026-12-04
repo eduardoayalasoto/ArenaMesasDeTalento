@@ -14,7 +14,8 @@ DEFAULTS: dict = {
     "absent_threshold_pct": 25,
     "partial_credit": 0.5,
     "reference": "max_presence",
-    "series_window_min": 45,
+    "series_window_min": 45,          # (en desuso: el horario se valida con series_tolerance_pct)
+    "series_tolerance_pct": 10,
     "min_session_min": 15,
     "min_attendees": 3,
     "notice_margin_min": 10,
@@ -79,6 +80,8 @@ def validate(values: dict) -> Params:
         if int(p[key]) < 0:
             errors.append("Los márgenes, ventanas y mínimos no pueden ser negativos.")
             break
+    if not 0 <= float(p["series_tolerance_pct"]) <= 100:
+        errors.append("La tolerancia del horario debe estar entre 0 y 100 %.")
     if not 0 <= float(p["min_ai_confidence"]) <= 1:
         errors.append("La confianza mínima de la IA debe estar entre 0 y 1.")
     for key, allowed in CHOICES.items():

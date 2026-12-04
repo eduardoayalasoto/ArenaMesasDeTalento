@@ -125,7 +125,7 @@ PERMISSIONS: tuple[PermissionDef, ...] = (
                   "Impacto Arena: cargar, revisar, ajustar asistencia y Configuración del sistema", "administrar",
                   ON_OFF, ("arena_impact:upload", "arena_impact:validate", "arena_impact:create_batch",
                            "arena_impact:process", "arena_impact:review", "arena_impact:review_name",
-                           "arena_impact:review_notice", "arena_impact:review_session", "arena_impact:manual_notice",
+                           "arena_impact:review_notice", "arena_impact:review_notices_save", "arena_impact:review_session", "arena_impact:manual_notice",
                            "arena_impact:override", "app_settings", "app_settings_ai", "app_settings_ai_clear",
                            "app_settings_preview", "arena_impact:use_suggestion")),
     PermissionDef("arena_attendance.view", "Impacto Arena", "Impacto Arena: ver matriz de asistencia", "ver",
