@@ -122,12 +122,12 @@ PERMISSIONS: tuple[PermissionDef, ...] = (
                   ON_OFF, ("evaluations:arena_impact", "evaluations:arena_impact_autosave")),
     # --- Impacto Arena (spec 012) -------------------------------------------------------
     PermissionDef("arena_attendance.manage", "Impacto Arena",
-                  "Impacto Arena: cargar, revisar, ajustar y configurar asistencia", "administrar",
+                  "Impacto Arena: cargar, revisar, ajustar asistencia y Configuración del sistema", "administrar",
                   ON_OFF, ("arena_impact:upload", "arena_impact:validate", "arena_impact:create_batch",
                            "arena_impact:process", "arena_impact:review", "arena_impact:review_name",
                            "arena_impact:review_notice", "arena_impact:review_session", "arena_impact:manual_notice",
-                           "arena_impact:override", "arena_impact:parameters",
-                           "arena_impact:parameters_preview", "arena_impact:use_suggestion")),
+                           "arena_impact:override", "app_settings",
+                           "app_settings_preview", "arena_impact:use_suggestion")),
     PermissionDef("arena_attendance.view", "Impacto Arena", "Impacto Arena: ver matriz de asistencia", "ver",
                   ON_OFF, ("arena_impact:matrix", "arena_impact:cell", "arena_impact:export")),
     # --- Mesa de Talento y retroalimentación -------------------------------------------

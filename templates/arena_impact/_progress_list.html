@@ -1,12 +1,10 @@
+{% load callout_tags %}
 {% for it in items %}
   {% if it.created %}
     <div hx-post="{% url 'arena_impact:process' it.batch.pk %}" hx-trigger="load" hx-swap="outerHTML" class="mb-3">
-      <p class="text-base-content/70 flex items-center gap-2">{% include "components/_spinner.html" with size="sm" %} Procesando {{ it.name }}…</p>
+      <p class="text-base-content/75 flex items-center gap-2">{% include "components/_spinner.html" with size="sm" %} Procesando {{ it.name }}…</p>
     </div>
   {% else %}
-    <div class="alert alert-info alert-soft mb-3">
-      <i data-lucide="info" class="w-5 h-5"></i>
-      <span>«{{ it.name }}» ya se había cargado; no se duplicó nada.</span>
-    </div>
+    {% callout "info" cls="mb-3" %}«{{ it.name }}» ya se había cargado; no se duplicó nada.{% endcallout %}
   {% endif %}
 {% endfor %}

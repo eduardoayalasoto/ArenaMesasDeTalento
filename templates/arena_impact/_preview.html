@@ -1,7 +1,9 @@
+{% load callout_tags %}
 {% if errors %}
-  <p class="text-error">Corrige los campos marcados antes de ver el impacto.</p>
+  {% callout "error" %}Corrige los campos marcados antes de ver el impacto.{% endcallout %}
 {% else %}
-  <p class="flex items-center gap-2"><i data-lucide="scan-eye" class="w-4 h-4"></i>
+  {% callout "info" icon="scan-eye" %}
     Con estos valores cambiarían <strong>{{ preview.cells_changed }}</strong> celda(s) de <strong>{{ preview.people_changed }}</strong> persona(s)
-    (de {{ preview.cells_total }} celdas en periodos no cerrados). Los periodos cerrados no se recalculan.</p>
+    (de {{ preview.cells_total }} celdas en periodos no cerrados). Los periodos cerrados no se recalculan.
+  {% endcallout %}
 {% endif %}

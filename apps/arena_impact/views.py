@@ -1,6 +1,7 @@
 """Vistas de Impacto Arena (spec 012). Solo orquestan: validan con Forms, llaman servicios y devuelven parciales htmx."""
 
 import json
+import logging
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
@@ -27,6 +28,7 @@ from apps.core.services import arena_attendance_params as ap
 from apps.core.services import arena_attendance_review as rv
 
 User = get_user_model()
+log = logging.getLogger(__name__)
 MANAGE = "arena_attendance.manage"
 VIEW = "arena_attendance.view"
 
@@ -61,6 +63,17 @@ def _read_all(form):
     return texts
 
 
+def _validated_report(form):
+    """(reporte, mensaje de error): nunca deja subir una excepción cruda a la pantalla."""
+    try:
+        return imp.validate_files(_read_all(form), _series()), ""
+    except imp.UploadError as exc:
+        return None, str(exc)
+    except Exception:  # noqa: BLE001 - archivo con formato inesperado: mensaje claro, detalle al log
+        log.exception("Validación de archivos de asistencia falló")
+        return None, "No se pudo leer alguno de los archivos. Revisa que sean los .md que descargaste de Claude, sin editar."
+
+
 @login_required
 @require_POST
 @requires(MANAGE)
@@ -68,10 +81,9 @@ def validate(request):
     form = f.UploadForm(request.POST, request.FILES)
     if not form.is_valid():
         return render(request, "arena_impact/_validation_report.html", {"form_errors": form.errors["files"]})
-    try:
-        report = imp.validate_files(_read_all(form), _series())
-    except imp.UploadError as exc:
-        return render(request, "arena_impact/_validation_report.html", {"form_errors": [str(exc)]})
+    report, error = _validated_report(form)
+    if error:
+        return render(request, "arena_impact/_validation_report.html", {"form_errors": [error]})
     return render(request, "arena_impact/_validation_report.html", {"report": report, "can_load": all(r["result"].ok for r in report)})
 
 
@@ -82,10 +94,9 @@ def create_batch(request):
     form = f.UploadForm(request.POST, request.FILES)
     if not form.is_valid():
         return render(request, "arena_impact/_validation_report.html", {"form_errors": form.errors["files"]})
-    try:
-        report = imp.validate_files(_read_all(form), _series())
-    except imp.UploadError as exc:
-        return render(request, "arena_impact/_validation_report.html", {"form_errors": [str(exc)]})
+    report, error = _validated_report(form)
+    if error:
+        return render(request, "arena_impact/_validation_report.html", {"form_errors": [error]})
     if not all(r["result"].ok for r in report):
         return render(request, "arena_impact/_validation_report.html", {"report": report, "can_load": False})
     batches = []
@@ -262,18 +273,20 @@ def export(request):
     return resp
 
 
-# --- Parámetros ----------------------------------------------------------------------------------
+# --- Configuración -------------------------------------------------------------------------------
 
 @login_required
 @requires(MANAGE)
-def parameters(request):
+def settings_page(request):
     from django.contrib import messages
     from django.shortcuts import redirect
+
+    from apps.arena_impact.models import ImpactParameterSet
 
     params, row = ap.current()
     status = ai_cfg.status()
     if request.method == "POST":
-        form = f.ParametersForm(request.POST)
+        form = f.ParametersForm(request.POST, current_model=status["model"])
         if form.is_valid():
             values = form.to_values(dict(params))
             ai_cfg.save(api_key=form.cleaned_data["ai_api_key"], model=form.cleaned_data["ai_model"],
@@ -281,27 +294,26 @@ def parameters(request):
             if values != dict(params):
                 ap.create_version(values, user=request.user, note=form.cleaned_data["note"])
                 n = ap.recompute_open_periods(actor=request.user)
-                messages.success(request, f"Parámetros guardados (nueva versión). Se recalcularon {n} celda(s) de periodos abiertos.")
+                messages.success(request, f"Configuración guardada (nueva versión de reglas). Se recalcularon {n} celda(s) de periodos abiertos.")
             else:
-                messages.success(request, "Configuración de la IA guardada.")
-            return redirect("arena_impact:parameters")
+                messages.success(request, "Configuración guardada.")
+            return redirect("app_settings")
     else:
-        form = f.ParametersForm(initial=f.ParametersForm.initial_from(params, status))
-    from apps.arena_impact.models import ImpactParameterSet
-
-    return render(request, "arena_impact/parameters.html", {
-        "page_title": "Parámetros de Impacto Arena", "form": form, "row": row, "ai": status,
+        form = f.ParametersForm(initial=f.ParametersForm.initial_from(params, status), current_model=status["model"])
+    return render(request, "arena_impact/settings.html", {
+        "page_title": "Configuración", "form": form, "row": row, "ai": status,
         "versions": ImpactParameterSet.objects.select_related("created_by")[:8],
-        "reasons": [(k, form[f"reason_{k}"]) for k, _ in f.REASONS],
+        "reasons": [form[f"reason_{k}"] for k, _ in f.REASONS],
+        "excluded_count": len(form["excluded_user_ids"].value() or []),
     })
 
 
 @login_required
 @require_POST
 @requires(MANAGE)
-def parameters_preview(request):
+def settings_preview(request):
     params, _row = ap.current()
-    form = f.ParametersForm(request.POST)
+    form = f.ParametersForm(request.POST, current_model=ai_cfg.status()["model"])
     if not form.is_valid():
         return render(request, "arena_impact/_preview.html", {"errors": form.errors})
     preview = ap.preview_impact(form.to_values(dict(params)))

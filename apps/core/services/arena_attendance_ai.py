@@ -11,11 +11,11 @@ import logging
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
-from pathlib import Path
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
 
+from apps.arena_impact.prompt_texts import INTERPRET_SYSTEM_PROMPT
 from apps.core.services import arena_attendance_ai_config as cfg
 from apps.core.services import arena_attendance_engine as engine
 from apps.core.services import arena_attendance_matching as matching
@@ -23,7 +23,6 @@ from apps.core.services import arena_attendance_matching as matching
 log = logging.getLogger(__name__)
 
 PROMPT_VERSION = "v1"
-PROMPT_PATH = Path(__file__).resolve().parents[2] / "arena_impact" / "prompts" / "interpret_justifications_v1.md"
 
 RESPONSE_SCHEMA = {
     "type": "object",
@@ -97,7 +96,7 @@ class NullInterpreter:
     """Sin clave configurada: deja todo «por interpretar»."""
 
     def interpret(self, rows, catalog, session_dates, aliases):
-        raise AIUnavailable("Falta configurar la clave de la IA en Parámetros de Impacto Arena; los avisos quedan por interpretar.")
+        raise AIUnavailable("Falta la clave de la IA: configúrala en Administración → Configuración. Los avisos quedan por interpretar.")
 
 
 class AnthropicInterpreter:
@@ -120,7 +119,7 @@ class AnthropicInterpreter:
 
     def interpret(self, rows, catalog, session_dates, aliases):
         a = self._anthropic
-        system = PROMPT_PATH.read_text(encoding="utf-8")
+        system = INTERPRET_SYSTEM_PROMPT
         messages = self._messages(rows, catalog, session_dates, aliases)
         for _attempt in range(2):
             try:

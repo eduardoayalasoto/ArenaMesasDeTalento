@@ -1,4 +1,4 @@
-"""Clave y modelo de la IA configurables desde «Parámetros de Impacto Arena» (spec 012).
+"""Clave y modelo de la IA configurables desde «Administración → Configuración» (spec 012).
 
 La clave se cifra con Fernet (derivada de SECRET_KEY), no se muestra completa y nunca se registra en logs.
 Prioridad: lo capturado en el panel; si está vacío, la variable de entorno `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL`.

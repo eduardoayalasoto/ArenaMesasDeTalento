@@ -43,7 +43,12 @@ class MultipleFileField(forms.FileField):
 
 
 class UploadForm(forms.Form):
-    files = MultipleFileField(label="Archivos .md (asistencia y/o justificaciones)")
+    files = MultipleFileField(label="Archivos .md")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["files"].widget.attrs.update({"accept": ".md,text/markdown", "multiple": True})
+        _style(self)
 
     def clean_files(self):
         files = self.cleaned_data["files"]
@@ -136,71 +141,124 @@ class ManualNoticeForm(forms.Form):
 
 REASONS = JustificationItem.Reason.choices
 
+DEFAULT_AI_MODEL = "claude-haiku-5-5"
+AI_MODELS = [
+    (DEFAULT_AI_MODEL, "Haiku 5.5 (recomendado)"),
+    ("claude-sonnet-5-5", "Sonnet 5.5"),
+    ("claude-opus-5-5", "Opus 5.5"),
+]
+
 
 class ParametersForm(forms.Form):
-    present_threshold_pct = forms.DecimalField(label="Permanencia mínima para PRESENTE (%)", min_value=0, max_value=100)
-    absent_threshold_pct = forms.DecimalField(label="Por debajo de esto es FALTA (%)", min_value=0, max_value=100)
-    partial_credit = forms.DecimalField(label="Crédito de un PARCIAL sin justificar (0–1)", min_value=0, max_value=1)
-    reference = forms.ChoiceField(label="Duración de referencia", choices=[
-        ("max_presence", "Mayor permanencia registrada (robusta a caídas)"),
-        ("session", "Duración de la sesión del archivo"),
-        ("scheduled", "Duración programada de la serie")])
-    series_window_min = forms.IntegerField(label="Ventana de inicio de la serie (min)", min_value=0)
-    min_session_min = forms.IntegerField(label="Duración mínima de una sesión (min)", min_value=0)
-    min_attendees = forms.IntegerField(label="Asistentes mínimos de una sesión", min_value=0)
-    notice_margin_min = forms.IntegerField(label="Margen para avisar tras la hora de inicio (min)", min_value=0)
-    missing_sent_at = forms.ChoiceField(label="Aviso sin hora de envío", choices=[
-        ("count_unverified", "Contar, marcado «plazo sin verificar»"), ("to_confirm", "Dejar por confirmar"),
-        ("reject", "No contar")])
-    justified_treatment = forms.ChoiceField(label="Tratamiento de las justificadas", choices=[
-        ("neutral", "Neutral (salen del denominador)"), ("counts_as_attendance", "Cuentan como asistencia")])
-    third_party_justification = forms.ChoiceField(label="Avisos a nombre de otra persona", choices=[
-        ("leaders_only", "Solo líderes, owners y Directores"), ("anyone", "Cualquiera"),
-        ("always_confirm", "Siempre por confirmar")])
-    excluded_user_ids = forms.ModelMultipleChoiceField(
-        User.objects.filter(is_active=True).order_by("full_name"), required=False,
-        label="Cuentas excluidas (técnicas o de prueba)")
-    score_method = forms.ChoiceField(label="Método de calificación sugerida", choices=[
-        ("linear", "Lineal: 1 + 3 × tasa"), ("bands", "Bandas editables")])
-    bands = forms.CharField(
-        required=False, label="Bandas (tasa mínima:calificación, separadas por coma)",
-        help_text="Ejemplo: 0:1, 0.5:2, 0.75:3, 0.9:4. Solo aplica con el método por bandas.")
-    min_sessions = forms.IntegerField(label="Sesiones mínimas para no avisar «muestra pequeña»", min_value=0)
-    min_ai_confidence = forms.DecimalField(label="Confianza mínima de la IA (0–1)", min_value=0, max_value=1)
-    purge_files_on_close = forms.BooleanField(required=False, label="Borrar el texto crudo al cerrar el periodo")
-    note = forms.CharField(required=False, max_length=300, label="Motivo del cambio")
-    # IA (clave cifrada, solo escritura)
-    ai_model = forms.CharField(required=False, max_length=80, label="Modelo de IA")
-    ai_api_key = forms.CharField(required=False, widget=forms.PasswordInput(render_value=False, attrs={
-        "autocomplete": "off"}), label="Clave de API de Anthropic",
-        help_text="Se guarda cifrada y nunca se vuelve a mostrar. Déjala vacía para conservar la actual.")
-    ai_clear_key = forms.BooleanField(required=False, label="Quitar la clave guardada en el panel")
+    """Pantalla «Configuración». `help_text` de cada campo = texto del tooltip (ícono info) de la pantalla."""
 
-    def __init__(self, *args, **kwargs):
+    # --- IA ---
+    ai_model = forms.ChoiceField(required=False, choices=AI_MODELS, label="Modelo de IA", help_text=(
+        "Modelo de Claude que lee los avisos de justificación. Haiku es el más rápido y barato y alcanza para esta tarea; "
+        "Sonnet y Opus son más precisos pero más costosos. La IA solo interpreta texto: nunca decide asistencias ni calificaciones."))
+    ai_api_key = forms.CharField(required=False, widget=forms.PasswordInput(render_value=False, attrs={
+        "autocomplete": "off", "placeholder": "sk-ant-…"}), label="Clave de API de Anthropic", help_text=(
+        "Credencial con la que la plataforma llama a Claude. Se guarda cifrada y nunca se vuelve a mostrar completa. "
+        "Déjala vacía para conservar la actual."))
+    ai_clear_key = forms.BooleanField(required=False, label="Quitar la clave guardada", help_text=(
+        "Borra la clave guardada en la plataforma. Sin clave, los avisos de justificación quedan «por interpretar» hasta que captures otra."))
+
+    # --- Estados de asistencia ---
+    present_threshold_pct = forms.DecimalField(label="Presente desde (%)", min_value=0, max_value=100, help_text=(
+        "Porcentaje de la junta que alguien debe permanecer para contar como «Presente». Ejemplo: con 75 %, quien estuvo 45 de 60 minutos está presente."))
+    absent_threshold_pct = forms.DecimalField(label="Falta por debajo de (%)", min_value=0, max_value=100, help_text=(
+        "Quien permaneció menos de este porcentaje cuenta como «Falta». Entre este valor y el de «Presente» la persona queda en «Parcial». Debe ser menor que el de presente."))
+    partial_credit = forms.DecimalField(label="Valor de un parcial (0 a 1)", min_value=0, max_value=1, help_text=(
+        "Cuánto vale una asistencia parcial sin justificar al calcular la tasa. 1 = igual que presente, 0 = igual que falta, 0.5 = la mitad."))
+    reference = forms.ChoiceField(label="Duración de referencia", choices=[
+        ("max_presence", "Mayor permanencia"), ("session", "Duración de la sesión"), ("scheduled", "Duración programada")],
+        help_text=(
+        "Con qué duración se compara la permanencia de cada persona. «Mayor permanencia»: la de quien más tiempo estuvo, útil si la junta se cayó o la grabaron a medias. "
+        "«Duración de la sesión»: la que dice el archivo. «Duración programada»: la de la serie, sin importar cuánto duró."))
+    justified_treatment = forms.ChoiceField(label="Cómo cuentan las justificadas", choices=[
+        ("neutral", "Salen del cálculo"), ("counts_as_attendance", "Cuentan como asistencia")], help_text=(
+        "«Salen del cálculo»: una falta justificada no suma ni resta a la tasa (neutral). «Cuentan como asistencia»: se trata como si la persona hubiera estado."))
+
+    # --- Reconocer sesiones ---
+    series_window_min = forms.IntegerField(label="Ventana de inicio (min)", min_value=0, help_text=(
+        "Tolerancia para reconocer que una reunión del reporte pertenece a la Junta Semanal: su hora de inicio debe caer a esta distancia del horario programado de la serie."))
+    min_session_min = forms.IntegerField(label="Duración mínima de sesión (min)", min_value=0, help_text=(
+        "Las sesiones más cortas que esto se mandan a revisión en lugar de contarse como junta realizada."))
+    min_attendees = forms.IntegerField(label="Asistentes mínimos", min_value=0, help_text=(
+        "Las sesiones con menos asistentes que esto se mandan a revisión (puede ser una junta cancelada o una prueba)."))
+
+    # --- Avisos ---
+    notice_margin_min = forms.IntegerField(label="Margen para avisar (min)", min_value=0, help_text=(
+        "Minutos después de la hora programada en que todavía se acepta un aviso como «a tiempo». Un aviso enviado después de ese margen cuenta como aviso posterior."))
+    missing_sent_at = forms.ChoiceField(label="Aviso sin hora de envío", choices=[
+        ("count_unverified", "Contar y marcar"), ("to_confirm", "Dejar por confirmar"), ("reject", "No contar")], help_text=(
+        "Qué hacer cuando un aviso no trae la hora en que se envió y no se puede saber si fue a tiempo. «Contar y marcar» lo cuenta con la etiqueta «plazo sin verificar»; «Dejar por confirmar» lo manda a revisión."))
+    third_party_justification = forms.ChoiceField(label="Avisos a nombre de otra persona", choices=[
+        ("leaders_only", "Solo líderes y directores"), ("anyone", "Cualquiera"), ("always_confirm", "Siempre por confirmar")],
+        help_text=(
+        "Quién puede justificar a alguien más (por ejemplo «Ana y yo no podemos asistir»). «Solo líderes y directores» acepta avisos de líderes, owners y Directores sobre su gente; los demás avisos de terceros quedan por confirmar."))
+    min_ai_confidence = forms.DecimalField(label="Confianza mínima de la IA (0 a 1)", min_value=0, max_value=1, help_text=(
+        "La IA indica qué tan segura está de a quién se refiere cada aviso. Por debajo de este valor el aviso queda por confirmar en vez de aplicarse solo. 0.80 es un buen punto de partida."))
+
+    # --- Calificación sugerida ---
+    score_method = forms.ChoiceField(label="Método de calificación", widget=forms.RadioSelect, choices=[
+        ("linear", "Lineal"), ("bands", "Por bandas")], help_text=(
+        "Cómo se convierte la tasa de asistencia en una calificación sugerida de 1 a 4. «Lineal» la calcula con una fórmula continua; «Por bandas» usa los cortes que tú definas."))
+    band_2_pct = forms.IntegerField(required=False, min_value=1, max_value=100, label="Calificación 2 desde (%)", help_text=(
+        "Tasa mínima de asistencia para obtener 2. Por debajo de este valor la calificación es 1."))
+    band_3_pct = forms.IntegerField(required=False, min_value=1, max_value=100, label="Calificación 3 desde (%)", help_text=(
+        "Tasa mínima de asistencia para obtener 3. Debe ser mayor que la de 2."))
+    band_4_pct = forms.IntegerField(required=False, min_value=1, max_value=100, label="Calificación 4 desde (%)", help_text=(
+        "Tasa mínima de asistencia para obtener 4. Debe ser mayor que la de 3."))
+    min_sessions = forms.IntegerField(label="Sesiones mínimas para confiar", min_value=0, help_text=(
+        "Con menos sesiones que esto la calificación sugerida se muestra con la etiqueta «muestra pequeña», porque pocas juntas dan una tasa poco confiable."))
+    excluded_user_ids = forms.ModelMultipleChoiceField(
+        User.objects.filter(is_active=True).order_by("full_name"), required=False, widget=forms.CheckboxSelectMultiple,
+        label="Cuentas excluidas", help_text=(
+        "Cuentas técnicas o de prueba (por ejemplo la que graba la junta) que no son colaboradores. Se ignoran en la matriz y en los cálculos."))
+
+    # --- Datos y bitácora ---
+    purge_files_on_close = forms.BooleanField(required=False, label="Borrar el texto original al cerrar el periodo", help_text=(
+        "Al cerrar un periodo se elimina el texto crudo de los archivos cargados (nombres y mensajes). Los resultados y la bitácora se conservan."))
+    note = forms.CharField(required=False, max_length=300, label="Motivo del cambio", help_text=(
+        "Una frase que queda en el historial de versiones para explicar por qué cambiaron las reglas. Recomendado cuando modificas los parámetros de asistencia."))
+
+    def __init__(self, *args, current_model: str = "", **kwargs):
         super().__init__(*args, **kwargs)
         for key, label in REASONS:
-            self.fields[f"reason_{key}"] = forms.BooleanField(required=False, label=f"{label} justifica")
+            self.fields[f"reason_{key}"] = forms.BooleanField(required=False, label=label)
+        if current_model and current_model not in dict(AI_MODELS):  # modelo del entorno: no se pierde
+            self.fields["ai_model"].choices = [*AI_MODELS, (current_model, current_model)]
         _style(self)
+        # Los checkbox de lista (cuentas excluidas) y los radio se pintan a mano en la plantilla.
+        self.fields["score_method"].widget.attrs.pop("class", None)
+        self.fields["excluded_user_ids"].widget.attrs.pop("class", None)
 
     @classmethod
     def initial_from(cls, params, ai_status) -> dict:
         data = dict(params)
-        data["bands"] = ", ".join(f"{a:g}:{b:g}" for a, b in params["bands"])
-        data["ai_model"] = ai_status["model"] if ai_status["model"] != ai_status["env_model"] else ""
+        data["ai_model"] = ai_status["model"] or DEFAULT_AI_MODEL
+        scores = {int(b[1]): round(float(b[0]) * 100) for b in params["bands"]}
+        data["band_2_pct"], data["band_3_pct"], data["band_4_pct"] = scores.get(2, 50), scores.get(3, 75), scores.get(4, 90)
         for key, _label in REASONS:
             data[f"reason_{key}"] = params["reasons"].get(key, {}).get("justifies", True)
         return data
 
-    def clean_bands(self):
-        raw = self.cleaned_data.get("bands", "").strip()
-        out = []
-        for part in [p for p in raw.split(",") if p.strip()]:
-            try:
-                a, b = part.split(":")
-                out.append([float(a), float(b)])
-            except ValueError as exc:
-                raise forms.ValidationError("Formato de bandas inválido (usa tasa:calificación).") from exc
-        return out
+    def clean_ai_model(self):
+        return self.cleaned_data.get("ai_model") or DEFAULT_AI_MODEL
+
+    def clean(self):
+        data = super().clean()
+        if self.errors:
+            return data
+        if data["score_method"] == "bands":
+            for key in ("band_2_pct", "band_3_pct", "band_4_pct"):
+                if data.get(key) is None:
+                    self.add_error(key, "Indica el porcentaje de esta banda.")
+            if self.errors:
+                return data
+        ap.validate(self.to_values(ap.DEFAULTS))  # lanza ValidationError con mensajes en español
+        return data
 
     def to_values(self, base: dict) -> dict:
         """Valores de parámetros (sin la parte de IA) mezclados sobre la versión actual."""
@@ -214,13 +272,8 @@ class ParametersForm(forms.Form):
             values[key] = d[key]
         values["purge_files_on_close"] = bool(d["purge_files_on_close"])
         values["excluded_user_ids"] = sorted(u.id for u in d["excluded_user_ids"])
-        values["bands"] = d["bands"] or base.get("bands")
+        cuts = [d.get("band_2_pct"), d.get("band_3_pct"), d.get("band_4_pct")]
+        if all(c is not None for c in cuts):
+            values["bands"] = [[0.0, 1.0], *[[c / 100, float(score)] for c, score in zip(cuts, (2, 3, 4), strict=True)]]
         values["reasons"] = {k: {"justifies": bool(d.get(f"reason_{k}")), "cap": None} for k, _ in REASONS}
         return values
-
-    def clean(self):
-        data = super().clean()
-        if self.errors:
-            return data
-        ap.validate(self.to_values(ap.DEFAULTS))  # lanza ValidationError con mensajes en español
-        return data

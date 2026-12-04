@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% load callout_tags %}
+{% block content %}
+  <div class="mb-6">
+    <h2 class="text-xl font-semibold text-base-content">Configuración</h2>
+    <p class="text-base-content/75">Ajustes del sistema. Pasa el cursor sobre <i data-lucide="info" class="w-4 h-4 inline align-text-bottom" aria-hidden="true"></i> para ver qué hace cada campo.</p>
+  </div>
+
+  <form method="post" id="settings-form" class="space-y-6">
+    {% csrf_token %}
+    {% if form.errors %}
+      {% callout "error" title="Revisa estos campos" %}
+        <ul class="list-disc ml-5">
+          {% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}
+          {% for field in form %}{% for e in field.errors %}<li><b>{{ field.label }}:</b> {{ e }}</li>{% endfor %}{% endfor %}
+        </ul>
+      {% endcallout %}
+    {% endif %}
+
+    {# ---------------- Inteligencia artificial ---------------- #}
+    <section class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-5">
+      <h3 class="text-lg font-semibold flex items-center gap-2"><i data-lucide="sparkles" class="w-5 h-5" aria-hidden="true"></i> Inteligencia artificial</h3>
+      <p class="text-base-content/75 mb-4">Lee los avisos de justificación de la Junta Semanal. Solo interpreta texto: las asistencias y calificaciones las decide el sistema.</p>
+      {% if ai.has_key %}
+        {% callout "success" cls="mb-4" %}Hay una clave activa (termina en …{{ ai.last4 }}, origen: {{ ai.source }}). Para cambiarla, captura otra abajo.{% endcallout %}
+      {% else %}
+        {% callout "warning" cls="mb-4" %}Aún no hay clave de API. Mientras falte, las justificaciones quedan «por interpretar».{% endcallout %}
+      {% endif %}
+      <div class="grid sm:grid-cols-2 gap-x-4">
+        {% include "arena_impact/_param_field.html" with field=form.ai_model %}
+        {% include "arena_impact/_param_field.html" with field=form.ai_api_key %}
+      </div>
+      {% if ai.has_key and ai.source == "panel" %}{% include "arena_impact/_param_field.html" with field=form.ai_clear_key %}{% endif %}
+    </section>
+
+    {# ---------------- Impacto Arena: asistencia ---------------- #}
+    <div class="pt-2">
+      <h3 class="text-lg font-semibold flex items-center gap-2"><i data-lucide="calendar-check" class="w-5 h-5" aria-hidden="true"></i> Impacto Arena: asistencia</h3>
+      <p class="text-base-content/75">Reglas con las que se califica la asistencia a la Junta Semanal.
+        Cada cambio crea una versión nueva{% if row %} (vigente: <b>v{{ row.version }}</b>){% endif %}; los periodos cerrados no se recalculan.</p>
+    </div>
+
+    <section class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-5">
+      <h4 class="font-semibold mb-3 flex items-center gap-2"><i data-lucide="user-check" class="w-4 h-4" aria-hidden="true"></i> Cuándo cuenta como presente</h4>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-4">
+        {% include "arena_impact/_param_field.html" with field=form.present_threshold_pct %}
+        {% include "arena_impact/_param_field.html" with field=form.absent_threshold_pct %}
+        {% include "arena_impact/_param_field.html" with field=form.partial_credit %}
+        {% include "arena_impact/_param_field.html" with field=form.reference %}
+        {% include "arena_impact/_param_field.html" with field=form.justified_treatment %}
+      </div>
+    </section>
+
+    <section class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-5">
+      <h4 class="font-semibold mb-3 flex items-center gap-2"><i data-lucide="calendar-search" class="w-4 h-4" aria-hidden="true"></i> Cómo se reconoce una junta</h4>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-4">
+        {% include "arena_impact/_param_field.html" with field=form.series_window_min %}
+        {% include "arena_impact/_param_field.html" with field=form.min_session_min %}
+        {% include "arena_impact/_param_field.html" with field=form.min_attendees %}
+      </div>
+    </section>
+
+    <section class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-5">
+      <h4 class="font-semibold mb-3 flex items-center gap-2"><i data-lucide="message-square-text" class="w-4 h-4" aria-hidden="true"></i> Avisos y justificaciones</h4>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-4">
+        {% include "arena_impact/_param_field.html" with field=form.notice_margin_min %}
+        {% include "arena_impact/_param_field.html" with field=form.missing_sent_at %}
+        {% include "arena_impact/_param_field.html" with field=form.third_party_justification %}
+        {% include "arena_impact/_param_field.html" with field=form.min_ai_confidence %}
+      </div>
+      <p class="font-medium mt-2 mb-1 flex items-center gap-1.5">Motivos que justifican una ausencia
+        {% include "arena_impact/_info_tip.html" with tip="Marca los motivos que sí justifican faltar o llegar tarde. Un aviso con un motivo sin marcar se registra, pero no cambia el estado de la persona." %}
+      </p>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-4">
+        {% for field in reasons %}{% include "arena_impact/_param_field.html" with field=field %}{% endfor %}
+      </div>
+    </section>
+
+    <section class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-5"
+             x-data="{ method: '{{ form.score_method.value|default:'linear' }}' }">
+      <h4 class="font-semibold mb-3 flex items-center gap-2"><i data-lucide="gauge" class="w-4 h-4" aria-hidden="true"></i> Calificación sugerida</h4>
+      <fieldset>
+      <legend class="font-medium mb-2 flex items-center gap-1.5">{{ form.score_method.label }}
+        {% include "arena_impact/_info_tip.html" with tip=form.score_method.help_text %}
+      </legend>
+      <div class="grid sm:grid-cols-2 gap-3">
+        {% for opt in form.score_method %}
+          <label class="flex items-start gap-3 rounded-lg border border-base-300 p-3 cursor-pointer has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+            <input type="radio" name="{{ opt.data.name }}" value="{{ opt.data.value }}" class="radio radio-primary radio-sm mt-1" x-model="method" {% if opt.data.selected %}checked{% endif %}>
+            <span>
+              <span class="font-medium">{{ opt.choice_label }}</span>
+              <span class="block text-sm text-base-content/75">
+                {% if opt.data.value == "linear" %}Calificación = 1 + 3 × tasa. Con 100 % de asistencia sugiere 4; con 50 %, 2.5; con 0 %, 1.
+                {% else %}Tú eliges desde qué porcentaje de asistencia se obtiene cada calificación.{% endif %}
+              </span>
+            </span>
+          </label>
+        {% endfor %}
+      </div>
+      </fieldset>
+      <div x-show="method === 'bands'" x-cloak class="mt-4">
+        <div class="grid sm:grid-cols-3 gap-x-4">
+          {% include "arena_impact/_param_field.html" with field=form.band_2_pct %}
+          {% include "arena_impact/_param_field.html" with field=form.band_3_pct %}
+          {% include "arena_impact/_param_field.html" with field=form.band_4_pct %}
+        </div>
+        <p class="text-sm text-base-content/75">Por debajo del corte de la calificación 2, la sugerida es 1.</p>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-4 mt-4">
+        {% include "arena_impact/_param_field.html" with field=form.min_sessions %}
+      </div>
+    </section>
+
+    <section class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-5"
+             x-data="{ q: '', n: {{ excluded_count }} }">
+      <h4 class="font-semibold mb-3 flex items-center gap-2"><i data-lucide="user-x" class="w-4 h-4" aria-hidden="true"></i> Cuentas excluidas
+        <span class="badge badge-ghost" x-text="n + ' marcada(s)'"></span>
+        {% include "arena_impact/_info_tip.html" with tip=form.excluded_user_ids.help_text %}
+      </h4>
+      <input type="search" x-model="q" class="input input-sm w-full sm:max-w-xs" placeholder="Buscar persona…" aria-label="Buscar persona para excluir">
+      <ul aria-label="Cuentas que se pueden excluir" class="mt-2 max-h-56 overflow-y-auto rounded-lg border border-base-300 divide-y divide-base-200">
+        {% for opt in form.excluded_user_ids %}
+          <li x-show="!q || '{{ opt.choice_label|lower|escapejs }}'.includes(q.toLowerCase())">
+            <label class="flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-base-200/50">
+              <input type="checkbox" class="checkbox checkbox-sm" name="{{ opt.data.name }}" value="{{ opt.data.value }}"
+                     {% if opt.data.selected %}checked{% endif %} @change="n += $event.target.checked ? 1 : -1">
+              <span>{{ opt.choice_label }}</span>
+            </label>
+          </li>
+        {% endfor %}
+      </ul>
+      {% if form.excluded_user_ids.errors %}<p class="label text-error">{{ form.excluded_user_ids.errors|join:", " }}</p>{% endif %}
+    </section>
+
+    <section class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-5">
+      <h4 class="font-semibold mb-3 flex items-center gap-2"><i data-lucide="database" class="w-4 h-4" aria-hidden="true"></i> Datos y bitácora</h4>
+      {% include "arena_impact/_param_field.html" with field=form.purge_files_on_close %}
+      <div class="mt-3">{% include "arena_impact/_param_field.html" with field=form.note %}</div>
+      <div class="flex flex-wrap items-center gap-3 mt-2">
+        {% include "components/_button.html" with variant="primary" label="Guardar" icon="save" type="submit" %}
+        {% url 'app_settings_preview' as preview_url %}
+        {% include "components/_button.html" with variant="secondary" label="Ver impacto de los cambios" icon="scan-eye" hx_post=preview_url hx_target="#preview" extra_attrs='hx-include="#settings-form"' %}
+      </div>
+      <div id="preview" class="mt-3 text-base-content/80" aria-live="polite"></div>
+    </section>
+  </form>
+
+  <h3 class="text-lg font-semibold mt-8 mb-2">Historial de versiones de las reglas</h3>
+  <div class="bg-base-100 border border-base-300 rounded-2xl shadow-sm overflow-x-auto">
+    <table class="table">
+      <thead><tr><th>Versión</th><th>Fecha</th><th>Quién</th><th>Motivo</th></tr></thead>
+      <tbody>{% for v in versions %}
+        <tr><td>v{{ v.version }}</td><td>{{ v.created_at|date:"d/m/Y H:i" }}</td><td>{{ v.created_by.full_name|default:"Sistema" }}</td><td>{{ v.note|default:"—" }}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+  </div>
+{% endblock %}

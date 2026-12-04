@@ -1,0 +1,21 @@
+{% comment %}
+Campo de la pantalla Configuración: igual que components/_form_field.html pero con ícono de información
+cuyo tooltip es el `help_text` del campo (nunca texto de ayuda suelto debajo del control).
+Props: field (BoundField).
+{% endcomment %}
+{% if field.field.widget.input_type == "checkbox" %}
+  <div class="flex items-center gap-2 min-h-10">
+    <label class="flex items-center gap-2 cursor-pointer">{{ field }}<span>{{ field.label }}</span></label>
+    {% include "arena_impact/_info_tip.html" with tip=field.help_text %}
+  </div>
+  {% if field.errors %}<p class="label text-error">{{ field.errors|join:", " }}</p>{% endif %}
+{% else %}
+  <fieldset class="fieldset">
+    <legend class="fieldset-legend flex items-center gap-1.5">
+      {{ field.label }}{% if field.field.required %}<span class="text-error">&nbsp;*</span>{% endif %}
+      {% include "arena_impact/_info_tip.html" with tip=field.help_text %}
+    </legend>
+    {{ field }}
+    {% if field.errors %}<p class="label text-error">{{ field.errors|join:", " }}</p>{% endif %}
+  </fieldset>
+{% endif %}

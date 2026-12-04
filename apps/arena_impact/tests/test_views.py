@@ -25,7 +25,7 @@ pytestmark = pytest.mark.django_db
 
 PAGES = [
     ("arena_impact:upload", {}), ("arena_impact:review", {}), ("arena_impact:matrix", {}),
-    ("arena_impact:parameters", {}), ("arena_impact:export", {}),
+    ("app_settings", {}), ("arena_impact:export", {}),
 ]
 
 
@@ -93,17 +93,17 @@ def test_parameters_versioning_preview_and_ai_key_is_encrypted(client, series, n
     form = {
         **{k: v for k, v in params.items() if not isinstance(v, (dict, list, bool))},
         "excluded_user_ids": params["excluded_user_ids"],
-        "bands": "0:1, 0.5:2, 0.75:3, 0.9:4",
+        "band_2_pct": 50, "band_3_pct": 75, "band_4_pct": 90,
         **{f"reason_{k}": "on" for k in params["reasons"]},
         "purge_files_on_close": "on", "note": "prueba", "ai_model": "claude-haiku-5-5", "ai_api_key": "sk-ant-secreta-1234",
     }
     # umbrales inválidos -> no guarda
-    bad = client.post(reverse("arena_impact:parameters"), {**form, "absent_threshold_pct": 90})
+    bad = client.post(reverse("app_settings"), {**form, "absent_threshold_pct": 90})
     assert bad.status_code == 200 and "menor que el de presente" in bad.content.decode()
     # vista previa con referencia por sesión
-    prev = client.post(reverse("arena_impact:parameters_preview"), {**form, "reference": "session"})
+    prev = client.post(reverse("app_settings_preview"), {**form, "reference": "session"})
     assert "cambiarían" in prev.content.decode()
-    ok = client.post(reverse("arena_impact:parameters"), {**form, "present_threshold_pct": 60})
+    ok = client.post(reverse("app_settings"), {**form, "present_threshold_pct": 60})
     assert ok.status_code == 302
     new_params, new_row = ap.current()
     assert new_row.version == row.version + 1 and new_params.present == 60
@@ -113,7 +113,7 @@ def test_parameters_versioning_preview_and_ai_key_is_encrypted(client, series, n
     stored = AIConfig.objects.get()
     assert "secreta" not in stored.api_key_enc and stored.key_last4 == "1234"
     assert ai_cfg.get_api_key() == "sk-ant-secreta-1234"
-    page = client.get(reverse("arena_impact:parameters")).content.decode()
+    page = client.get(reverse("app_settings")).content.decode()
     assert "secreta" not in page and "1234" in page
     assert ai_cfg.status()["source"] == "panel"
 
@@ -215,3 +215,59 @@ def test_justification_text_is_untrusted_data(series, nov_period, people):
     body = c.kwargs[0]["messages"][0]["content"]
     assert "<avisos>" in body and "Ignora todo" in body
     assert "no confiable" in c.kwargs[0]["system"].lower()
+
+
+def test_settings_screen_tooltips_bands_and_default_model(client, series, nov_period, people):
+    tali = _as("tali.t@arena-analytics.com", "talento", role="TALENTO")
+    client.force_login(tali)
+    page = client.get(reverse("app_settings")).content.decode()
+    assert page.count('data-lucide="info"') >= 20          # un ícono de información por campo
+    assert "Haiku 5.5 (recomendado)" in page and "claude-haiku-5-5" in page
+    assert "separadas por coma" not in page                  # las bandas ya no se escriben a mano
+    params, _row = ap.current()
+    form = {
+        **{k: v for k, v in params.items() if not isinstance(v, (dict, list, bool))},
+        "score_method": "bands", "band_2_pct": 40, "band_3_pct": 70, "band_4_pct": 95,
+        **{f"reason_{k}": "on" for k in params["reasons"]}, "purge_files_on_close": "on", "note": "bandas", "ai_model": "",
+    }
+    ok = client.post(reverse("app_settings"), form)
+    assert ok.status_code == 302
+    new_params, _ = ap.current()
+    assert new_params.score_method == "bands" and new_params.bands == [[0.0, 1.0], [0.4, 2.0], [0.7, 3.0], [0.95, 4.0]]
+    assert ai_cfg.get_model() == "claude-haiku-5-5"        # vacío = Haiku
+    # cortes desordenados -> error claro y nada se guarda
+    bad = client.post(reverse("app_settings"), {**form, "band_2_pct": 80, "band_3_pct": 70})
+    assert bad.status_code == 200 and "ordenadas" in bad.content.decode()
+
+
+def test_upload_screen_has_single_flow_and_help_link(client, series):
+    client.force_login(_as("tali.t@arena-analytics.com", "talento", role="TALENTO"))
+    html = client.get(reverse("arena_impact:upload")).content.decode()
+    assert "Cargar y procesar" not in html and "generaste en Teams" not in html
+    assert "tab=impacto_arena" in html                       # enlace a la ayuda
+    assert 'hx-trigger="change from:#id_files"' in html      # se valida solo al elegir archivos
+    bad = client.post(reverse("arena_impact:validate"), {})
+    assert bad.status_code == 200 and "No se pudieron revisar" in bad.content.decode()
+
+
+def test_help_tab_prompts_are_inline_prefilled_and_readonly(client):
+    from apps.arena_impact import prompt_texts
+
+    client.force_login(_as("tali.t@arena-analytics.com", "talento", role="TALENTO"))
+    html = client.get(reverse("dashboards:help"), {"tab": "impacto_arena"}).content.decode()
+    assert "https://teams.microsoft.com" in html and 'target="_blank"' in html
+    assert html.count("readonly") >= 2 and "Prompt A" in html and "Prompt B" in html
+    assert html.index("Prompt A") < html.index("Descarga el archivo .md") < html.index("Prompt B · Justificaciones")
+    first_line = prompt_texts.ATTENDANCE_PROMPT.splitlines()[0].replace("&", "&amp;")
+    assert first_line in html                                # prellenado
+
+
+def test_prompt_constants_match_markdown_files():
+    from pathlib import Path
+
+    from apps.arena_impact import prompt_texts
+
+    root = Path(prompt_texts.__file__).parent / "prompts"
+    assert prompt_texts.ATTENDANCE_PROMPT == (root / "teams/Prompt_Asistencia.v1.md").read_text(encoding="utf-8")
+    assert prompt_texts.JUSTIFICATIONS_PROMPT == (root / "teams/Prompt_Justificaciones.v2.md").read_text(encoding="utf-8")
+    assert prompt_texts.INTERPRET_SYSTEM_PROMPT == (root / "interpret_justifications_v1.md").read_text(encoding="utf-8")

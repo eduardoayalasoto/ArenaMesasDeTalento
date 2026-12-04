@@ -1,4 +1,4 @@
-{% comment %}Listas de pendientes. Cada acción hace hx-post y reemplaza #review-lists completo.{% endcomment %}
+{% load callout_tags %}{% comment %}Listas de pendientes. Cada acción hace hx-post y reemplaza #review-lists completo.{% endcomment %}
 <section class="mb-8">
   <h3 class="text-lg font-semibold mb-2">Nombres por asignar <span class="badge badge-ghost">{{ names|length }}</span></h3>
   <div class="bg-base-100 border border-base-300 rounded-2xl shadow-sm overflow-x-auto">
@@ -17,13 +17,13 @@
                 <select name="user" class="select select-sm w-56" aria-label="Persona">
                   {% for opt in name_form.user.field.choices %}<option value="{{ opt.0 }}">{{ opt.1 }}</option>{% endfor %}
                 </select>
-                <button class="btn btn-sm btn-primary" type="submit">Asignar</button>
-                <button class="btn btn-sm btn-ghost" type="submit" name="action" value="external">Es externo</button>
+                {% include "components/_button.html" with variant="primary" size="sm" label="Asignar" type="submit" %}
+                {% include "components/_button.html" with variant="ghost" size="sm" label="Es externo" type="submit" extra_attrs='name="action" value="external"' %}
               </form>
             </td>
           </tr>
         {% empty %}
-          <tr><td colspan="4" class="text-base-content/60">Todos los nombres están asignados.</td></tr>
+          <tr><td colspan="4" class="text-base-content/75">Todos los nombres están asignados.</td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -42,28 +42,25 @@
             <td>{{ it.justification.session_date|date:"d/m/Y" }}</td>
             <td>
               {{ it.get_kind_display }} · {{ it.get_reason_display }}
-              <p class="text-base-content/60 text-sm">de {{ it.justification.author_raw }}{% if it.justification.original_text %}: «{{ it.justification.original_text|truncatechars:140 }}»{% endif %}</p>
+              <p class="text-base-content/75 text-sm">de {{ it.justification.author_raw }}{% if it.justification.original_text %}: «{{ it.justification.original_text|truncatechars:140 }}»{% endif %}</p>
             </td>
             <td>{{ it.get_status_display }}{% if it.note %} — {{ it.note }}{% endif %}</td>
             <td>
               <form class="flex gap-2" hx-post="{% url 'arena_impact:review_notice' it.pk %}" hx-target="#review-lists" hx-swap="innerHTML">
                 {% csrf_token %}
-                <button class="btn btn-sm btn-primary" type="submit" name="decision" value="accept">Aceptar</button>
-                <button class="btn btn-sm btn-ghost" type="submit" name="decision" value="reject">Rechazar</button>
+                {% include "components/_button.html" with variant="primary" size="sm" label="Aceptar" type="submit" extra_attrs='name="decision" value="accept"' %}
+                {% include "components/_button.html" with variant="ghost" size="sm" label="Rechazar" type="submit" extra_attrs='name="decision" value="reject"' %}
               </form>
             </td>
           </tr>
         {% empty %}
-          <tr><td colspan="5" class="text-base-content/60">No hay avisos por confirmar.</td></tr>
+          <tr><td colspan="5" class="text-base-content/75">No hay avisos por confirmar.</td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
   {% if unparsed %}
-    <div class="alert alert-warning alert-soft mt-3">
-      <i data-lucide="triangle-alert" class="w-5 h-5"></i>
-      <span>{{ unparsed|length }} aviso(s) siguen «por interpretar» (IA no disponible o sin clave). Reintenta desde la carga o captúralos a mano abajo.</span>
-    </div>
+    {% callout "warning" cls="mt-3" %}{{ unparsed|length }} aviso(s) siguen «por interpretar» (IA no disponible o sin clave en <a class="link link-primary" href="{% url 'app_settings' %}">Configuración</a>). Captúralos a mano abajo.{% endcallout %}
   {% endif %}
 </section>
 
@@ -81,13 +78,13 @@
             <td>
               <form class="flex gap-2" hx-post="{% url 'arena_impact:review_session' s.pk %}" hx-target="#review-lists" hx-swap="innerHTML">
                 {% csrf_token %}
-                <button class="btn btn-sm btn-primary" type="submit" name="state" value="HELD">Sí, cuenta</button>
-                <button class="btn btn-sm btn-ghost" type="submit" name="state" value="CANCELLED">Cancelada</button>
+                {% include "components/_button.html" with variant="primary" size="sm" label="Sí, cuenta" type="submit" extra_attrs='name="state" value="HELD"' %}
+                {% include "components/_button.html" with variant="ghost" size="sm" label="Cancelada" type="submit" extra_attrs='name="state" value="CANCELLED"' %}
               </form>
             </td>
           </tr>
         {% empty %}
-          <tr><td colspan="4" class="text-base-content/60">No hay sesiones por revisar.</td></tr>
+          <tr><td colspan="4" class="text-base-content/75">No hay sesiones por revisar.</td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -105,7 +102,7 @@
         {% include "components/_form_field.html" with field=manual_form.kind %}
         {% include "components/_form_field.html" with field=manual_form.reason %}
         {% include "components/_form_field.html" with field=manual_form.note %}
-        <div class="sm:col-span-2"><button class="btn btn-primary gap-2" type="submit"><i data-lucide="plus" class="w-4 h-4"></i> Nuevo aviso</button></div>
+        <div class="sm:col-span-2">{% include "components/_create_button.html" with label="Nuevo aviso" type="submit" %}</div>
       </form>
     </div>
   </details>

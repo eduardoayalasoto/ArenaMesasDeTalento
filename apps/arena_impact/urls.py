@@ -20,7 +20,5 @@ urlpatterns = [
     path("matriz/exportar.csv", views.export, name="export"),
     path("matriz/celda/<int:user_id>/<int:session_id>/", views.cell, name="cell"),
     path("matriz/celda/<int:user_id>/<int:session_id>/ajuste/", views.override, name="override"),
-    path("parametros/", views.parameters, name="parameters"),
-    path("parametros/vista-previa/", views.parameters_preview, name="parameters_preview"),
     path("sugerencia/<int:user_id>/<int:period_id>/usar/", views.use_suggestion, name="use_suggestion"),
 ]

@@ -183,8 +183,6 @@ NAV: tuple[NavCategory, ...] = (
                 group="Impacto Arena"),
         NavItem("Cargar asistencia", "arena_impact:upload", "upload", ("arena_attendance.manage", P),
                 also_active=("arena_impact:review",), group="Impacto Arena"),
-        NavItem("Parámetros de Impacto Arena", "arena_impact:parameters", "sliders-horizontal",
-                ("arena_attendance.manage", P), group="Impacto Arena"),
     )),
     NavCategory("org", "Organización", "building-2", (
         NavItem("Áreas", "catalog:department_admin", "map", ("departments.manage", P)),
@@ -209,6 +207,7 @@ NAV: tuple[NavCategory, ...] = (
                 also_active=("access:profile_matrix", "access:effective_access")),
         NavItem("Proyectos", "catalog:project_admin", "folder", ("projects.edit", P),
                 also_active=("catalog:project_create", "catalog:project_edit")),
+        NavItem("Configuración", "app_settings", "settings-2", ("arena_attendance.manage", P)),
     )),
 )
 

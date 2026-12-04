@@ -107,15 +107,10 @@ def org_tree():
 
 
 def attendance_prompts() -> dict:
-    """Textos de los prompts de Teams (archivos versionados en apps/arena_impact/prompts/teams/)."""
-    from pathlib import Path
+    """Textos de los prompts de Teams (constantes en apps/arena_impact/prompt_texts.py: no dependen de archivos en Vercel)."""
+    from apps.arena_impact import prompt_texts
 
-    base = Path(__file__).resolve().parents[2] / "arena_impact" / "prompts" / "teams"
-    out = {}
-    for key, name in (("attendance", "Prompt_Asistencia.v1.md"), ("justifications", "Prompt_Justificaciones.v2.md")):
-        path = base / name
-        out[key] = path.read_text(encoding="utf-8") if path.exists() else ""
-    return out
+    return {"attendance": prompt_texts.ATTENDANCE_PROMPT, "justifications": prompt_texts.JUSTIFICATIONS_PROMPT}
 
 
 def build(user) -> dict:

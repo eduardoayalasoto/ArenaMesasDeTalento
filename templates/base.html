@@ -99,8 +99,13 @@
       document.body.addEventListener("htmx:oobAfterSwap", function (evt) { window.renderIcons(evt.detail.target || document); });
       document.body.addEventListener("htmx:load", function (evt) { window.renderIcons(evt.detail.elt || document); });
       // Errores de red en htmx → toast amigable (flujo nunca bloqueado).
+      document.body.addEventListener("htmx:responseError", function (evt) {
+        var code = evt.detail.xhr ? evt.detail.xhr.status : 0;
+        var msg = code === 403 ? "No tienes permiso para esta acción." : code === 413 ? "El archivo es demasiado grande." : "No se pudo completar la acción. Intenta de nuevo.";
+        window.dispatchEvent(new CustomEvent("toast", { detail: { message: msg, variant: "error" } }));
+      });
       document.body.addEventListener("htmx:sendError", function () {
-        window.dispatchEvent(new CustomEvent("toast", { detail: { message: "Sin conexión. Reintentando…", variant: "warning" } }));
+        window.dispatchEvent(new CustomEvent("toast", { detail: { message: "Sin conexión. Revisa tu internet e intenta de nuevo.", variant: "warning" } }));
       });
     </script>
     {% block extra_scripts %}{% endblock %}

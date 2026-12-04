@@ -1,20 +1,20 @@
+{% load callout_tags %}
 {% if form_errors %}
-  <div role="alert" class="alert alert-error alert-soft">
-    <i data-lucide="circle-x" class="w-5 h-5"></i>
-    <ul>{% for e in form_errors %}<li>{{ e }}</li>{% endfor %}</ul>
-  </div>
+  {% callout "error" title="No se pudieron revisar los archivos" %}
+    <ul class="list-disc ml-5">{% for e in form_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% endcallout %}
 {% endif %}
 {% for r in report %}
   <div class="border border-base-300 rounded-xl p-4 mb-3">
     <div class="flex flex-wrap items-center gap-2 mb-2">
-      <i data-lucide="file-text" class="w-4 h-4"></i>
+      <i data-lucide="file-text" class="w-4 h-4" aria-hidden="true"></i>
       <span class="font-medium">{{ r.name }}</span>
       {% if r.result.kind == "ATTENDANCE" %}{% include "components/_badge.html" with label="Asistencia" variant="informative" %}
       {% elif r.result.kind == "JUSTIFICATIONS" %}{% include "components/_badge.html" with label="Justificaciones" variant="informative" %}{% endif %}
       {% if r.already %}{% include "components/_badge.html" with label="Ya cargado" variant="warning" %}{% endif %}
     </div>
     {% if r.result.ok %}
-      <p class="text-base-content/70">
+      <p class="text-base-content/75">
         {% if r.result.kind == "ATTENDANCE" %}{{ r.result.sessions|length }} sesión(es) · {{ r.result.attendance|length }} fila(s) de asistencia
         {% else %}{{ r.result.justifications|length }} aviso(s){% endif %}
         · Periodo {{ r.result.header.periodo|default:"—" }}
@@ -25,10 +25,19 @@
       </ul>
     {% endif %}
     {% if r.warnings %}
-      <ul class="text-warning list-disc ml-5 mt-1">{% for w in r.warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+      <ul class="text-base-content/75 list-disc ml-5 mt-1">{% for w in r.warnings %}<li>{{ w }}</li>{% endfor %}</ul>
     {% endif %}
   </div>
 {% endfor %}
 {% if report and can_load %}
-  <p class="text-success flex items-center gap-2"><i data-lucide="circle-check-big" class="w-4 h-4"></i> Los archivos son válidos. Pulsa «Cargar y procesar».</p>
+  {% callout "success" %}
+    <div class="flex flex-wrap items-center gap-3">
+      <span>Los archivos están bien. Pulsa <b>Procesar</b> para cargarlos.</span>
+      <div class="ml-auto">{% url 'arena_impact:create_batch' as create_url %}
+        {% include "components/_button.html" with variant="primary" size="sm" label="Procesar" icon="play" hx_post=create_url hx_target="#upload-result" extra_attrs='hx-include="#upload-form" hx-encoding="multipart/form-data"' %}
+      </div>
+    </div>
+  {% endcallout %}
+{% elif report %}
+  {% callout "error" %}Corrige los archivos marcados y vuelve a elegirlos. No se cargó nada.{% endcallout %}
 {% endif %}

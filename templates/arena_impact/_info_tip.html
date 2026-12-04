@@ -1,0 +1,9 @@
+{% comment %}
+Ícono de información con tooltip (daisyUI `tooltip` + Lucide `info`). Props: tip (texto del tooltip).
+Es un botón enfocable para que el tooltip también salga con teclado; el texto va además en aria-label.
+{% endcomment %}
+<span class="tooltip tooltip-top before:max-w-72 before:whitespace-normal before:text-left before:leading-snug" data-tip="{{ tip }}">
+  <button type="button" class="inline-flex text-base-content/70 hover:text-primary focus-visible:text-primary" aria-label="{{ tip }}">
+    <i data-lucide="info" class="w-4 h-4" aria-hidden="true"></i>
+  </button>
+</span>

@@ -1,13 +1,13 @@
+{% load callout_tags %}
 <div id="matrix-table" hx-get="{% url 'arena_impact:matrix' %}?{{ query }}" hx-trigger="matrix-changed from:body" hx-swap="outerHTML">
   {% if matrix.pending.names or matrix.pending.sessions or matrix.pending.notices %}
-    <div role="alert" class="alert alert-warning alert-soft mb-3">
-      <i data-lucide="triangle-alert" class="w-5 h-5"></i>
+    {% callout "warning" cls="mb-3" %}
       <span>Hay pendientes que pueden cambiar los resultados:
         {% if matrix.pending.names %}{{ matrix.pending.names }} nombre(s) sin asignar · {% endif %}
         {% if matrix.pending.sessions %}{{ matrix.pending.sessions }} sesión(es) por revisar · {% endif %}
         {% if matrix.pending.notices %}{{ matrix.pending.notices }} aviso(s) por confirmar{% endif %}
-        {% if can_manage %}— <a class="link" href="{% url 'arena_impact:review' %}">Revisar</a>{% endif %}</span>
-    </div>
+        {% if can_manage %}— <a class="link link-primary font-medium" href="{% url 'arena_impact:review' %}">Revisar</a>{% endif %}</span>
+    {% endcallout %}
   {% endif %}
 
   {% if not matrix.period %}
@@ -32,13 +32,13 @@
                 <td class="text-center">
                   {% if o %}
                     {% with st=o.effective_state %}
-                      <button type="button" class="btn btn-ghost btn-sm min-w-8 px-1 {% if st == 'PRESENT' %}text-success{% elif st == 'PARTIAL' %}text-amber-700{% elif st == 'PARTIAL_JUSTIFIED' or st == 'ABSENCE_JUSTIFIED' %}text-info{% elif st == 'ABSENT' %}text-error{% else %}text-base-content/60{% endif %}"
+                      <button type="button" class="btn btn-ghost btn-sm min-w-8 px-1 {% if st == 'PRESENT' %}text-success{% elif st == 'PARTIAL' %}bg-warning/25 text-base-content{% elif st == 'PARTIAL_JUSTIFIED' or st == 'ABSENCE_JUSTIFIED' %}text-info{% elif st == 'ABSENT' %}text-error{% else %}text-base-content/75{% endif %}"
                               data-modal-open="cell-modal" onclick="openModal('cell-modal', {title: '{{ row.user.full_name|escapejs }}'})"
                               hx-get="{% url 'arena_impact:cell' row.user.pk o.session_id %}" hx-target="#cell-modal-body"
                               title="{% for k, v in labels.items %}{% if k == st %}{{ v }}{% endif %}{% endfor %}"
                               aria-label="{% for k, v in labels.items %}{% if k == st %}{{ v }}{% endif %}{% endfor %}">
-                        <i data-lucide="{% if st == 'PRESENT' %}check{% elif st == 'PARTIAL' %}clock-alert{% elif st == 'PARTIAL_JUSTIFIED' %}clock-check{% elif st == 'ABSENCE_JUSTIFIED' %}file-check{% elif st == 'ABSENT' %}x{% else %}minus{% endif %}" class="w-4 h-4"></i>
-                        {% if o.override_state %}<i data-lucide="pencil" class="w-3 h-3"></i>{% endif %}
+                        <i data-lucide="{% if st == 'PRESENT' %}check{% elif st == 'PARTIAL' %}clock-alert{% elif st == 'PARTIAL_JUSTIFIED' %}clock-check{% elif st == 'ABSENCE_JUSTIFIED' %}file-check{% elif st == 'ABSENT' %}x{% else %}minus{% endif %}" class="w-4 h-4" aria-hidden="true"></i>
+                        {% if o.override_state %}<i data-lucide="pencil" class="w-3 h-3" aria-hidden="true"></i>{% endif %}
                       </button>
                     {% endwith %}
                   {% else %}<span class="text-base-content/30">·</span>{% endif %}
@@ -52,19 +52,19 @@
               </td>
             </tr>
           {% empty %}
-            <tr><td colspan="{{ matrix.sessions|length|add:4 }}" class="text-base-content/60">Ninguna persona coincide con los filtros.</td></tr>
+            <tr><td colspan="{{ matrix.sessions|length|add:4 }}" class="text-base-content/75">Ninguna persona coincide con los filtros.</td></tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
-    <p class="text-sm text-base-content/60 mt-2 flex flex-wrap gap-x-4 gap-y-1">
-      <span class="inline-flex items-center gap-1 text-success"><i data-lucide="check" class="w-3 h-3"></i> Presente</span>
-      <span class="inline-flex items-center gap-1 text-amber-700"><i data-lucide="clock-alert" class="w-3 h-3"></i> Parcial</span>
-      <span class="inline-flex items-center gap-1 text-info"><i data-lucide="clock-check" class="w-3 h-3"></i> Parcial justificado</span>
-      <span class="inline-flex items-center gap-1 text-info"><i data-lucide="file-check" class="w-3 h-3"></i> Ausencia justificada</span>
-      <span class="inline-flex items-center gap-1 text-error"><i data-lucide="x" class="w-3 h-3"></i> Falta</span>
-      <span class="inline-flex items-center gap-1"><i data-lucide="minus" class="w-3 h-3"></i> No aplica</span>
-      <span class="inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3"></i> Ajuste manual</span>
+    <p class="text-sm text-base-content/75 mt-2 flex flex-wrap gap-x-4 gap-y-1">
+      <span class="inline-flex items-center gap-1 text-success"><i data-lucide="check" class="w-3 h-3" aria-hidden="true"></i> Presente</span>
+      <span class="inline-flex items-center gap-1 rounded px-1 bg-warning/25 text-base-content"><i data-lucide="clock-alert" class="w-3 h-3" aria-hidden="true"></i> Parcial</span>
+      <span class="inline-flex items-center gap-1 text-info"><i data-lucide="clock-check" class="w-3 h-3" aria-hidden="true"></i> Parcial justificado</span>
+      <span class="inline-flex items-center gap-1 text-info"><i data-lucide="file-check" class="w-3 h-3" aria-hidden="true"></i> Ausencia justificada</span>
+      <span class="inline-flex items-center gap-1 text-error"><i data-lucide="x" class="w-3 h-3" aria-hidden="true"></i> Falta</span>
+      <span class="inline-flex items-center gap-1"><i data-lucide="minus" class="w-3 h-3" aria-hidden="true"></i> No aplica</span>
+      <span class="inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3" aria-hidden="true"></i> Ajuste manual</span>
     </p>
   {% endif %}
 </div>

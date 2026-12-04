@@ -1,18 +1,18 @@
 <div class="space-y-4">
   <div>
     <p class="font-semibold">{{ o.user.full_name }}</p>
-    <p class="text-base-content/70">Sesión del {{ o.session.date|date:"d/m/Y" }} · {{ o.session.reported_start|time:"H:i" }}–{{ o.session.reported_end|time:"H:i" }}</p>
+    <p class="text-base-content/75">Sesión del {{ o.session.date|date:"d/m/Y" }} · {{ o.session.reported_start|time:"H:i" }}–{{ o.session.reported_end|time:"H:i" }}</p>
   </div>
 
   <dl class="grid grid-cols-2 gap-x-4 gap-y-1">
-    <dt class="text-base-content/60">Estado calculado</dt><dd>{% for k, v in labels.items %}{% if k == o.state %}{{ v }}{% endif %}{% endfor %}</dd>
+    <dt class="text-base-content/75">Estado calculado</dt><dd>{% for k, v in labels.items %}{% if k == o.state %}{{ v }}{% endif %}{% endfor %}</dd>
     {% if o.override_state %}
-      <dt class="text-base-content/60">Ajuste manual</dt>
+      <dt class="text-base-content/75">Ajuste manual</dt>
       <dd>{% for k, v in labels.items %}{% if k == o.override_state %}{{ v }}{% endif %}{% endfor %} — {{ o.override_reason }}{% if o.override_by %} ({{ o.override_by.full_name }}){% endif %}</dd>
     {% endif %}
-    <dt class="text-base-content/60">Permanencia</dt><dd>{{ o.presence_pct }} % de {{ o.session.reference_min }} min de referencia</dd>
-    <dt class="text-base-content/60">Umbrales</dt><dd>presente ≥ {{ o.explanation.present_threshold }} % · falta &lt; {{ o.explanation.absent_threshold }} %</dd>
-    <dt class="text-base-content/60">Crédito</dt><dd>{{ o.credit }}{% if not o.counts %} (no cuenta en el denominador){% endif %}</dd>
+    <dt class="text-base-content/75">Permanencia</dt><dd>{{ o.presence_pct }} % de {{ o.session.reference_min }} min de referencia</dd>
+    <dt class="text-base-content/75">Umbrales</dt><dd>presente ≥ {{ o.explanation.present_threshold }} % · falta &lt; {{ o.explanation.absent_threshold }} %</dd>
+    <dt class="text-base-content/75">Crédito</dt><dd>{{ o.credit }}{% if not o.counts %} (no cuenta en el denominador){% endif %}</dd>
   </dl>
 
   {% if o.flags %}
@@ -27,7 +27,7 @@
     <p class="font-medium mb-1">Registros del reporte</p>
     {% for r in records %}
       <p class="text-base-content/80">{{ r.raw_name }}: {{ r.entered|time:"H:i" }}–{{ r.left|time:"H:i" }} · {{ r.minutes }} min</p>
-    {% empty %}<p class="text-base-content/60">No aparece en el reporte de asistencia.</p>{% endfor %}
+    {% empty %}<p class="text-base-content/75">No aparece en el reporte de asistencia.</p>{% endfor %}
   </div>
 
   <div>
@@ -35,12 +35,12 @@
     {% for it in items %}
       <div class="border border-base-300 rounded-lg p-2 mb-2">
         <p>{{ it.get_kind_display }} · {{ it.get_reason_display }} · {{ it.get_status_display }}</p>
-        <p class="text-base-content/60 text-sm">
+        <p class="text-base-content/75 text-sm">
           Avisó {{ it.justification.author_raw }}{% if it.justification.sent_at %} el {{ it.justification.sent_at|date:"d/m/Y H:i" }}{% else %} (sin hora de envío){% endif %}
         </p>
         {% if it.justification.original_text %}<p class="text-sm italic">«{{ it.justification.original_text }}»</p>{% endif %}
       </div>
-    {% empty %}<p class="text-base-content/60">Sin avisos.</p>{% endfor %}
+    {% empty %}<p class="text-base-content/75">Sin avisos.</p>{% endfor %}
   </div>
 
   {% if can_manage %}
@@ -49,7 +49,7 @@
       <p class="font-medium">Ajuste manual</p>
       {% include "components/_form_field.html" with field=form.state %}
       {% include "components/_form_field.html" with field=form.reason %}
-      <button class="btn btn-primary btn-sm gap-2" type="submit"><i data-lucide="save" class="w-4 h-4"></i> Guardar ajuste</button>
+      <button class="btn btn-primary btn-sm gap-2" type="submit"><i data-lucide="save" class="w-4 h-4" aria-hidden="true"></i> Guardar ajuste</button>
     </form>
   {% endif %}
 </div>
