@@ -1,0 +1,31 @@
+{% if state.finished %}
+  <div class="border border-base-300 rounded-xl p-4 mb-3">
+    <p class="font-medium flex items-center gap-2">
+      {% if state.status == "FAILED" %}<i data-lucide="circle-x" class="w-4 h-4 text-error"></i>
+      {% else %}<i data-lucide="circle-check-big" class="w-4 h-4 text-success"></i>{% endif %}
+      {{ batch.get_kind_display }}: {{ batch.get_status_display }}
+    </p>
+    {% if state.stats.errors %}<ul class="text-error list-disc ml-5">{% for e in state.stats.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    {% if state.stats.pending %}
+      <p class="text-warning">Quedan {{ state.stats.pending }} elemento(s) por revisar.</p>
+    {% endif %}
+    {% if state.stats.ai_error %}
+      <p class="text-warning">{{ state.stats.ai_error }}</p>
+      {% if batch.kind == "JUSTIFICATIONS" %}
+        <button class="btn btn-sm btn-outline mt-2 gap-2" hx-post="{% url 'arena_impact:process' batch.pk %}"
+                hx-vals='{"retry": "1"}' hx-target="closest div.border" hx-swap="outerHTML">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i> Reintentar
+        </button>
+      {% endif %}
+    {% endif %}
+    <div class="mt-2 flex gap-2">
+      <a class="btn btn-sm btn-ghost gap-2" href="{% url 'arena_impact:review' %}"><i data-lucide="list-checks" class="w-4 h-4"></i> Revisar pendientes</a>
+      <a class="btn btn-sm btn-ghost gap-2" href="{% url 'arena_impact:matrix' %}"><i data-lucide="table-properties" class="w-4 h-4"></i> Ver matriz</a>
+    </div>
+  </div>
+{% else %}
+  <div hx-post="{% url 'arena_impact:process' batch.pk %}" hx-trigger="load delay:1s" hx-swap="outerHTML" class="mb-3">
+    <p class="text-base-content/70">Procesando {{ batch.get_kind_display }}… {{ state.percent }} %</p>
+    <progress class="progress progress-primary w-full" value="{{ state.percent }}" max="100"></progress>
+  </div>
+{% endif %}

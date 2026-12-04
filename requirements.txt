@@ -13,3 +13,6 @@ pytest>=8.0
 pytest-django>=4.8
 # Lectura de xlsx para importaciones de Talento (comandos import_*)
 openpyxl>=3.1
+# IA de Impacto Arena (spec 012): interpreta justificaciones. Clave compartida con arena-crm.
+anthropic>=1,<2
+cryptography>=42

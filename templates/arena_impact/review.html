@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="mb-6">
+    <h2 class="text-xl font-semibold text-base-content">Revisión de asistencia</h2>
+    <p class="text-base-content/70">Confirma lo que la plataforma no pudo decidir sola. Todo lo que confirmes se recuerda para las próximas cargas.</p>
+  </div>
+  <div id="review-lists">{% include "arena_impact/_review_lists.html" %}</div>
+{% endblock %}

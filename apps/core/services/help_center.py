@@ -106,6 +106,18 @@ def org_tree():
     return tree
 
 
+def attendance_prompts() -> dict:
+    """Textos de los prompts de Teams (archivos versionados en apps/arena_impact/prompts/teams/)."""
+    from pathlib import Path
+
+    base = Path(__file__).resolve().parents[2] / "arena_impact" / "prompts" / "teams"
+    out = {}
+    for key, name in (("attendance", "Prompt_Asistencia.v1.md"), ("justifications", "Prompt_Justificaciones.v2.md")):
+        path = base / name
+        out[key] = path.read_text(encoding="utf-8") if path.exists() else ""
+    return out
+
+
 def build(user) -> dict:
     """Todo lo que necesita la pantalla: perfil, pestañas visibles (en orden) y los datos de cada una."""
     admin = access.is_admin(user)
@@ -158,6 +170,9 @@ def build(user) -> dict:
         add("mesa", "Mesa y retroalimentación", "table-2")
     if access.has(user, "learn.self"):
         add("learn", "Arena Learn", "graduation-cap")
+    manages_attendance = access.has(user, "arena_attendance.manage")
+    if manages_attendance:
+        add("impacto_arena", "Impacto Arena: asistencia", "calendar-check")
     add("modelo", "El modelo", "rocket")
 
     data = {
@@ -187,6 +202,8 @@ def build(user) -> dict:
             "vd_validate": bool(validated) or access.has(user, "value_delivery.validate", Scope.TODOS),
         },
     }
+    if manages_attendance:
+        data["attendance_prompts"] = attendance_prompts()
     if admin:
         data["org_tree"] = org_tree()
         data["all_weights"] = pillar_weights.matrix()

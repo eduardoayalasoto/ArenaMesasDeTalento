@@ -12,6 +12,7 @@ urlpatterns = [
     path("cuestionarios/", include("apps.questionnaires.urls")),
     path("evaluaciones/", include("apps.evaluations.urls")),
     path("arena-learn/", include("apps.learning.urls")),
+    path("impacto-arena/", include("apps.arena_impact.urls")),
 ]
 
 # Servir archivos subidos (fotos) en desarrollo. En producción usar Blob/S3.

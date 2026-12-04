@@ -1,0 +1,112 @@
+{% comment %}Listas de pendientes. Cada acción hace hx-post y reemplaza #review-lists completo.{% endcomment %}
+<section class="mb-8">
+  <h3 class="text-lg font-semibold mb-2">Nombres por asignar <span class="badge badge-ghost">{{ names|length }}</span></h3>
+  <div class="bg-base-100 border border-base-300 rounded-2xl shadow-sm overflow-x-auto">
+    <table class="table">
+      <thead><tr><th>Nombre en el reporte</th><th>Sesión</th><th>Estado</th><th>Asignar a</th></tr></thead>
+      <tbody>
+        {% for r in names %}
+          <tr>
+            <td class="font-medium">{{ r.raw_name }}</td>
+            <td>{{ r.session.date|date:"d/m/Y" }}</td>
+            <td>{{ r.get_match_status_display }}</td>
+            <td>
+              <form class="flex flex-wrap items-center gap-2" hx-post="{% url 'arena_impact:review_name' r.pk %}" hx-target="#review-lists" hx-swap="innerHTML">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="assign">
+                <select name="user" class="select select-sm w-56" aria-label="Persona">
+                  {% for opt in name_form.user.field.choices %}<option value="{{ opt.0 }}">{{ opt.1 }}</option>{% endfor %}
+                </select>
+                <button class="btn btn-sm btn-primary" type="submit">Asignar</button>
+                <button class="btn btn-sm btn-ghost" type="submit" name="action" value="external">Es externo</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="text-base-content/60">Todos los nombres están asignados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="mb-8">
+  <h3 class="text-lg font-semibold mb-2">Avisos por confirmar <span class="badge badge-ghost">{{ items|length }}</span></h3>
+  <div class="bg-base-100 border border-base-300 rounded-2xl shadow-sm overflow-x-auto">
+    <table class="table">
+      <thead><tr><th>Persona</th><th>Fecha</th><th>Aviso</th><th>Por qué está pendiente</th><th></th></tr></thead>
+      <tbody>
+        {% for it in items %}
+          <tr>
+            <td class="font-medium">{{ it.user.full_name }}</td>
+            <td>{{ it.justification.session_date|date:"d/m/Y" }}</td>
+            <td>
+              {{ it.get_kind_display }} · {{ it.get_reason_display }}
+              <p class="text-base-content/60 text-sm">de {{ it.justification.author_raw }}{% if it.justification.original_text %}: «{{ it.justification.original_text|truncatechars:140 }}»{% endif %}</p>
+            </td>
+            <td>{{ it.get_status_display }}{% if it.note %} — {{ it.note }}{% endif %}</td>
+            <td>
+              <form class="flex gap-2" hx-post="{% url 'arena_impact:review_notice' it.pk %}" hx-target="#review-lists" hx-swap="innerHTML">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-primary" type="submit" name="decision" value="accept">Aceptar</button>
+                <button class="btn btn-sm btn-ghost" type="submit" name="decision" value="reject">Rechazar</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-base-content/60">No hay avisos por confirmar.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if unparsed %}
+    <div class="alert alert-warning alert-soft mt-3">
+      <i data-lucide="triangle-alert" class="w-5 h-5"></i>
+      <span>{{ unparsed|length }} aviso(s) siguen «por interpretar» (IA no disponible o sin clave). Reintenta desde la carga o captúralos a mano abajo.</span>
+    </div>
+  {% endif %}
+</section>
+
+<section class="mb-8">
+  <h3 class="text-lg font-semibold mb-2">Sesiones por revisar <span class="badge badge-ghost">{{ sessions|length }}</span></h3>
+  <div class="bg-base-100 border border-base-300 rounded-2xl shadow-sm overflow-x-auto">
+    <table class="table">
+      <thead><tr><th>Fecha</th><th>Horario</th><th>Estado</th><th>¿Se realizó?</th></tr></thead>
+      <tbody>
+        {% for s in sessions %}
+          <tr>
+            <td class="font-medium">{{ s.date|date:"d/m/Y" }}</td>
+            <td>{{ s.reported_start|time:"H:i" }}–{{ s.reported_end|time:"H:i" }}</td>
+            <td>{{ s.get_state_display }}</td>
+            <td>
+              <form class="flex gap-2" hx-post="{% url 'arena_impact:review_session' s.pk %}" hx-target="#review-lists" hx-swap="innerHTML">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-primary" type="submit" name="state" value="HELD">Sí, cuenta</button>
+                <button class="btn btn-sm btn-ghost" type="submit" name="state" value="CANCELLED">Cancelada</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="text-base-content/60">No hay sesiones por revisar.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <details class="collapse collapse-arrow bg-base-100 border border-base-300 rounded-2xl">
+    <summary class="collapse-title font-semibold">Capturar un aviso a mano</summary>
+    <div class="collapse-content">
+      <form class="grid sm:grid-cols-2 gap-3" hx-post="{% url 'arena_impact:manual_notice' %}" hx-target="#review-lists" hx-swap="innerHTML">
+        {% csrf_token %}
+        {% include "components/_form_field.html" with field=manual_form.user %}
+        {% include "components/_form_field.html" with field=manual_form.session %}
+        {% include "components/_form_field.html" with field=manual_form.kind %}
+        {% include "components/_form_field.html" with field=manual_form.reason %}
+        {% include "components/_form_field.html" with field=manual_form.note %}
+        <div class="sm:col-span-2"><button class="btn btn-primary gap-2" type="submit"><i data-lucide="plus" class="w-4 h-4"></i> Nuevo aviso</button></div>
+      </form>
+    </div>
+  </details>
+</section>

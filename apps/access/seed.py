@@ -30,6 +30,8 @@ SEED_MATRIX = {
     "three_sixty.results.own":        (P,   P,   P,   P),
     "three_sixty.results.view":       (N,   N,   T,   T),
     "arena_impact.edit":              (N,   N,   N,   T),
+    "arena_attendance.manage":        (N,   N,   N,   T),
+    "arena_attendance.view":          (N,   N,   N,   T),
     "feedback.view":                  (A,   A,   A,   T),
     "feedback.edit":                  (A,   A,   A,   T),
     "talent_table.view":              (N,   N,   T,   T),

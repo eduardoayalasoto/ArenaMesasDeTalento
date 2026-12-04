@@ -1,0 +1,31 @@
+{% load callout_tags help_tags %}
+{% help_step n=1 icon="video" title="Abre Teams en Edge o Chrome" %}Entra a Teams <b>desde el navegador</b> (Microsoft Edge o Google Chrome) con tu cuenta de Arena y abre el chat de la <b>Junta Semanal Arena Analytics</b>. La extensión de Claude necesita ver la página.{% end_help_step %}
+{% help_step n=2 icon="sparkles" title="Abre Claude y pega el Prompt A (asistencia)" %}Con el chat de la junta abierto, abre el panel de Claude en el navegador, pega el <b>Prompt A</b> de abajo y pulsa enviar. Solo funciona si eres <b>organizador o coorganizador</b> de la reunión (los reportes de asistencia solo los ve esa gente).{% end_help_step %}
+{% help_step n=3 icon="download" title="Descarga el archivo .md" %}Claude te devuelve un archivo con la tabla de asistencia. Descárgalo sin editarlo. Si no hay sesiones en el periodo, el archivo lo dice y no pasa nada.{% end_help_step %}
+{% help_step n=4 icon="message-square-text" title="Repite con el chat «Justificaciones» (Prompt B)" %}Abre el chat <b>Justificaciones</b>, pega el <b>Prompt B</b> y descarga el segundo archivo .md. Aquí quedan los avisos de quien no asistirá, llegará tarde o saldrá antes.{% end_help_step %}
+{% help_step n=5 icon="upload" title="Súbelos a la plataforma" %}<b>Mesa de Talento → Cargar asistencia</b>: arrastra los dos archivos, pulsa <b>Validar</b> (revisa formato y avisa si falta algo) y luego <b>Cargar y procesar</b>. Puedes cerrar la pestaña: lo ya procesado no se pierde.{% end_help_step %}
+{% help_step n=6 icon="list-checks" title="Revisa lo dudoso" %}En <b>Revisión</b> confirmas nombres que no se pudieron asignar, avisos de terceros y sesiones fuera de horario. Lo que confirmas se recuerda; no se vuelve a preguntar.{% end_help_step %}
+{% help_step n=7 icon="table-properties" title="Consulta la matriz y usa la sugerencia" %}<b>Matriz de asistencia</b> filtra por periodo, área, equipo y persona. En <b>Impacto Arena</b>, la columna «Asistencia sugerida» trae el score de 1 a 4 y el botón <b>Usar</b>. Las reglas se ajustan en <b>Parámetros de Impacto Arena</b> (ahí también va la clave de la IA).{% end_help_step %}
+
+<div class="grid lg:grid-cols-2 gap-4 mt-4" x-data="{ copied: '' }">
+  <div class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-5">
+    <div class="flex items-center justify-between gap-2 mb-2">
+      <h3 class="font-semibold">Prompt A · Asistencia</h3>
+      <button type="button" class="btn btn-sm btn-outline gap-2"
+              @click="navigator.clipboard.writeText($refs.pa.value); copied = 'a'; setTimeout(() => copied = '', 2000)">
+        <i data-lucide="copy" class="w-4 h-4"></i> <span aria-live="polite" x-text="copied === 'a' ? 'Copiado' : 'Copiar'">Copiar</span>
+      </button>
+    </div>
+    <textarea x-ref="pa" aria-label="Prompt A (asistencia)" readonly rows="10" class="textarea w-full font-mono text-sm">{{ attendance_prompts.attendance }}</textarea>
+  </div>
+  <div class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-5">
+    <div class="flex items-center justify-between gap-2 mb-2">
+      <h3 class="font-semibold">Prompt B · Justificaciones</h3>
+      <button type="button" class="btn btn-sm btn-outline gap-2"
+              @click="navigator.clipboard.writeText($refs.pb.value); copied = 'b'; setTimeout(() => copied = '', 2000)">
+        <i data-lucide="copy" class="w-4 h-4"></i> <span aria-live="polite" x-text="copied === 'b' ? 'Copiado' : 'Copiar'">Copiar</span>
+      </button>
+    </div>
+    <textarea x-ref="pb" aria-label="Prompt B (justificaciones)" readonly rows="10" class="textarea w-full font-mono text-sm">{{ attendance_prompts.justifications }}</textarea>
+  </div>
+</div>

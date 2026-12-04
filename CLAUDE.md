@@ -93,4 +93,5 @@ CUMPLE/NO CUMPLE), `django-backend-engineer.md` (backend); skills `daisyui`, `de
 - **Centro de ayuda contextual (spec 011):** botón `circle-help` en la barra (junto a la campana). `apps/core/services/help_center.py`
   decide las pestañas por permisos y relaciones y trae datos reales (ponderación de la persona, su cuestionario, evaluadores, organigrama);
   Talento ve solo guías de catálogos con el diagrama del organigrama. Al agregar una función nueva, agrega su guía en `templates/help/`.
+- **Impacto Arena: asistencia (spec 012):** app `apps/arena_impact/`, servicios `arena_attendance_*`, solo Talento. La IA (Haiku) solo interpreta justificaciones; el motor decide estados. Clave y modelo de la IA se capturan en «Parámetros de Impacto Arena» (clave cifrada, solo escritura). Detalle en `docs/CONTEXTO_Sistema.md`.
 - Pendiente: ponderación por proyecto de cada persona (ver memoria `talento-org-restructure`).

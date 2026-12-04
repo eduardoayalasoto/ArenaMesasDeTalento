@@ -1,0 +1,7 @@
+{% if errors %}
+  <p class="text-error">Corrige los campos marcados antes de ver el impacto.</p>
+{% else %}
+  <p class="flex items-center gap-2"><i data-lucide="scan-eye" class="w-4 h-4"></i>
+    Con estos valores cambiarían <strong>{{ preview.cells_changed }}</strong> celda(s) de <strong>{{ preview.people_changed }}</strong> persona(s)
+    (de {{ preview.cells_total }} celdas en periodos no cerrados). Los periodos cerrados no se recalculan.</p>
+{% endif %}

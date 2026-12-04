@@ -841,10 +841,13 @@ def arena_impact(request):
     rows = []
     saved_ids = []
     if period:
+        from apps.arena_impact.models import AttendanceScore
+
         scores = {a.user_id: a for a in ArenaImpactScore.objects.filter(period=period)}
+        suggestions = {a.user_id: a for a in AttendanceScore.objects.filter(period=period)}
         for user in User.objects.filter(is_active=True, role="COLABORADOR").order_by("full_name"):
             impact = scores.get(user.id)
-            rows.append({"user": user, "impact": impact})
+            rows.append({"user": user, "impact": impact, "suggestion": suggestions.get(user.id)})
             if impact and impact.score is not None:
                 saved_ids.append(user.id)
     return render(request, "evaluations/arena_impact.html", {
@@ -852,6 +855,7 @@ def arena_impact(request):
         "rows": rows,
         "period": period,
         "saved_ids": saved_ids,
+        "can_use_suggestion": access.has(request.user, "arena_attendance.manage"),
     })
 
 

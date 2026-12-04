@@ -23,6 +23,7 @@
             <tr>
               <th class="px-4 py-3 font-medium">Colaborador</th>
               <th class="px-4 py-3 font-medium w-28">Calificación</th>
+              <th class="px-4 py-3 font-medium w-44">Asistencia sugerida</th>
               <th class="px-4 py-3 font-medium">Notas</th>
               <th class="px-4 py-3 font-medium w-32">Estado</th>
             </tr>
@@ -38,6 +39,21 @@
                   <input type="number" name="score-{{ row.user.id }}" min="1" max="4" step="0.01"
                          value="{{ row.impact.score|default_if_none:'' }}" class="input w-full py-1.5" placeholder="1–4"
                          @change="save({{ row.user.id }})">
+                </td>
+                <td class="px-4 py-2 text-base">
+                  {% if row.suggestion and row.suggestion.suggested_score is not None %}
+                    <span class="font-semibold">{{ row.suggestion.suggested_score }}</span>
+                    <span class="text-base-content/60">({{ row.suggestion.sessions_counted }} ses.)</span>
+                    {% if row.suggestion.small_sample %}<span class="badge badge-warning badge-soft badge-sm">muestra pequeña</span>{% endif %}
+                    {% if can_use_suggestion %}
+                    <button type="button" class="btn btn-ghost btn-sm gap-1 tooltip" data-tip="Usar la calificación sugerida"
+                            aria-label="Usar la calificación sugerida de {{ row.user.full_name }}"
+                            hx-post="{% url 'arena_impact:use_suggestion' row.user.id period.id %}"
+                            hx-swap="none" hx-disabled-elt="this">
+                      <i data-lucide="corner-down-left" class="w-3.5 h-3.5"></i> Usar
+                    </button>
+                    {% endif %}
+                  {% else %}<span class="text-base-content/40">sin datos</span>{% endif %}
                 </td>
                 <td class="px-4 py-2">
                   <input type="text" name="notes-{{ row.user.id }}" value="{{ row.impact.notes|default:'' }}"

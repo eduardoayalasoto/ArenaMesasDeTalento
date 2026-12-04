@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     "apps.dashboards",
     "apps.learning",
     "apps.access",
+    "apps.arena_impact",
 ]
 
 MIDDLEWARE = [
@@ -274,3 +275,8 @@ if SENTRY_DSN:
         )
     except Exception:  # noqa: BLE001  (el monitoreo nunca debe tumbar el arranque)
         pass
+
+# --- IA de Impacto Arena (spec 012) ----------------------------------------
+# Misma clave que usa arena-crm. Nunca en el repo: solo variable de entorno / .env local.
+ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5").strip()
