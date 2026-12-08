@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Opciones para Plan de Capacitación UX/UI 2026 — Arena Analytics</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --brand:#2D3A6B;
+  --p1:#BE185D;--p1bg:#FDF2F8;--p1bd:#FBCFE8;
+  --p2:#6D28D9;--p2bg:#F5F3FF;--p2bd:#DDD6FE;
+  --p3:#1D4ED8;--p3bg:#EFF6FF;--p3bd:#BFDBFE;
+  --p4:#065F46;--p4bg:#ECFDF5;--p4bd:#A7F3D0;
+  --p5:#92400E;--p5bg:#FFFBEB;--p5bd:#FDE68A;
+  --p6:#4B5563;--p6bg:#F3F4F6;--p6bd:#D1D5DB;
+  --p7:#374151;--p7bg:#F9FAFB;--p7bd:#E5E7EB;
+  --ant:#DA7756;--ant-bg:#FFF3EE;--ant-tx:#7C2D12;
+  --ink:#111827;--soft:#4B5563;--muted:#9CA3AF;--bg:#F9FAFB;--white:#FFFFFF;--line:#E5E7EB;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6}
+.page{max-width:1200px;margin:0 auto;padding:48px 36px}
+
+/* NAV */
+.nav-header{display:flex;align-items:center;justify-content:space-between;padding:16px 36px;background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:100}
+.nav-links{display:flex;gap:6px;flex-wrap:wrap}
+.nav-btn{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border:1px solid var(--line);border-radius:4px;background:var(--white);color:var(--soft);cursor:pointer;text-decoration:none;transition:all .15s}
+.nav-btn:hover{background:var(--brand);color:var(--white);border-color:var(--brand)}
+
+/* MASTHEAD */
+.masthead{display:grid;grid-template-columns:1fr auto;align-items:end;gap:32px;margin-bottom:64px;padding-bottom:40px;border-bottom:2px solid var(--ink)}
+.eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--brand);margin-bottom:14px}
+.masthead h1{font-family:'Fraunces',serif;font-size:52px;font-weight:700;line-height:1.0;letter-spacing:-.03em;color:var(--ink)}
+.masthead h1 em{font-style:italic;font-weight:300;color:var(--brand)}
+.meta-row{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap}
+.meta-tag{font-family:'DM Mono',monospace;font-size:11px;padding:4px 12px;border:1px solid var(--line);border-radius:3px;color:var(--soft);background:var(--white)}
+.stat-big{font-family:'Fraunces',serif;font-size:80px;font-weight:700;color:var(--line);line-height:1;text-align:right;letter-spacing:-.04em}
+.stat-label{font-size:12px;color:var(--muted);text-align:right;letter-spacing:.06em;text-transform:uppercase}
+
+/* SECTIONS */
+.section{margin-bottom:72px}
+.section-eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.section-title{font-family:'Fraunces',serif;font-size:28px;font-weight:600;color:var(--ink);margin-bottom:24px}
+
+/* CONTEXT */
+.ctx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--ink)}
+.ctx-cell{background:var(--white);padding:24px 28px}
+.ctx-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.ctx-val{font-family:'Fraunces',serif;font-size:17px;font-weight:500;margin-bottom:6px}
+.ctx-sub{font-size:13px;color:var(--soft);line-height:1.6}
+
+/* OPORTUNIDADES */
+.oport-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:24px}
+.oport-card{border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--white)}
+.oport-hdr{padding:14px 18px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+.oport-name{font-family:'Fraunces',serif;font-size:15px;font-weight:600;margin-bottom:2px}
+.oport-nivel{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;padding:2px 8px;border-radius:3px;display:inline-flex}
+.oport-body{padding:14px 18px}
+.oport-item{display:flex;align-items:flex-start;gap:8px;margin-bottom:7px;font-size:12.5px;color:var(--soft)}
+.oport-item:last-child{margin-bottom:0}
+.oport-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:6px}
+
+/* PILLARS */
+.pilares-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.pilares-grid-trans{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:40px}
+.pilar-card{padding:18px 16px;border-radius:8px;border:1px solid}
+.pilar-card-num{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;margin-bottom:6px;opacity:.7}
+.pilar-card-name{font-size:13px;font-weight:500;line-height:1.35}
+.pilar-card-desc{font-size:12px;margin-top:8px;line-height:1.55;opacity:.85}
+.pilares-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;margin-top:4px}
+
+/* STACKS GRID */
+.stacks-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.stack-card{border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
+.stack-hdr{padding:18px 22px 14px;border-bottom:1px solid var(--line)}
+.stack-badge{display:inline-flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;padding:3px 10px;border-radius:3px;margin-bottom:10px}
+.stack-name{font-family:'Fraunces',serif;font-size:22px;font-weight:600;line-height:1.1;margin-bottom:6px}
+.stack-desc{font-size:12px;color:var(--soft);line-height:1.6}
+.stack-enfoque{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:8px;display:flex;align-items:center;gap:6px}
+.stack-enfoque::before{content:'';display:inline-block;width:20px;height:1px;background:var(--muted)}
+.stack-body{padding:18px 22px}
+
+/* PILAR ROW */
+.pilar-row{margin-bottom:16px}
+.pilar-row:last-child{margin-bottom:0}
+.pilar-row-hdr{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pilar-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.pilar-row-name{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase}
+.course-list{display:flex;flex-direction:column;gap:4px;padding-left:16px}
+.course-item{display:flex;align-items:flex-start;gap:8px;padding:5px 8px;border-radius:5px;background:var(--bg);border:1px solid var(--line)}
+.course-item a{font-size:12px;color:var(--ink);text-decoration:none;border-bottom:1px solid transparent;transition:border-color .15s;line-height:1.4;flex:1;min-width:0}
+.course-item a:hover{border-bottom-color:var(--brand);color:var(--brand)}
+.course-item-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);flex-shrink:0;min-width:16px;padding-top:1px}
+.course-item-plat{font-size:10px;color:var(--muted);flex-shrink:0;margin-left:auto;white-space:nowrap;padding-top:2px}
+.pilar-sublabel{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:8px 0 4px;border-bottom:1px solid var(--line);margin-bottom:6px}
+
+/* NIVEL TAG */
+.nivel-tag{font-family:'DM Mono',monospace;font-size:9px;padding:1px 7px;border-radius:3px;white-space:nowrap;flex-shrink:0;margin-left:4px}
+
+/* MICRO STACK COLLAPSIBLE */
+.micro-pilar{margin-bottom:8px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.micro-pilar:last-child{margin-bottom:0}
+.micro-pilar-hdr{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;cursor:pointer;list-style:none;background:var(--bg);user-select:none;transition:background .15s}
+.micro-pilar-hdr::-webkit-details-marker{display:none}
+.micro-pilar-hdr:hover{background:#F1F0EE}
+.micro-pilar-left{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.micro-count{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-left:4px;flex-shrink:0}
+.micro-chevron{flex-shrink:0;transition:transform .2s;transform:rotate(-90deg)}
+details[open] .micro-chevron{transform:rotate(0deg)}
+details[open] .micro-pilar-hdr{border-bottom:1px solid var(--line)}
+.micro-pilar .course-list{padding:6px 8px 8px;background:var(--white)}
+
+/* CERT ITEM */
+.cert-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:8px;border:1px solid var(--line);background:var(--white);margin-bottom:8px}
+.cert-item:last-child{margin-bottom:0}
+.cert-exam{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;padding:3px 8px;border-radius:3px;flex-shrink:0;margin-top:1px}
+.cert-info{flex:1;min-width:0}
+.cert-name{font-size:13px;font-weight:500;color:var(--ink);margin-bottom:2px}
+.cert-detail{font-size:11px;color:var(--muted)}
+.cert-pilar{font-family:'DM Mono',monospace;font-size:10px;margin-top:4px;display:flex;align-items:center;gap:5px}
+
+/* NIVEL TRACK */
+.nivel-track{margin-bottom:32px}
+.nivel-track-hdr{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+.nivel-badge{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:4px 14px;border-radius:4px;font-weight:500}
+.nivel-desc{font-size:13px;color:var(--soft);line-height:1.5}
+.nivel-items{display:flex;flex-direction:column;gap:8px;padding-left:16px}
+.nivel-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:7px;border:1px solid var(--line);background:var(--white);font-size:12.5px;line-height:1.5}
+.nivel-item-pilar{font-family:'DM Mono',monospace;font-size:9px;white-space:nowrap;flex-shrink:0;padding-top:2px;padding:2px 7px;border-radius:3px}
+.nivel-item-text{color:var(--soft);flex:1}
+
+/* CATALOG HEADER */
+.catalog-hdr{background:#0F2640;padding:28px 32px;border-radius:10px;margin-bottom:8px}
+.catalog-hdr-eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:8px}
+.catalog-hdr-title{font-family:'Fraunces',serif;font-size:26px;font-weight:600;color:#fff;line-height:1.2;margin-bottom:6px}
+.catalog-hdr-sub{font-size:13px;color:rgba(255,255,255,.55)}
+.catalog-notes{border:1px solid var(--line);border-radius:10px;padding:14px 20px;background:#FFFEF9;display:flex;gap:16px;flex-direction:column;margin-bottom:0}
+.note-item{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--soft)}
+.note-dot{width:6px;height:6px;border-radius:50%;background:var(--brand);margin-top:5px;flex-shrink:0}
+
+/* WORKSHOP NOTE */
+.workshop-note{margin-top:16px;padding:12px 14px;border-radius:8px;border:1px solid #FDE68A;background:#FFFBEB;font-size:12px;color:#92400E;line-height:1.6}
+.workshop-note-hdr{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#92400E;margin-bottom:5px;display:flex;align-items:center;gap:6px}
+
+/* FOOTER */
+.page-footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.footer-note{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)}
+
+@media(max-width:900px){
+  .masthead,.ctx-grid{grid-template-columns:1fr}
+  .pilares-grid{grid-template-columns:repeat(2,1fr)}
+  .pilares-grid-trans{grid-template-columns:1fr}
+  .stacks-grid,.oport-grid{grid-template-columns:1fr}
+  .stat-big,.stat-label{display:none}
+}
+.needs-review{font-family:'DM Mono',monospace;font-size:9px;padding:1px 6px;border-radius:3px;background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5;white-space:nowrap;flex-shrink:0;margin-left:4px;font-weight:600}
+</style>
+</head>
+<body>
+
+<nav class="nav-header" style="flex-direction:row-reverse;">
+  <div class="nav-links">
+    <a href="#contexto" class="nav-btn">Contexto</a>
+    <a href="#oportunidades" class="nav-btn">Oportunidades</a>
+    <a href="#pilares" class="nav-btn">Pilares</a>
+    <a href="#catalogo" class="nav-btn">Catálogo</a>
+    <a href="#por-nivel" class="nav-btn">Por Nivel</a>
+  </div>
+  <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);">Arena Analytics · 2026</div>
+</nav>
+
+<div class="page">
+
+<!-- MASTHEAD -->
+<div class="masthead">
+  <div>
+    <div class="eyebrow">Arena Analytics · Opciones para Plan de Capacitación UX/UI 2026</div>
+    <h1>UX/<em>UI</em></h1>
+    <div class="meta-row">
+      <span class="meta-tag">Jr · Mid · Snr · Lead</span>
+      <span class="meta-tag">3–10 hrs / semana</span>
+      <span class="meta-tag">Figma + Productos de Datos</span>
+      <span class="meta-tag">Mayo – Diciembre 2026</span>
+    </div>
+  </div>
+  <div>
+    <div class="stat-big">4</div>
+    <div class="stat-label">stacks · 6 pilares</div>
+  </div>
+</div>
+
+<!-- CONTEXTO -->
+<div class="section" id="contexto">
+  <div class="section-eyebrow">Contexto estratégico</div>
+  <div class="ctx-grid" style="grid-template-columns:repeat(3,1fr);">
+    <div class="ctx-cell">
+      <div class="ctx-lbl">El cambio del mercado</div>
+      <div class="ctx-val">Del diseño genérico al diseño para datos</div>
+      <div class="ctx-sub">Los clientes enterprise no buscan diseñadores visuales: buscan profesionales que traduzcan complejidad analítica en experiencias claras, útiles y orientadas a decisiones de negocio. El UX/UI en Analytics es una disciplina diferenciada.</div>
+    </div>
+    <div class="ctx-cell">
+      <div class="ctx-lbl">El driver principal</div>
+      <div class="ctx-val">Clientes con altos estándares de exigencia</div>
+      <div class="ctx-sub">Arena trabaja con clientes que tienen equipos de diseño propios y expectativas elevadas. El equipo UX/UI debe dominar tanto la interfaz visual como la lógica de negocio detrás de cada entregable, y ser interlocutores confiables ante stakeholders técnicos.</div>
+    </div>
+    <div class="ctx-cell">
+      <div class="ctx-lbl">El enfoque</div>
+      <div class="ctx-val">Cursos sugeridos por nivel y áreas de desarrollo</div>
+      <div class="ctx-sub">Cada miembro del equipo elige sus cursos según su rol en proyectos actuales, los temas en los que debe crecer y su disponibilidad real de tiempo.</div>
+    </div>
+  </div>
+  <div style="background:#0F1F40;padding:24px 28px;margin-top:1px;display:flex;align-items:flex-start;gap:20px;">
+    <div style="flex-shrink:0;margin-top:3px;width:32px;height:32px;border-radius:50%;background:#BE185D;display:flex;align-items:center;justify-content:center;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    </div>
+    <div>
+      <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:8px;">¿Por qué UX/UI especializado en analítica de datos?</div>
+      <p style="font-size:13.5px;color:rgba(255,255,255,.85);line-height:1.7;max-width:900px;">Un dashboard bien estructurado y un reporte ejecutivo no son simplemente piezas visuales: son herramientas de decisión. El diseñador UX/UI en Arena debe entender el pipeline de datos, hablar con los ingenieros en su lenguaje y al mismo tiempo comunicar con el cliente de negocio en el suyo. La brecha entre ambos mundos es la propuesta de valor central del equipo.</p>
+    </div>
+  </div>
+</div>
+
+<!-- PILARES -->
+<div class="section" id="pilares">
+  <div class="section-eyebrow">Pilares de capacitación</div>
+  <div class="section-title">6 dominios del plan</div>
+
+  <div class="pilares-label">4 pilares de ejecución UX/UI</div>
+  <div class="pilares-grid">
+    <div class="pilar-card" style="background:var(--p1bg);border-color:var(--p1bd)">
+      <div class="pilar-card-num" style="color:var(--p1)">01</div>
+      <div class="pilar-card-name" style="color:var(--p1)">Fundamentos de UX Research y Diseño</div>
+      <div class="pilar-card-desc" style="color:var(--p1)">Principios de investigación de usuario, arquitectura de información, flujos y wireframes. La base sin la que nada lo demás se sostiene.</div>
+    </div>
+    <div class="pilar-card" style="background:var(--p2bg);border-color:var(--p2bd)">
+      <div class="pilar-card-num" style="color:var(--p2)">02</div>
+      <div class="pilar-card-name" style="color:var(--p2)">UI y Sistemas de Diseño</div>
+      <div class="pilar-card-desc" style="color:var(--p2)">Diseño visual de alta fidelidad, design tokens, componentes reutilizables, accesibilidad WCAG y handoff a desarrollo. Consistencia entre pantallas y productos.</div>
+    </div>
+    <div class="pilar-card" style="background:var(--p3bg);border-color:var(--p3bd)">
+      <div class="pilar-card-num" style="color:var(--p3)">03</div>
+      <div class="pilar-card-name" style="color:var(--p3)">Diseño para Productos de Datos</div>
+      <div class="pilar-card-desc" style="color:var(--p3)">El pilar diferenciador de Arena. Dashboards, reportes, plataformas analíticas, visualización de datos y UX para herramientas técnicas.</div>
+    </div>
+    <div class="pilar-card" style="background:var(--p4bg);border-color:var(--p4bd)">
+      <div class="pilar-card-num" style="color:var(--p4)">04</div>
+      <div class="pilar-card-name" style="color:var(--p4)">Comunicación Estratégica con Stakeholders</div>
+      <div class="pilar-card-desc" style="color:var(--p4)">Síntesis ejecutiva, storytelling de diseño, presentación de propuestas al cliente, traducción entre lenguaje técnico y de negocio.</div>
+    </div>
+  </div>
+
+  <div class="pilares-label">2 pilares transversales</div>
+  <div class="pilares-grid-trans">
+    <div class="pilar-card" style="background:var(--p5bg);border-color:var(--p5bd)">
+      <div class="pilar-card-num" style="color:var(--p5)">05</div>
+      <div class="pilar-card-name" style="color:var(--p5)">Gestión de Proyectos y Ownership</div>
+      <div class="pilar-card-desc" style="color:var(--p5)">Gestión ágil, anticipación de riesgos, priorización, delegación y autonomía en la gestión. Habilidades que diferencian al diseñador ejecutor del consultor de experiencia.</div>
+    </div>
+    <div class="pilar-card" style="background:var(--p6bg);border-color:var(--p6bd)">
+      <div class="pilar-card-num" style="color:var(--p6)">06</div>
+      <div class="pilar-card-name" style="color:var(--p6)">Contexto Técnico de Datos</div>
+      <div class="pilar-card-desc" style="color:var(--p6)">Nociones de ingeniería y ciencia de datos para trabajar de la mano con el equipo técnico: tipos de datos, pipelines, métricas, limitaciones de los datos y cómo afectan el diseño.</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- CATÁLOGO -->
+<div class="section" id="catalogo">
+
+  <div class="catalog-hdr">
+    <div class="catalog-hdr-eyebrow">Catálogo de capacitación · 4 stacks independientes</div>
+    <div class="catalog-hdr-title">Learning · Cert · Micro · Soft Skills</div>
+    <div class="catalog-hdr-sub">Coursera · Interaction Design Foundation · Nielsen Norman · Google · Gratuitos salvo donde se indica</div>
+  </div>
+  <div class="catalog-notes" style="margin-bottom:24px;">
+    <div class="note-item"><div class="note-dot"></div><span>Los 4 stacks son dimensiones independientes del catálogo, no etapas secuenciales. Cada miembro elige qué tomar según su nivel, rol en proyectos actuales y áreas de oportunidad identificadas.</span></div>
+    <div class="note-item"><div class="note-dot" style="background:#0056D2"></div><span style="color:#0056D2;font-weight:500;">⚠️ Coursera — Los cursos marcados requieren licencia activa. Disponibles hasta agosto 2026.</span></div>
+    <div class="note-item"><div class="note-dot" style="background:#065F46"></div><span><span style="color:#065F46;font-weight:500;">Google UX Design Certificate</span> — Programa completo y altamente recomendado para Jr y Mid: <a href="https://www.coursera.org/professional-certificates/google-ux-design" target="_blank" style="color:#065F46;font-weight:500;border-bottom:1px solid #A7F3D0;">grow.google/certificates/ux-design</a></span></div>
+  </div>
+
+  <div class="stacks-grid">
+
+    <!-- LEARNING STACK -->
+    <div class="stack-card">
+      <div class="stack-hdr">
+        <div class="stack-badge" style="background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;">Learning Stack</div>
+        <div class="stack-name">Aprendizaje<br>Horizontal</div>
+        <div class="stack-desc">Cubre amplitud a través de los 6 pilares del plan. Construye una base ancha y transferible para el diseñador UX/UI especializado en analítica de datos. Cursos con orden pedagógico definido por nivel.</div>
+        <div class="stack-enfoque">Enfoque horizontal — amplitud en los 6 pilares</div>
+      </div>
+      <div class="stack-body">
+
+        <div class="pilar-sublabel">Jr · Prioridad alta</div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#BE185D"></div><span class="pilar-row-name" style="color:#BE185D">01 — Fundamentos UX Research y Diseño</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">1</span><a href="https://www.coursera.org/professional-certificates/google-ux-design" target="_blank">Google UX Design Certificate</a><span class="nivel-tag" style="background:#FDF2F8;color:#BE185D;border:1px solid #FBCFE8;">Jr-Mid</span><span class="course-item-plat">Google / Coursera</span></div>
+            <div class="course-item"><span class="course-item-num">2</span><a href="https://www.interaction-design.org/courses/user-research-methods-and-best-practices" target="_blank">User Research — Methods and Best Practices</a><span class="nivel-tag" style="background:#FDF2F8;color:#BE185D;border:1px solid #FBCFE8;">Jr-Mid</span><span class="course-item-plat">IxDF</span></div>
+            <div class="course-item"><span class="course-item-num">3</span><a href="https://www.coursera.org/learn/ux-research-and-information-architecture" target="_blank">UX Research and Information Architecture</a><span class="nivel-tag" style="background:#F5F3FF;color:#6D28D9;border:1px solid #DDD6FE;">Mid</span><span class="course-item-plat">IBM / Coursera</span></div>
+            <div class="course-item"><span class="course-item-num">4</span><a href="https://www.interaction-design.org/courses/design-thinking-the-ultimate-guide" target="_blank">Design Thinking: The Ultimate Guide</a><span class="nivel-tag" style="background:#F5F3FF;color:#6D28D9;border:1px solid #DDD6FE;">Mid-Snr</span><span class="course-item-plat">IxDF</span></div>
+          </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#6D28D9"></div><span class="pilar-row-name" style="color:#6D28D9">02 — UI y Sistemas de Diseño</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">4</span><a href="https://www.interaction-design.org/courses/ui-design-patterns-for-successful-software" target="_blank">UI Design Patterns for Successful Software</a><span class="nivel-tag" style="background:#FDF2F8;color:#BE185D;border:1px solid #FBCFE8;">Jr-Mid</span><span class="course-item-plat">IxDF</span></div>
+            <div class="course-item"><span class="course-item-num">5</span><a href="https://help.figma.com/hc/en-us/articles/14552901442839-Overview-Introduction-to-design-systems" target="_blank">Introduction to Design Systems</a><span class="nivel-tag" style="background:#FDF2F8;color:#BE185D;border:1px solid #FBCFE8;">Jr</span><span class="course-item-plat">Figma Learn</span></div>
+            <div class="course-item"><span class="course-item-num">6</span><a href="https://ixdf.org/courses/accessibility-in-practice" target="_blank">Accessibility in Practice</a><span class="nivel-tag" style="background:#F5F3FF;color:#6D28D9;border:1px solid #DDD6FE;">Mid-Snr</span><span class="course-item-plat">IxDF</span></div>
+          </div>
+        </div>
+
+        <div class="pilar-sublabel">Mid-Snr · Pilar diferenciador</div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#1D4ED8"></div><span class="pilar-row-name" style="color:#1D4ED8">03 — Diseño para Productos de Datos</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">7</span><a href="https://www.interaction-design.org/courses/information-visualization-getting-dashboards-right" target="_blank">Information Visualization: Getting Dashboards Right</a><span class="nivel-tag" style="background:#F5F3FF;color:#6D28D9;border:1px solid #DDD6FE;">Mid-Snr</span><span class="course-item-plat">IxDF</span></div>
+            <div class="course-item"><span class="course-item-num">8</span><a href="https://www.interaction-design.org/courses/data-driven-design-quantitative-research-for-ux" target="_blank">Data-Driven Design: Quantitative Research for UX</a><span class="nivel-tag" style="background:#F5F3FF;color:#6D28D9;border:1px solid #DDD6FE;">Mid-Snr</span><span class="course-item-plat">IxDF</span></div>
+          </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#065F46"></div><span class="pilar-row-name" style="color:#065F46">04 — Comunicación Estratégica</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">10</span><a href="https://www.interaction-design.org/courses/present-like-a-pro-communication-skills" target="_blank">Present Like a Pro: Communication Skills to Fast-Track Your Career</a><span class="nivel-tag" style="background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;">Mid-Snr</span><span class="course-item-plat">IxDF</span></div>                      </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#92400E"></div><span class="pilar-row-name" style="color:#92400E">05 — Gestión y Ownership</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">13</span><a href="https://www.interaction-design.org/courses/agile-methods-for-ux-design" target="_blank">Agile Methods for UX Design</a><span class="nivel-tag" style="background:#FDF2F8;color:#BE185D;border:1px solid #FBCFE8;">Jr-Mid</span><span class="course-item-plat">IxDF</span></div>
+                      </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#4B5563"></div><span class="pilar-row-name" style="color:#4B5563">06 — Contexto Técnico de Datos</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">16</span><a href="https://www.coursera.org/learn/data-science-course" target="_blank">A Crash Course in Data Science</a><span class="coursera-tag">⚠️ Coursera</span><span class="nivel-tag" style="background:#FDF2F8;color:#BE185D;border:1px solid #FBCFE8;">Jr-Mid</span><span class="course-item-plat">Johns Hopkins / Coursera</span></div>          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- CERT STACK -->
+    <div class="stack-card">
+      <div class="stack-hdr">
+        <div class="stack-badge" style="background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;">Cert Stack</div>
+        <div class="stack-name">Aprendizaje<br>Vertical</div>
+        <div class="stack-desc">Certificaciones que validan externamente el nivel del diseñador UX/UI ante clientes y el mercado. Reconocimiento global, diferenciación real. Cada certificación refuerza uno o más pilares del plan.</div>
+        <div class="stack-enfoque">Enfoque vertical — profundidad en pilares específicos</div>
+      </div>
+      <div class="stack-body">
+
+        <div class="cert-item">
+          <div class="cert-exam" style="background:#EFF6FF;color:#1D4ED8;">GUX</div>
+          <div class="cert-info">
+            <div class="cert-name"><a href="https://www.coursera.org/professional-certificates/google-ux-design" target="_blank" style="color:inherit;border-bottom:1px solid #BFDBFE;">Google UX Design Professional Certificate</a></div>
+            <div class="cert-detail">Coursera · Licencia activa requerida · ~6 meses a ritmo parcial</div>
+            <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;">
+              <div class="cert-pilar"><div style="width:6px;height:6px;border-radius:50%;background:#BE185D;flex-shrink:0"></div><span style="color:#BE185D;font-size:10px;">Pilar 01 — UX Research</span></div>
+              <div class="cert-pilar"><div style="width:6px;height:6px;border-radius:50%;background:#6D28D9;flex-shrink:0"></div><span style="color:#6D28D9;font-size:10px;">Pilar 02 — UI</span></div>
+            </div>
+            <div style="font-size:11px;color:#4B5563;margin-top:5px;">Recomendado para Jr y Mid como certificación de base. Cubre research, wireframes, prototipos y handoff con Figma.</div>
+          </div>
+        </div>
+
+
+      </div>
+    </div>
+
+    <!-- MICRO STACK -->
+    <div class="stack-card">
+      <div class="stack-hdr">
+        <div class="stack-badge" style="background:#FDF2F8;color:#BE185D;border:1px solid #FBCFE8;">Micro Stack</div>
+        <div class="stack-name">Aprendizaje<br>Puntual</div>
+        <div class="stack-desc">Recursos de 30 min a 3 horas para desarrollar un skill específico, mantenerse al día con tendencias de diseño o preparar terreno antes de un proyecto con requerimientos particulares.</div>
+        <div class="stack-enfoque">Enfoque puntual — skill específico · artículos, videos y workshops</div>
+      </div>
+      <div class="stack-body">
+
+        <details class="micro-pilar" open>
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:#BE185D"></div>
+              <span class="pilar-row-name" style="color:#BE185D">01 — UX Research y Flujos</span>
+              <span class="micro-count">4 recursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#BE185D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.nngroup.com/articles/ux-research-cheat-sheet/" target="_blank">UX Research Cheat Sheet</a><span class="course-item-plat">NNG · Gratuito</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.nngroup.com/articles/user-journeys-vs-user-flows/" target="_blank">User Journeys vs. User Flows</a><span class="course-item-plat">NNG · Gratuito</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.nngroup.com/articles/usability-testing-101/" target="_blank">Usability (User) Testing 101</a><span class="course-item-plat">NNG · Gratuito</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://uxdesign.cc/design-edge-cases-and-where-to-find-them-921414b20b4" target="_blank">Design Edge Cases — and Where to Find Them</a><span class="course-item-plat">UX Magazine · Gratuito</span></div>
+          </div>
+        </details>
+
+        <details class="micro-pilar">
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:#6D28D9"></div>
+              <span class="pilar-row-name" style="color:#6D28D9">02 — UI y Design Systems</span>
+              <span class="micro-count">5 recursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://help.figma.com/hc/en-us/articles/15339657135383-Guide-to-variables-in-Figma" target="_blank">Guide to variables in Figma</a><span class="course-item-plat">Figma · Gratuito</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.nngroup.com/articles/design-systems-101/" target="_blank">Design Systems 101</a><span class="course-item-plat">NNG · Gratuito</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.nngroup.com/articles/visual-treatments-accessibility/" target="_blank">5 Visual Treatments that Improve Accessibility</a><span class="course-item-plat">NNG · Gratuito</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode" target="_blank">Guide to Dev Mode</a><span class="course-item-plat">Figma · Gratuito</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://designbetter.com/books/design-systems-handbook" target="_blank">Design Systems Handbook — InVision</a><span class="course-item-plat">InVision · Gratuito</span></div>          </div>
+        </details>
+
+        <details class="micro-pilar">
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:#1D4ED8"></div>
+              <span class="pilar-row-name" style="color:#1D4ED8">03 — Diseño para Datos</span>
+              <span class="micro-count">6 recursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.nngroup.com/articles/dashboards-preattentive/" target="_blank">Preattentive Attributes and Their Applications in Dashboards</a><span class="course-item-plat">NNG · Gratuito</span></div>            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.storytellingwithdata.com/chart-guide" target="_blank">Chart Guide — Storytelling with Data</a><span class="course-item-plat">Gratuito</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://m2.material.io/design/communication/data-visualization.html" target="_blank">Material Design Data Visualization Guidelines</a><span class="course-item-plat">Google · Gratuito</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.nngroup.com/articles/empty-state-interface-design/" target="_blank">Empty-State Interface Design</a><span class="course-item-plat">NNG · Gratuito</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://observablehq.com/@d3/gallery" target="_blank">D3 Gallery</a><span class="course-item-plat">Observable · Gratuito</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.nngroup.com/articles/data-tables/" target="_blank">Data Tables: Four Major User Tasks</a><span class="course-item-plat">NNG · Gratuito</span></div>
+          </div>
+        </details>
+
+        <details class="micro-pilar">
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:#065F46"></div>
+              <span class="pilar-row-name" style="color:#065F46">04 — Comunicación con Stakeholders</span>
+              <span class="micro-count">4 recursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#065F46" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.nngroup.com/articles/design-critiques/" target="_blank">Design Critiques: Encourage a Positive Culture to Improve Products</a><span class="course-item-plat">NNG · Gratuito</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.nngroup.com/articles/collaborating-stakeholders/" target="_blank">How to Collaborate with Stakeholders in UX Research</a><span class="course-item-plat">NNG · Gratuito</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.interaction-design.org/literature/article/ux-research-communication-know-your-audience" target="_blank">UX Research Communication – Know Your Audience</a><span class="course-item-plat">IxDF · Gratuito</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.nngroup.com/articles/ux-stories/" target="_blank">UX Stories Communicate Designs</a><span class="course-item-plat">NNG · Gratuito</span></div>          </div>
+        </details>
+
+        <details class="micro-pilar">
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:#4B5563"></div>
+              <span class="pilar-row-name" style="color:#4B5563">06 — Contexto Técnico de Datos</span>
+              <span class="micro-count">3 recursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4B5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://medium.com/@rchang/a-beginners-guide-to-data-engineering-part-i-4227c5c457d7" target="_blank">A Beginner's Guide to Data Engineering — Part I</a><span class="course-item-plat">Towards DS · Gratuito</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.youtube.com/watch?v=i_LwzRVP7bg" target="_blank">Machine Learning for Everybody – Full Course</a><span class="course-item-plat">YouTube · Gratuito</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/learn/what-is-datascience" target="_blank">What is Data Science?</a><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">IBM / Coursera</span></div>
+          </div>
+        </details>
+
+      </div>
+    </div>
+
+    <!-- SOFT SKILLS STACK -->
+    <div class="stack-card">
+      <div class="stack-hdr">
+        <div class="stack-badge" style="background:#FFFBEB;color:#92400E;border:1px solid #FDE68A;">Soft Skills Stack</div>
+        <div class="stack-name">Habilidades<br>Blandas</div>
+        <div class="stack-desc">Recursos orientados a patrones de desarrollo del equipo: síntesis ejecutiva, pensamiento estratégico, ownership y trabajo bajo presión. Aplicables a todos los niveles.</div>
+        <div class="stack-enfoque">Enfoque: áreas de desarrollo identificadas para el equipo</div>
+      </div>
+      <div class="stack-body">
+
+        <div class="pilar-sublabel">Prioridad alta — patrones transversales del equipo</div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#BE185D"></div><span class="pilar-row-name" style="color:#BE185D">Síntesis y comunicación ejecutiva</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/learn/powerpoint-presentations" target="_blank">Effective Business Presentations with PowerPoint</a><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">PwC</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.nngroup.com/articles/ux-writing-study-guide/" target="_blank">UX Writing Study Guide</a><span class="course-item-plat">NNG · Gratuito</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.interaction-design.org/literature/article/how-to-involve-stakeholders-in-your-user-research" target="_blank">How to Involve Stakeholders in Your User Research</a><span class="course-item-plat">IxDF · Gratuito</span></div>
+          </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#6D28D9"></div><span class="pilar-row-name" style="color:#6D28D9">Pensamiento estratégico y propuestas de valor</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/learn/strategic-management" target="_blank">Strategic Management</a><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">Coursera</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.nngroup.com/articles/return-on-investment-for-usability/" target="_blank">Return on Investment for Usability</a><span class="course-item-plat">NNG · Gratuito</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.interaction-design.org/courses/design-thinking-the-ultimate-guide" target="_blank">Design Thinking: The Ultimate Guide</a><span class="course-item-plat">IxDF</span></div>
+          </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#1D4ED8"></div><span class="pilar-row-name" style="color:#1D4ED8">Ownership, priorización y anticipación de riesgos</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/learn/project-management-foundations" target="_blank">Foundations of Project Management</a><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">PMI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.nngroup.com/articles/prioritization-matrices/" target="_blank">Using Prioritization Matrices to Inform UX Decisions</a><span class="course-item-plat">NNG · Gratuito</span></div>
+          </div>
+        </div>
+
+                  Adicionalmente a los recursos externos, el Lead puede facilitar sesiones internas de alto impacto: <strong>role playing de reuniones con cliente difícil</strong>, <strong>workshop de síntesis ejecutiva</strong> (presentar un proyecto en 5 minutos ante el director), y <strong>fuckup stories</strong> sobre proyectos donde la comunicación con el cliente salió mal y qué se aprendió.
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- POR NIVEL -->
+<div class="section" id="por-nivel">
+  <div class="section-eyebrow">Prioridades diferenciadas</div>
+  <div class="section-title">Qué desarrollar en cada nivel</div>
+  <p style="font-size:13px;color:var(--soft);margin-bottom:32px;max-width:800px;line-height:1.7;">Cada nivel tiene un foco distinto. El Jr consolida ejecución; el Mid desarrolla criterio y estrategia; el Snr ejerce liderazgo técnico; el Lead construye el equipo y el modelo de trabajo.</p>
+
+  <!-- JR -->
+  <div class="nivel-track">
+    <div class="nivel-track-hdr">
+      <span class="nivel-badge" style="background:#FDF2F8;color:#BE185D;border:1px solid #FBCFE8;">Junior · 0–2 años</span>
+      <span class="nivel-desc">Disciplina de ejecución, dominio de herramientas y entrega completa y autónoma de flujos asignados.</span>
+    </div>
+    <div class="nivel-items">
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#FDF2F8;color:#BE185D;border:1px solid #FBCFE8;">Pilar 01</span>
+        <div class="nivel-item-text"><strong>Research básico y mapeo de usuarios.</strong> Ejecutar entrevistas y pruebas de usabilidad siguiendo un protocolo definido. Documentar hallazgos con observaciones concretas, no percepciones generales. El Jr no declara un diseño listo sin evidencia de validación.</div>
+      </div>
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#FDF2F8;color:#BE185D;border:1px solid #FBCFE8;">Pilar 01</span>
+        <div class="nivel-item-text"><strong>Diseño completo de flujos asignados.</strong> Documentar todos los estados de cada pantalla: vacío, error, loading, éxito y edge cases. No entregar pantallas sueltas. Si desarrollo pregunta qué pasa en un escenario, la respuesta ya está en Figma.</div>
+      </div>
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#F5F3FF;color:#6D28D9;border:1px solid #DDD6FE;">Pilar 02</span>
+        <div class="nivel-item-text"><strong>Diseño UI alineado al Design System.</strong> Aplicar componentes, tokens y patrones del DS con disciplina. No inventar componentes por conveniencia. Justificar en Figma cualquier excepción antes de que el cliente la vea.</div>
+      </div>
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#F5F3FF;color:#6D28D9;border:1px solid #DDD6FE;">Pilar 02</span>
+        <div class="nivel-item-text"><strong>Handoff a desarrollo completo.</strong> Nombrar capas correctamente, especificar espaciados, tipografías, colores con tokens y anotar reglas de interacción. El equipo de desarrollo no necesita llamada de aclaración por cada pantalla.</div>
+      </div>
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;">Pilar 03</span>
+        <div class="nivel-item-text"><strong>Fundamentos de productos de datos.</strong> Entender qué es un dashboard, un reporte y una plataforma analítica. Conocer los tipos de visualización básicos y cuándo usar cada uno. Saber leer un dataset y entender sus limitaciones para el diseño.</div>
+      </div>
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#FFFBEB;color:#92400E;border:1px solid #FDE68A;">Pilar 05</span>
+        <div class="nivel-item-text"><strong>Rutinas de gestión y comunicación básica.</strong> Daily preparado, sprint planning con estimaciones propias, pre-reads y minutas en tiempo. Comunicar avances proactivamente 2–3 veces por semana sin esperar sesiones formales.</div>
+      </div>
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#F3F4F6;color:#4B5563;border:1px solid #D1D5DB;">Pilar 06</span>
+        <div class="nivel-item-text"><strong>Vocabulario técnico básico de datos.</strong> Conocer los conceptos fundamentales que usan los ingenieros y científicos de datos: tabla, pipeline, métrica, KPI, modelo, predicción. Poder participar en conversaciones técnicas sin necesitar traductor.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MID -->
+  <div class="nivel-track">
+    <div class="nivel-track-hdr">
+      <span class="nivel-badge" style="background:#F5F3FF;color:#6D28D9;border:1px solid #DDD6FE;">Mid · 2–5 años</span>
+      <span class="nivel-desc">Criterio de diseño propio, definición del problema, validación estratégica y gestión autónoma del ciclo completo.</span>
+    </div>
+    <div class="nivel-items">
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#FDF2F8;color:#BE185D;border:1px solid #FBCFE8;">Pilar 01</span>
+        <div class="nivel-item-text"><strong>Definición del problema antes de diseñar.</strong> Formular el problema como hipótesis falsable con métrica asociada. No empezar con Figma sin un UX Brief validado. Reencuadrar "necesitamos rediseñar X" en la causa raíz real antes de comprometerse.</div>
+      </div>
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#FDF2F8;color:#BE185D;border:1px solid #FBCFE8;">Pilar 01</span>
+        <div class="nivel-item-text"><strong>Investigación y validación de supuestos.</strong> Identificar supuestos de alto impacto, definir método de validación adecuado al contexto y documentar qué se sabe vs. qué se asume. No presentar supuestos como certezas al cliente.</div>
+      </div>
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#F5F3FF;color:#6D28D9;border:1px solid #DDD6FE;">Pilar 02</span>
+        <div class="nivel-item-text"><strong>Diseño UI con rigor sistémico y accesibilidad.</strong> Cumplir WCAG AA en contraste. Proponer patrones base si no hay DS. Justificar funcionalmente cada decisión estética. La consistencia visual es comprobable entre pantallas del mismo flujo.</div>
+      </div>
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;">Pilar 03</span>
+        <div class="nivel-item-text"><strong>Diseño para dashboards y reportes analíticos.</strong> Diseñar experiencias para usuarios que consumen datos: jerarquía de información, elección de visualizaciones, manejo de datos vacíos, errores de carga y estados de actualización. Criterio sobre cuándo un gráfico ayuda y cuándo distrae.</div>
+      </div>
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;">Pilar 04</span>
+        <div class="nivel-item-text"><strong>Traducción técnica a stakeholders de negocio.</strong> Adaptar el lenguaje y nivel de detalle al perfil del interlocutor. Los stakeholders de negocio deben poder tomar decisiones informadas sobre el diseño sin necesitar un intérprete. Incluye presentación de sign-off documentado.</div>
+      </div>
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#FFFBEB;color:#92400E;border:1px solid #FDE68A;">Pilar 05</span>
+        <div class="nivel-item-text"><strong>Gestión de dependencias y análisis de impacto ante cambios.</strong> Identificar y gestionar dependencias con desarrollo, cliente y otros equipos. Evaluar impacto antes de aceptar cambios de alcance. No absorber scope creep silenciosamente.</div>
+      </div>
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#F3F4F6;color:#4B5563;border:1px solid #D1D5DB;">Pilar 06</span>
+        <div class="nivel-item-text"><strong>Comprensión del flujo de datos en proyectos.</strong> Entender cómo se construye un pipeline de datos, qué hace un ingeniero de datos vs. un científico de datos, cuáles son sus restricciones más frecuentes y cómo afectan al diseño de experiencia.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SNR -->
+  <div class="nivel-track">
+    <div class="nivel-track-hdr">
+      <span class="nivel-badge" style="background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;">Senior · 5–7 años</span>
+      <span class="nivel-desc">Liderazgo técnico, posicionamiento estratégico ante el cliente y transferencia de criterio al equipo.</span>
+    </div>
+    <div class="nivel-items">
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#FDF2F8;color:#BE185D;border:1px solid #FBCFE8;">Pilar 01</span>
+        <div class="nivel-item-text"><strong>Definición estratégica del problema con impacto económico.</strong> Conectar el objetivo de negocio con el comportamiento actual del usuario y la brecha deseada. El UX Brief del Snr es la referencia técnica del proyecto para todos los niveles. Incluye baseline de KPI y priorización frente a otras iniciativas.</div>
+      </div>
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#F5F3FF;color:#6D28D9;border:1px solid #DDD6FE;">Pilar 02</span>
+        <div class="nivel-item-text"><strong>Definición y gobierno del Design System.</strong> Establecer los patrones que el Mid y Jr seguirán. Una excepción que el Snr aprueba sin justificación funcional es un patrón que el equipo replicará sin criterio. Supervisar consistencia cross-product.</div>
+      </div>
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;">Pilar 03</span>
+        <div class="nivel-item-text"><strong>Liderazgo en diseño de plataformas analíticas complejas.</strong> Diseñar la arquitectura de experiencia de plataformas de datos: onboarding de usuarios técnicos, flujos de exploración de datos, sistemas de filtros avanzados y visualizaciones de alta densidad de información sin perder usabilidad.</div>
+      </div>
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;">Pilar 04</span>
+        <div class="nivel-item-text"><strong>Posicionamiento como asesor de confianza con el cliente.</strong> El cliente consulta al Snr sobre temas de experiencia más allá del alcance del sprint. Identificar y comunicar al equipo directivo al menos 1 oportunidad de expansión o necesidad no cubierta por semestre.</div>
+      </div>
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#FFFBEB;color:#92400E;border:1px solid #FDE68A;">Pilar 05</span>
+        <div class="nivel-item-text"><strong>Autonomía total en gestión del proyecto y defensa de alcance.</strong> Gestionar y entregar el proyecto durante períodos largos sin apoyo constante del equipo directivo. Identificar, negociar y documentar intentos de scope creep. El director confía en que el proyecto avanza sin su presencia.</div>
+      </div>
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#FFFBEB;color:#92400E;border:1px solid #FDE68A;">Pilar 05</span>
+        <div class="nivel-item-text"><strong>Transferencia de criterio al Mid y Jr.</strong> Retroalimentación técnica en contexto, preguntas que desarrollan el razonamiento, espacios para que el equipo proponga antes de que el Snr intervenga. El objetivo es que el Mid sea más autónomo al cierre del proyecto que al inicio.</div>
+      </div>
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#F3F4F6;color:#4B5563;border:1px solid #D1D5DB;">Pilar 06</span>
+        <div class="nivel-item-text"><strong>Colaboración técnica profunda con ingeniería y ciencia de datos.</strong> Participar en sesiones de diseño técnico junto con ingenieros y científicos de datos. Entender las restricciones de los modelos y los pipelines para proponer soluciones de experiencia que sean implementables sin retrabajo.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEAD -->
+  <div class="nivel-track">
+    <div class="nivel-track-hdr">
+      <span class="nivel-badge" style="background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;">Lead · 7+ años</span>
+      <span class="nivel-desc">Desarrollo del equipo, modelo de trabajo, calidad institucional y soporte comercial de la práctica.</span>
+    </div>
+    <div class="nivel-items">
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;">Pilar 04</span>
+        <div class="nivel-item-text"><strong>Soporte comercial y construcción de propuestas.</strong> Identificar oportunidades más allá del proyecto actual. Participar en la construcción y validación de propuestas comerciales con otros leads y el director. Coordinar sesiones presenciales con clientes para mantener una relación estratégica.</div>
+      </div>
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#FFFBEB;color:#92400E;border:1px solid #FDE68A;">Pilar 05</span>
+        <div class="nivel-item-text"><strong>Aseguramiento de calidad y seguimiento al equipo.</strong> Revisar el cumplimiento del checklist del equipo UX/UI. Sesiones 1:1 mensuales con cada integrante con feedback documentado. Monitorear el avance de los planes de capacitación y las sesiones de mentoring.</div>
+      </div>
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#FFFBEB;color:#92400E;border:1px solid #FDE68A;">Pilar 05</span>
+        <div class="nivel-item-text"><strong>Desarrollo del modelo de trabajo y metodologías.</strong> Identificar e implementar mejoras a las metodologías, estándares de trabajo y herramientas del equipo UX/UI en coordinación con otros leads. Mantener alineación entre lo comprometido en propuesta vs. lo que se está entregando.</div>
+      </div>
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#FFFBEB;color:#92400E;border:1px solid #FDE68A;">Pilar 05</span>
+        <div class="nivel-item-text"><strong>Sesiones de aprendizaje para el equipo.</strong> Planear y ejecutar al menos 1 sesión de capacitación por trimestre para el equipo UX/UI: fuckup story, role playing, workshop de un tema específico. Debe generar aprendizaje real y terminar con encuesta de satisfacción.</div>
+      </div>
+      <div class="nivel-item">
+        <span class="nivel-item-pilar" style="background:#F3F4F6;color:#4B5563;border:1px solid #D1D5DB;">Pilar 06</span>
+        <div class="nivel-item-text"><strong>Visión integrada de la práctica de datos.</strong> Entender el portafolio de servicios de Arena (analítica, DS, ingeniería) con suficiente profundidad para identificar cómo el UX/UI genera valor diferenciado en cada tipo de proyecto y para comunicarlo internamente y ante clientes.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-footer">
+  <div class="footer-note">Arena Analytics · Opciones para Plan de Capacitación UX/UI 2026</div>
+  <div class="footer-note">Versión 1.0 · Mayo 2026</div>
+</div>
+
+</div>
+</body>
+</html>

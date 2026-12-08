@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan de Capacitación IA 2026 — Arena Analytics</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --brand:#2D3A6B;
+  --p1:#BE185D;--p1bg:#FDF2F8;--p1bd:#FBCFE8;
+  --p2:#6D28D9;--p2bg:#F5F3FF;--p2bd:#DDD6FE;
+  --p3:#1D4ED8;--p3bg:#EFF6FF;--p3bd:#BFDBFE;
+  --p4:#065F46;--p4bg:#ECFDF5;--p4bd:#A7F3D0;
+  --p5:#92400E;--p5bg:#FFFBEB;--p5bd:#FDE68A;
+  --p6:#4B5563;--p6bg:#F3F4F6;--p6bd:#D1D5DB;
+  --p7:#374151;--p7bg:#F9FAFB;--p7bd:#E5E7EB;
+  --ant:#DA7756;--ant-bg:#FFF3EE;--ant-tx:#7C2D12;
+  --coursera:#0056D2;
+  --ink:#111827;--soft:#4B5563;--muted:#9CA3AF;--bg:#F9FAFB;--white:#FFFFFF;--line:#E5E7EB;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6}
+.page{max-width:1200px;margin:0 auto;padding:48px 36px}
+
+/* NAV */
+.nav-header{display:flex;align-items:center;justify-content:space-between;padding:16px 36px;background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:100}
+.nav-links{display:flex;gap:6px;flex-wrap:wrap}
+.nav-btn{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border:1px solid var(--line);border-radius:4px;background:var(--white);color:var(--soft);cursor:pointer;text-decoration:none;transition:all .15s}
+.nav-btn:hover{background:var(--brand);color:var(--white);border-color:var(--brand)}
+
+/* MASTHEAD */
+.masthead{display:grid;grid-template-columns:1fr auto;align-items:end;gap:32px;margin-bottom:64px;padding-bottom:40px;border-bottom:2px solid var(--ink)}
+.eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--brand);margin-bottom:14px}
+.masthead h1{font-family:'Fraunces',serif;font-size:52px;font-weight:700;line-height:1.0;letter-spacing:-.03em;color:var(--ink)}
+.masthead h1 em{font-style:italic;font-weight:300;color:var(--brand)}
+.meta-row{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap}
+.meta-tag{font-family:'DM Mono',monospace;font-size:11px;padding:4px 12px;border:1px solid var(--line);border-radius:3px;color:var(--soft);background:var(--white)}
+.stat-big{font-family:'Fraunces',serif;font-size:80px;font-weight:700;color:var(--line);line-height:1;text-align:right;letter-spacing:-.04em}
+.stat-label{font-size:12px;color:var(--muted);text-align:right;letter-spacing:.06em;text-transform:uppercase}
+
+/* SECTIONS */
+.section{margin-bottom:72px}
+.section-eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.section-title{font-family:'Fraunces',serif;font-size:28px;font-weight:600;color:var(--ink);margin-bottom:24px}
+
+/* CONTEXT */
+.ctx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--ink)}
+.ctx-cell{background:var(--white);padding:24px 28px}
+.ctx-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.ctx-val{font-family:'Fraunces',serif;font-size:17px;font-weight:500;margin-bottom:6px}
+.ctx-sub{font-size:13px;color:var(--soft);line-height:1.6}
+
+/* PILLARS */
+.pilares-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.pilares-grid-trans{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:40px}
+.pilar-card{padding:18px 16px;border-radius:8px;border:1px solid}
+.pilar-card-num{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;margin-bottom:6px;opacity:.7}
+.pilar-card-name{font-size:13px;font-weight:500;line-height:1.35}
+.pilar-card-desc{font-size:12px;margin-top:8px;line-height:1.55;opacity:.85}
+.pilares-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;margin-top:4px}
+
+/* STACKS GRID */
+.stacks-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.stack-card{border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
+.stack-hdr{padding:18px 22px 14px;border-bottom:1px solid var(--line)}
+.stack-badge{display:inline-flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;padding:3px 10px;border-radius:3px;margin-bottom:10px}
+.stack-name{font-family:'Fraunces',serif;font-size:22px;font-weight:600;line-height:1.1;margin-bottom:6px}
+.stack-desc{font-size:12px;color:var(--soft);line-height:1.6}
+.stack-enfoque{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:8px;display:flex;align-items:center;gap:6px}
+.stack-enfoque::before{content:'';display:inline-block;width:20px;height:1px;background:var(--muted)}
+.stack-body{padding:18px 22px}
+
+/* PILAR ROW */
+.pilar-row{margin-bottom:16px}
+.pilar-row:last-child{margin-bottom:0}
+.pilar-row-hdr{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pilar-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.pilar-row-name{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase}
+.course-list{display:flex;flex-direction:column;gap:4px;padding-left:16px}
+.course-item{display:flex;align-items:flex-start;gap:8px;padding:5px 8px;border-radius:5px;background:var(--bg);border:1px solid var(--line)}
+.course-item a{font-size:12px;color:var(--ink);text-decoration:none;border-bottom:1px solid transparent;transition:border-color .15s;line-height:1.4;flex:1;min-width:0}
+.course-item a:hover{border-bottom-color:var(--brand);color:var(--brand)}
+.course-item-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);flex-shrink:0;min-width:16px;padding-top:1px}
+.course-item-plat{font-size:10px;color:var(--muted);flex-shrink:0;margin-left:auto;white-space:nowrap;padding-top:2px}
+.anth-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ant);vertical-align:middle;margin-left:3px}
+.coursera-tag{font-family:'DM Mono',monospace;font-size:9px;padding:1px 5px;border-radius:3px;background:#EFF6FF;color:#0056D2;border:1px solid #BFDBFE;white-space:nowrap;flex-shrink:0;margin-left:4px}
+.ko-tag{font-family:'DM Mono',monospace;font-size:9px;padding:1px 5px;border-radius:3px;background:#FEF9C3;color:#854D0E;border:1px solid #FDE047;white-space:nowrap;flex-shrink:0;margin-left:4px}
+.needs-review{font-family:'DM Mono',monospace;font-size:9px;padding:1px 6px;border-radius:3px;background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5;white-space:nowrap;flex-shrink:0;margin-left:4px;font-weight:600}
+.datacamp-tag{font-family:'DM Mono',monospace;font-size:9px;padding:1px 5px;border-radius:3px;background:#FDF2F8;color:#9D174D;border:1px solid #FBCFE8;white-space:nowrap;flex-shrink:0;margin-left:4px}
+.pilar-sublabel{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:8px 0 4px;border-bottom:1px solid var(--line);margin-bottom:6px}
+
+/* CERT ITEM */
+.cert-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:8px;border:1px solid var(--line);background:var(--white);margin-bottom:8px}
+.cert-item:last-child{margin-bottom:0}
+.cert-exam{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;padding:3px 8px;border-radius:3px;flex-shrink:0;margin-top:1px}
+.cert-info{flex:1;min-width:0}
+.cert-name{font-size:13px;font-weight:500;color:var(--ink);margin-bottom:2px}
+.cert-detail{font-size:11px;color:var(--muted)}
+.cert-pilar{font-family:'DM Mono',monospace;font-size:10px;margin-top:4px;display:flex;align-items:center;gap:5px}
+
+/* WORKSHOP NOTE */
+.workshop-note{margin-top:16px;padding:12px 14px;border-radius:8px;border:1px solid #FDE68A;background:#FFFBEB;font-size:12px;color:#92400E;line-height:1.6}
+.workshop-note-hdr{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#92400E;margin-bottom:5px;display:flex;align-items:center;gap:6px}
+
+/* MICRO STACK COLLAPSIBLE */
+.micro-pilar{margin-bottom:8px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.micro-pilar:last-child{margin-bottom:0}
+.micro-pilar-hdr{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;cursor:pointer;list-style:none;background:var(--bg);user-select:none;transition:background .15s}
+.micro-pilar-hdr::-webkit-details-marker{display:none}
+.micro-pilar-hdr:hover{background:#F1F0EE}
+.micro-pilar-left{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.micro-count{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-left:4px;flex-shrink:0}
+.micro-chevron{flex-shrink:0;transition:transform .2s;transform:rotate(-90deg)}
+details[open] .micro-chevron{transform:rotate(0deg)}
+details[open] .micro-pilar-hdr{border-bottom:1px solid var(--line)}
+.micro-pilar .course-list{padding:6px 8px 8px;background:var(--white)}
+
+/* CATALOG HEADER */
+.catalog-hdr{background:#0F2640;padding:28px 32px;border-radius:10px;margin-bottom:8px}
+.catalog-hdr-eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:8px}
+.catalog-hdr-title{font-family:'Fraunces',serif;font-size:26px;font-weight:600;color:#fff;line-height:1.2;margin-bottom:6px}
+.catalog-hdr-sub{font-size:13px;color:rgba(255,255,255,.55)}
+.catalog-notes{border:1px solid var(--line);border-radius:10px;padding:14px 20px;background:#FFFEF9;display:flex;flex-direction:column;gap:10px;margin-bottom:0}
+.note-item{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--soft)}
+.note-dot{width:6px;height:6px;border-radius:50%;background:var(--brand);margin-top:5px;flex-shrink:0}
+
+/* FOOTER */
+.page-footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.footer-note{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)}
+
+@media(max-width:900px){
+  .masthead,.ctx-grid{grid-template-columns:1fr}
+  .pilares-grid{grid-template-columns:repeat(2,1fr)}
+  .pilares-grid-trans{grid-template-columns:1fr}
+  .stacks-grid{grid-template-columns:1fr}
+  .stat-big,.stat-label{display:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav-header" style="flex-direction:row-reverse;">
+  <div class="nav-links">
+    <a href="#contexto" class="nav-btn">Contexto</a>
+    <a href="#pilares" class="nav-btn">Pilares</a>
+    <a href="#catalogo" class="nav-btn">Catálogo</a>
+  </div>
+  <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);">Arena Analytics · 2026</div>
+</nav>
+
+<div class="page">
+
+<!-- MASTHEAD -->
+<div class="masthead">
+  <div>
+    <div class="eyebrow">Arena Analytics · Plan de Capacitación IA 2026</div>
+    <h1>Ingeniería<br>de <em>IA</em></h1>
+    <div class="meta-row">
+      <span class="meta-tag">7 personas</span>
+      <span class="meta-tag">1 senior · 3 mid · 3 junior</span>
+      <span class="meta-tag">5–10 hrs / semana</span>
+      <span class="meta-tag">Stack: Azure + Claude</span>
+      <span class="meta-tag">Abril – Diciembre 2026</span>
+    </div>
+  </div>
+  <div>
+    <div class="stat-big">4</div>
+    <div class="stat-label">stacks · 7 pilares</div>
+  </div>
+</div>
+
+<!-- CONTEXTO -->
+<div class="section" id="contexto">
+  <div class="section-eyebrow">Contexto estratégico</div>
+  <div class="ctx-grid" style="grid-template-columns:repeat(3,1fr);">
+    <div class="ctx-cell">
+      <div class="ctx-lbl">El cambio del mercado</div>
+      <div class="ctx-val">De científico de datos a ingeniero de IA</div>
+      <div class="ctx-sub">Los clientes han dejado de solicitar científicos de datos y ahora buscan ingenieros de IA — perfiles que puedan construir, desplegar y mantener soluciones completas de extremo a extremo.</div>
+    </div>
+    <div class="ctx-cell">
+      <div class="ctx-lbl">El driver principal</div>
+      <div class="ctx-val">Cliente mayor sobre arquitectura Azure</div>
+      <div class="ctx-sub">Alinear la capacitación con el stack real del cliente más importante es la decisión más pragmática posible. Azure + Claude es exactamente lo que el mercado enterprise está demandando hoy.</div>
+    </div>
+    <div class="ctx-cell">
+      <div class="ctx-lbl">El enfoque</div>
+      <div class="ctx-val">Catálogo sugerido, no curricula rígida</div>
+      <div class="ctx-sub">Cada miembro del equipo elige sus cursos según su rol en proyectos actuales, sus fortalezas y su disponibilidad real de tiempo.</div>
+    </div>
+  </div>
+  <div style="background:#0F1F40;padding:24px 28px;margin-top:1px;display:flex;align-items:flex-start;gap:20px;">
+    <div style="flex-shrink:0;margin-top:3px;width:32px;height:32px;border-radius:50%;background:#BE185D;display:flex;align-items:center;justify-content:center;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    </div>
+    <div>
+      <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:8px;">¿Por qué Azure y Claude juntos?</div>
+      <p style="font-size:13.5px;color:rgba(255,255,255,.85);line-height:1.7;max-width:900px;">Azure y Claude no son dos tecnologías paralelas — son complementarias por diseño. Azure es la infraestructura que el cliente ya opera y en la que confía; Claude es la inteligencia que corre sobre ella. Un equipo que domina los dos puede construir sistemas de IA de extremo a extremo sin depender de un solo proveedor de modelos.</p>
+    </div>
+  </div>
+</div>
+
+<!-- PILARES -->
+<div class="section" id="pilares">
+  <div class="section-eyebrow">Pilares de capacitación</div>
+  <div class="section-title">7 dominios del plan</div>
+
+  <div class="pilares-label">5 pilares del ingeniero de IA</div>
+  <div class="pilares-grid">
+    <div class="pilar-card" style="background:var(--p1bg);border-color:var(--p1bd)">
+      <div class="pilar-card-num" style="color:var(--p1)">01</div>
+      <div class="pilar-card-name" style="color:var(--p1)">Fundamentos de LLMs</div>
+      <div class="pilar-card-desc" style="color:var(--p1)">Arquitectura Transformer, RLHF, fine-tuning y leyes de escala. Sin esta base, el trabajo con LLMs se convierte en caja negra.</div>
+    </div>
+    <div class="pilar-card" style="background:var(--p2bg);border-color:var(--p2bd)">
+      <div class="pilar-card-num" style="color:var(--p2)">02</div>
+      <div class="pilar-card-name" style="color:var(--p2)">Aplicaciones con LLMs y RAG</div>
+      <div class="pilar-card-desc" style="color:var(--p2)">Prompt engineering avanzado, RAG pipelines sobre datos propios, integración con Azure OpenAI, aplicaciones multimodales.</div>
+    </div>
+    <div class="pilar-card" style="background:var(--p3bg);border-color:var(--p3bd)">
+      <div class="pilar-card-num" style="color:var(--p3)">03</div>
+      <div class="pilar-card-name" style="color:var(--p3)">Agentes e Integración (MCP)</div>
+      <div class="pilar-card-desc" style="color:var(--p3)">El pilar más demandado hoy. Agentes autónomos, Model Context Protocol para conectar agentes con herramientas y datos externos.</div>
+    </div>
+    <div class="pilar-card" style="background:var(--p4bg);border-color:var(--p4bd)">
+      <div class="pilar-card-num" style="color:var(--p4)">04</div>
+      <div class="pilar-card-name" style="color:var(--p4)">Ingeniería de IA y Dev Tools</div>
+      <div class="pilar-card-desc" style="color:var(--p4)">Operación de sistemas de IA en producción: MLOps, pipelines, monitoreo, CI/CD. Incluye Claude Code como herramienta de desarrollo.</div>
+    </div>
+    <div class="pilar-card" style="background:var(--p5bg);border-color:var(--p5bd)">
+      <div class="pilar-card-num" style="color:var(--p5)">05</div>
+      <div class="pilar-card-name" style="color:var(--p5)">Gobernanza y Evaluación de IA</div>
+      <div class="pilar-card-desc" style="color:var(--p5)">IA responsable, evaluación de calidad y seguridad. Especialmente relevante para proyectos con clientes enterprise.</div>
+    </div>
+  </div>
+
+  <div class="pilares-label">2 pilares transversales (Sanity Stack)</div>
+  <div class="pilares-grid-trans">
+    <div class="pilar-card" style="background:var(--p6bg);border-color:var(--p6bd)">
+      <div class="pilar-card-num" style="color:var(--p6)">06</div>
+      <div class="pilar-card-name" style="color:var(--p6)">Machine Learning Clásico</div>
+      <div class="pilar-card-desc" style="color:var(--p6)">No todo necesita un LLM. Criterio para elegir el modelo correcto — regresión, clasificación, clustering — y saber cuándo el modelo simple gana en costo, latencia y precisión.</div>
+    </div>
+    <div class="pilar-card" style="background:var(--p7bg);border-color:var(--p7bd)">
+      <div class="pilar-card-num" style="color:var(--p7)">07</div>
+      <div class="pilar-card-name" style="color:var(--p7)">Dominio e Industria</div>
+      <div class="pilar-card-desc" style="color:var(--p7)">Contexto sectorial para construir soluciones con valor real. Retail, bienes de consumo y supply chain — los sectores de los clientes actuales de Arena Analytics.</div>
+    </div>
+  </div>
+</div>
+
+<!-- CATÁLOGO -->
+<div class="section" id="catalogo">
+
+  <div class="catalog-hdr">
+    <div class="catalog-hdr-eyebrow">Catálogo de capacitación · 4 stacks independientes</div>
+    <div class="catalog-hdr-title">Learning · Cert · Micro · Sanity</div>
+    <div class="catalog-hdr-sub">Microsoft Learn · Anthropic Academy · DeepLearning.AI · Gratuitos salvo donde se indica</div>
+  </div>
+  <div class="catalog-notes" style="margin-bottom:24px;">
+    <div class="note-item"><div class="note-dot"></div><span>Los 4 stacks son dimensiones independientes del catálogo, no etapas secuenciales. Cada miembro elige qué tomar según su rol y proyectos actuales.</span></div>
+    <div class="note-item"><div class="note-dot"></div><span>Microsoft Learn y Anthropic Academy son completamente gratuitos. El único costo son los exámenes del Cert Stack (~$165 USD c/u).</span></div>
+    <div class="note-item"><div class="note-dot" style="background:#0056D2"></div><span style="color:#0056D2;font-weight:500;">⚠️ Coursera — Los cursos marcados con esta etiqueta requieren licencia activa. Disponibles hasta agosto 2026.</span></div>
+    <div class="note-item"><div class="note-dot" style="background:#065F46"></div><span><span style="color:#065F46;font-weight:500;">Fabric hub</span> — Todos los recursos para aprender Fabric se encuentran en <a href="https://learn.microsoft.com/es-es/training/fabric/" target="_blank" style="color:#065F46;font-weight:500;border-bottom:1px solid #A7F3D0;">learn.microsoft.com/es-es/training/fabric/</a></span></div>
+    <div class="note-item" style="margin-top:8px;"><div class="note-dot" style="background:#DA7756"></div><span><span style="color:#7C2D12;font-weight:500;">Anthropic</span> — cursos oficiales.</span></div>
+    <div class="note-item" style="margin-top:8px;"><div class="note-dot" style="background:#854D0E"></div><span><span style="color:#854D0E;font-weight:500;">🅺🅾 Upskilling</span> — cursos sugeridos por el plan de AI Upskilling de KO Latam (track Data Analyst).</span></div>
+    <div class="note-item" style="margin-top:4px;"><div class="note-dot" style="background:#9D174D"></div><span><span style="color:#9D174D;font-weight:500;">💳 DataCamp</span> — plataforma de pago (~$25 USD/mes). Requiere suscripción activa.</span></div>
+  </div>
+
+  <div class="stacks-grid">
+
+    <!-- LEARNING STACK -->
+    <div class="stack-card">
+      <div class="stack-hdr">
+        <div class="stack-badge" style="background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;">Learning Stack</div>
+        <div class="stack-name">Aprendizaje<br>Horizontal</div>
+        <div class="stack-desc">Cubre amplitud a través de los 5 pilares del ingeniero de IA. Construye una base ancha y transferible dentro del ecosistema Microsoft/Azure. 17 cursos con orden pedagógico definido.</div>
+        <div class="stack-enfoque">Enfoque horizontal — amplitud en los 5 pilares</div>
+      </div>
+      <div class="stack-body">
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#BE185D"></div><span class="pilar-row-name" style="color:#BE185D">01 — Fundamentos de LLMs</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">1</span><a href="https://learn.microsoft.com/en-us/training/courses/ai-901t00" target="_blank">AI-901T00-A: Introduction to AI in Azure</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">2</span><a href="https://learn.microsoft.com/en-us/training/paths/get-started-ai-apps-agents/" target="_blank">Introduction to Generative AI concepts</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">3</span><a href="https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/" target="_blank">Embrace Responsible AI principles and practices</a><span class="course-item-plat">MS Learn</span></div>
+          </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#6D28D9"></div><span class="pilar-row-name" style="color:#6D28D9">02 — Aplicaciones RAG</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">4</span><a href="https://learn.microsoft.com/en-us/training/paths/develop-ai-solutions-azure-openai/" target="_blank">Develop generative AI solutions with Azure OpenAI Service</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">5</span><a href="https://learn.microsoft.com/en-us/training/modules/ai-knowldge-mining/" target="_blank">Implement knowledge mining with Azure AI Search</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">6</span><a href="https://anthropic.skilljar.com/claude-with-the-anthropic-api" target="_blank">Building with the Claude API <span class="anth-dot"></span></a><span class="course-item-plat">Anthropic</span></div>
+          </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#1D4ED8"></div><span class="pilar-row-name" style="color:#1D4ED8">03 — Agentes e Integración (MCP)</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">7</span><a href="https://learn.microsoft.com/en-us/training/courses/ai-103t00" target="_blank">AI-103T00-A: Develop AI apps and agents on Azure</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">8</span><a href="https://anthropic.skilljar.com/introduction-to-model-context-protocol" target="_blank">Introduction to Model Context Protocol <span class="anth-dot"></span></a><span class="course-item-plat">Anthropic</span></div>
+            <div class="course-item"><span class="course-item-num">9</span><a href="https://anthropic.skilljar.com/model-context-protocol-advanced-topics" target="_blank">MCP: Advanced Topics <span class="anth-dot"></span></a><span class="course-item-plat">Anthropic</span></div>
+          </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#065F46"></div><span class="pilar-row-name" style="color:#065F46">04 — Ingeniería de IA</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">10</span><a href="https://learn.microsoft.com/en-us/training/paths/introduction-machine-learn-operations/" target="_blank">Introduction to Machine Learning Operations (MLOps)</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">11</span><a href="https://learn.microsoft.com/en-us/training/courses/ai-300t00" target="_blank">AI-300T00-A: Operationalize ML and generative AI solutions</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">12</span><a href="https://learn.microsoft.com/en-us/training/modules/introduction-end-analytics-use-microsoft-fabric/" target="_blank">Introduction to end-to-end analytics using Microsoft Fabric</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">13</span><a href="https://learn.microsoft.com/en-us/training/paths/get-started-fabric/" target="_blank">Get started with Microsoft Fabric</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">14</span><a href="https://learn.microsoft.com/en-us/training/paths/explore-real-time-analytics-microsoft-fabric/" target="_blank">Implement Real-Time Intelligence with Microsoft Fabric</a><span class="ko-tag">🅺🅾 Upskilling</span><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">15</span><a href="https://anthropic.skilljar.com/claude-code-in-action" target="_blank">Claude Code in Action <span class="anth-dot"></span></a><span class="course-item-plat">Anthropic</span></div>
+          </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#92400E"></div><span class="pilar-row-name" style="color:#92400E">05 — Gobernanza y Evaluación</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">16</span><a href="https://learn.microsoft.com/en-us/training/modules/evaluate-generative-ai-apps/" target="_blank">Evaluating generative AI applications</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">17</span><a href="https://learn.microsoft.com/en-us/training/modules/ai-security-controls/" target="_blank">AI security controls</a><span class="course-item-plat">MS Learn</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- CERT STACK -->
+    <div class="stack-card">
+      <div class="stack-hdr">
+        <div class="stack-badge" style="background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;">Cert Stack</div>
+        <div class="stack-name">Aprendizaje<br>Vertical</div>
+        <div class="stack-desc">Certificaciones formales de Microsoft y Anthropic que validan externamente lo que el equipo construye internamente. Reconocimiento global, diferenciación real en el mercado. Exámenes de pago.</div>
+        <div class="stack-enfoque">Enfoque vertical — profundidad en 1 a 2 pilares</div>
+      </div>
+      <div class="stack-body">
+
+        <div class="cert-item">
+          <div class="cert-exam" style="background:#EFF6FF;color:#1D4ED8;">AI-901</div>
+          <div class="cert-info">
+            <div class="cert-name">Azure AI Fundamentals</div>
+            <div class="cert-detail">Beta abr 2026 · Live jun 2026 · ~$165 USD</div>
+            <div class="cert-pilar"><div style="width:6px;height:6px;border-radius:50%;background:#BE185D;flex-shrink:0"></div><span style="color:#BE185D;font-size:10px;">Pilar 01 — Fundamentos de LLMs</span></div>
+          </div>
+        </div>
+
+        <div class="cert-item">
+          <div class="cert-exam" style="background:#F5F3FF;color:#6D28D9;">AI-103</div>
+          <div class="cert-info">
+            <div class="cert-name">Azure AI App & Agent Developer Associate</div>
+            <div class="cert-detail">Beta abr 2026 · Live jun 2026 · ~$165 USD</div>
+            <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;">
+              <div class="cert-pilar"><div style="width:6px;height:6px;border-radius:50%;background:#6D28D9;flex-shrink:0"></div><span style="color:#6D28D9;font-size:10px;">Pilar 02 — RAG</span></div>
+              <div class="cert-pilar"><div style="width:6px;height:6px;border-radius:50%;background:#1D4ED8;flex-shrink:0"></div><span style="color:#1D4ED8;font-size:10px;">Pilar 03 — Agentes</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cert-item">
+          <div class="cert-exam" style="background:#ECFDF5;color:#065F46;">AI-300</div>
+          <div class="cert-info">
+            <div class="cert-name">MLOps Engineer Associate</div>
+            <div class="cert-detail">Beta mar 2026 · Live may 2026 · ~$165 USD</div>
+            <div class="cert-pilar"><div style="width:6px;height:6px;border-radius:50%;background:#065F46;flex-shrink:0"></div><span style="color:#065F46;font-size:10px;">Pilar 04 — Ingeniería de IA</span></div>
+          </div>
+        </div>
+
+        <div class="cert-item" style="border-color:#FED7AA;background:#FFF3EE;">
+          <div class="cert-exam" style="background:#FFF3EE;color:#7C2D12;border:1px solid #FED7AA;">CCA</div>
+          <div class="cert-info">
+            <div class="cert-name">Claude Certified Architect <span class="anth-dot"></span></div>
+            <div class="cert-detail">Anthropic Academy · Gratuito vía Claude Partner Network</div>
+            <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;">
+              <div class="cert-pilar"><div style="width:6px;height:6px;border-radius:50%;background:#6D28D9;flex-shrink:0"></div><span style="color:#6D28D9;font-size:10px;">Pilar 02 — RAG</span></div>
+              <div class="cert-pilar"><div style="width:6px;height:6px;border-radius:50%;background:#1D4ED8;flex-shrink:0"></div><span style="color:#1D4ED8;font-size:10px;">Pilar 03 — Agentes</span></div>
+            </div>
+            <div style="font-size:11px;color:#92400E;margin-top:6px;line-height:1.5;">Muy poca adopción desde su lanzamiento en marzo 2026 — certificarse ahora es ventana de diferenciación real. Acceso gratuito en claude.com/partners</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- MICRO STACK -->
+    <div class="stack-card">
+      <div class="stack-hdr">
+        <div class="stack-badge" style="background:#FDF2F8;color:#BE185D;border:1px solid #FBCFE8;">Micro Stack</div>
+        <div class="stack-name">Aprendizaje<br>Puntual</div>
+        <div class="stack-desc">Cursos de 1–2 horas enseñados por los creadores de las herramientas. Para aprender un skill específico en una tarde, mantenerse al día con lo que está cambiando rápido, o preparar terreno antes de un proyecto. Todos gratuitos en learn.deeplearning.ai salvo donde se indica.</div>
+        <div class="stack-enfoque">Enfoque puntual — skill específico en los 5 pilares · 69 cursos</div>
+      </div>
+      <div class="stack-body">
+
+        <!-- P01 -->
+        <details class="micro-pilar" open>
+          <summary class="micro-pilar-hdr" style="--pc:#BE185D;--pbd:#FBCFE8;">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:#BE185D"></div>
+              <span class="pilar-row-name" style="color:#BE185D">01 — Fundamentos de LLMs</span>
+              <span class="micro-count">7 cursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#BE185D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/learn/microsoft-getting-started-with-generative-ai-in-azure" target="_blank">Getting Started with Generative AI in Azure</a><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">Microsoft</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/reasoning-with-o1" target="_blank">Reasoning with o1</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/reinforcement-learning-from-human-feedback" target="_blank">Reinforcement Learning from Human Feedback</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/pretraining-llms" target="_blank">Pretraining LLMs</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/post-training-of-llms" target="_blank">Post-training of LLMs</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/reinforcement-fine-tuning-llms-grpo" target="_blank">Reinforcement Fine-Tuning with GRPO</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/embedding-models-from-architecture-to-implementation" target="_blank">Embedding Models</a><span class="course-item-plat">DeepLearning.AI</span></div>
+          </div>
+        </details>
+
+        <!-- P02 -->
+        <details class="micro-pilar">
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:#6D28D9"></div>
+              <span class="pilar-row-name" style="color:#6D28D9">02 — Aplicaciones con LLMs y RAG</span>
+              <span class="micro-count">21 cursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/chatgpt-prompt-eng" target="_blank">ChatGPT Prompt Engineering for Developers</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/building-systems-with-chatgpt" target="_blank">Building Systems with the ChatGPT API</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/getting-structured-llm-output" target="_blank">Getting Structured LLM Output</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/langchain-chat-with-your-data" target="_blank">LangChain: Chat with Your Data</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/building-evaluating-advanced-rag" target="_blank">Building and Evaluating Advanced RAG</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/advanced-retrieval-for-ai" target="_blank">Advanced Retrieval for AI with Chroma</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/vector-databases-embeddings-applications" target="_blank">Vector Databases: from Embeddings to Applications</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/knowledge-graphs-rag" target="_blank">Knowledge Graphs for RAG</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/preprocessing-unstructured-data-for-llm-applications" target="_blank">Preprocessing Unstructured Data for LLM Applications</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/prompt-compression-and-query-optimization" target="_blank">Prompt Compression and Query Optimization</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/retrieval-optimization-from-tokenization-to-vector-quantization" target="_blank">Retrieval Optimization: From Tokenization to Vector Quantization</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/multimodal-rag-chat-with-videos" target="_blank">Multimodal RAG: Chat with Videos</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/building-agentic-rag-with-llamaindex" target="_blank">Building Agentic RAG with LlamaIndex</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/retrieval-augmented-generation" target="_blank">Retrieval Augmented Generation (RAG)</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/google-cloud-vertex-ai" target="_blank">Understanding and Applying Text Embeddings</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/large-multimodal-model-prompting-with-gemini" target="_blank">Large Multimodal Model Prompting with Gemini</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/javascript-rag-web-apps-with-llamaindex" target="_blank">JavaScript RAG Web Apps with LlamaIndex</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/building-applications-vector-databases" target="_blank">Building Applications with Vector Databases</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/building-multimodal-search-and-rag" target="_blank">Building Multimodal Search and RAG</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.datacamp.com/courses/natural-language-processing-nlp-in-python" target="_blank">Natural Language Processing (NLP) in Python</a><span class="ko-tag">🅺🅾 Upskilling</span><span class="datacamp-tag">💳 DataCamp</span><span class="course-item-plat">DataCamp</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.datacamp.com/courses/natural-language-processing-with-spacy" target="_blank">Natural Language Processing with spaCy</a><span class="ko-tag">🅺🅾 Upskilling</span><span class="datacamp-tag">💳 DataCamp</span><span class="course-item-plat">DataCamp</span></div>
+          </div>
+        </details>
+
+        <!-- P03 -->
+        <details class="micro-pilar">
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:#1D4ED8"></div>
+              <span class="pilar-row-name" style="color:#1D4ED8">03 — Agentes e Integración (MCP)</span>
+              <span class="micro-count">16 cursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/functions-tools-agents-langchain" target="_blank">Functions, Tools and Agents with LangChain</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/ai-agents-in-langgraph" target="_blank">AI Agents in LangGraph</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/long-term-agentic-memory-with-langgraph" target="_blank">Long-Term Agentic Memory with LangGraph</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/multi-ai-agent-systems-with-crewai" target="_blank">Multi AI Agent Systems with crewAI</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/practical-multi-ai-agents-and-advanced-use-cases-with-crewai" target="_blank">Practical Multi AI Agents and Advanced Use Cases with crewAI</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/ai-agentic-design-patterns-with-autogen" target="_blank">AI Agentic Design Patterns with AutoGen</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/building-your-own-database-agent" target="_blank">Building Your Own Database Agent</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/function-calling-and-data-extraction-with-llms" target="_blank">Function-Calling and Data Extraction with LLMs</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/building-ai-browser-agents" target="_blank">Building AI Browser Agents</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/building-code-agents-with-hugging-face-smolagents" target="_blank">Building Code Agents with Hugging Face smolagents</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/dspy-build-optimize-agentic-apps" target="_blank">DSPy: Build and Optimize Agentic Apps</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/orchestrating-workflows-for-genai-applications" target="_blank">Orchestrating Workflows for GenAI Applications</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/a2a-the-agent2agent-protocol" target="_blank">A2A: The Agent2Agent Protocol</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/building-and-evaluating-data-agents" target="_blank">Building and Evaluating Data Agents</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/agent-memory-building-memory-aware-agents" target="_blank">Agent Memory: Building Memory-Aware Agents</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/mcp-build-rich-context-ai-apps-with-anthropic" target="_blank">MCP: Build Rich-Context AI Apps with Anthropic <span class="anth-dot"></span></a><span class="course-item-plat">DeepLearning.AI</span></div>
+          </div>
+        </details>
+
+        <!-- P04 -->
+        <details class="micro-pilar">
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:#065F46"></div>
+              <span class="pilar-row-name" style="color:#065F46">04 — Ingeniería de IA y Dev Tools</span>
+              <span class="micro-count">22 cursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#065F46" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/training/paths/build-first-machine-operations-workflow/" target="_blank">Operationalize machine learning models (MLOps)</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/llmops" target="_blank">LLMOps</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/automated-testing-llmops" target="_blank">Automated Testing for LLMOps</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/improving-accuracy-of-llm-applications" target="_blank">Improving Accuracy of LLM Applications</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/efficiently-serving-llms" target="_blank">Efficiently Serving LLMs</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/building-ai-applications-with-haystack" target="_blank">Building AI Applications with Haystack</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/serverless-llm-apps-amazon-bedrock" target="_blank">Serverless LLM Apps with Amazon Bedrock</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/carbon-aware-computing-for-genai-developers" target="_blank">Carbon Aware Computing for GenAI Developers</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/finetuning-large-language-models" target="_blank">Finetuning Large Language Models</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/claude-code-a-highly-agentic-coding-assistant" target="_blank">Claude Code: A Highly Agentic Coding Assistant <span class="anth-dot"></span></a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/vibe-coding-101-with-replit" target="_blank">Vibe Coding 101 with Replit</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/building-ai-voice-agents-for-production" target="_blank">Building AI Voice Agents for Production</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/pair-programming-llm" target="_blank">Pair Programming with a Large Language Model</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/microsoft-semantic-kernel" target="_blank">How Business Thinkers Can Start Building AI Plugins with Semantic Kernel</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/quantization-fundamentals-with-hugging-face" target="_blank">Quantization Fundamentals with Hugging Face</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/quantization-in-depth" target="_blank">Quantization in Depth</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/introduction-to-on-device-ai" target="_blank">Introduction to On-Device AI</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/intro-to-federated-learning" target="_blank">Federated Learning</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.datacamp.com/courses/anomaly-detection-in-python" target="_blank">Anomaly Detection in Python</a><span class="ko-tag">🅺🅾 Upskilling</span><span class="datacamp-tag">💳 DataCamp</span><span class="course-item-plat">DataCamp</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.datacamp.com/courses/cleaning-data-with-generative-ai" target="_blank">Cleaning Data with GenAI</a><span class="ko-tag">🅺🅾 Upskilling</span><span class="datacamp-tag">💳 DataCamp</span><span class="course-item-plat">DataCamp</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/training/modules/power-bi-copilot/" target="_blank">Get started with Copilot in PBI</a><span class="ko-tag">🅺🅾 Upskilling</span><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/dax/dax-copilot" target="_blank">Write DAX queries with Copilot</a><span class="ko-tag">🅺🅾 Upskilling</span><span class="course-item-plat">MS Learn</span></div>
+          </div>
+        </details>
+
+        <!-- P05 -->
+        <details class="micro-pilar">
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:#92400E"></div>
+              <span class="pilar-row-name" style="color:#92400E">05 — Gobernanza y Evaluación de IA</span>
+              <span class="micro-count">3 cursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#92400E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/evaluating-debugging-generative-ai" target="_blank">Evaluating and Debugging Generative AI</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/quality-safety-llm-applications" target="_blank">Quality and Safety for LLM Applications</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/red-teaming-llm-applications" target="_blank">Red Teaming LLM Applications</a><span class="course-item-plat">DeepLearning.AI</span></div>
+          </div>
+        </details>
+
+      </div>
+    </div>
+
+    <!-- SANITY STACK -->
+    <div class="stack-card">
+      <div class="stack-hdr">
+        <div class="stack-badge" style="background:#F3F4F6;color:#374151;border:1px solid #D1D5DB;">Sanity Stack</div>
+        <div class="stack-name">Aprendizaje<br>Contextual</div>
+        <div class="stack-desc">Cursos que construyen criterio de decisión, no habilidades técnicas directas. Conectan el trabajo de IA con la realidad del mundo — cuándo usar ML clásico en lugar de un LLM, y cómo aplica la IA en los sectores de los clientes.</div>
+        <div class="stack-enfoque">Enfoque lateral — contexto técnico y sectorial</div>
+      </div>
+      <div class="stack-body">
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#4B5563"></div><span class="pilar-row-name" style="color:#4B5563">06 — Machine Learning Clásico</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/training/paths/create-machine-learn-models/" target="_blank">Create machine learning models</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.datacamp.com/courses/machine-learning-for-time-series-data-in-python" target="_blank">Machine Learning for Time Series Data in Python</a><span class="ko-tag">🅺🅾 Upskilling</span><span class="datacamp-tag">💳 DataCamp</span><span class="course-item-plat">DataCamp</span></div>
+          </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#374151"></div><span class="pilar-row-name" style="color:#374151">07 — Dominio e Industria</span></div>
+
+          <div class="pilar-sublabel">Adopción de IA por sector — Microsoft Learn · Gratuito</div>
+          <div class="course-list" style="margin-bottom:10px;">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/training/paths/transform-your-business-with-microsoft-ai/" target="_blank">Transform your business with Microsoft AI</a><span class="course-item-plat">MS Learn</span></div>
+          </div>
+
+          <div class="pilar-sublabel">Cursos complementarios de negocio · Retail · Supply Chain · CPG</div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/professional-certificates/unilever-supply-chain-data-analyst" target="_blank">Unilever Supply Chain Data Analyst</a><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">Unilever</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://alison.com/course/an-introduction-to-supply-chain-management" target="_blank">Introduction to Supply Chain Management</a><span class="course-item-plat">Alison · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://alison.com/course/mastering-supply-chain-and-logistics-management" target="_blank">Mastering Supply Chain and Logistics Management</a><span class="course-item-plat">Alison · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://alison.com/course/fundamentals-of-retail-analytics" target="_blank">Fundamentals of Retail Analytics</a><span class="course-item-plat">Alison · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://alison.com/course/beginners-guide-to-retail-management" target="_blank">Beginners' Guide to Retail Management</a><span class="course-item-plat">Alison · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/specializations/wharton-retail-strategy" target="_blank">Omnichannel Retail Strategy Specialization</a><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">Wharton/Penn</span></div>
+          </div>
+
+          <div class="workshop-note">
+            <div class="workshop-note-hdr">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#92400E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              Talleres internos con expertos de negocio
+            </div>
+            Ningún curso externo puede reemplazar el conocimiento que ya existe dentro de Arena Analytics sobre los sectores en los que opera. Como complemento a los cursos de este pilar, se propone una serie de talleres impartidos por los expertos internos en retail, bienes de consumo y supply chain.
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /stacks-grid -->
+
+
+</div><!-- /catalogo -->
+
+<div class="page-footer">
+  <div class="footer-note">Arena Analytics · Plan de Capacitación IA 2026 · v4</div>
+  <div class="footer-note">Microsoft Learn · Anthropic Academy · DeepLearning.AI · Alison · Coursera</div>
+</div>
+
+</div><!-- /page -->
+</body>
+</html>

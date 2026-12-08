@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan de Capacitación 2026 — Arena Analytics</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --brand:#2D3A6B;
+  --p1:#BE185D;--p1bg:#FDF2F8;--p1bd:#FBCFE8;
+  --p2:#6D28D9;--p2bg:#F5F3FF;--p2bd:#DDD6FE;
+  --p3:#1D4ED8;--p3bg:#EFF6FF;--p3bd:#BFDBFE;
+  --p4:#065F46;--p4bg:#ECFDF5;--p4bd:#A7F3D0;
+  --p5:#92400E;--p5bg:#FFFBEB;--p5bd:#FDE68A;
+  --p6:#4B5563;--p6bg:#F3F4F6;--p6bd:#D1D5DB;
+  --p7:#374151;--p7bg:#F9FAFB;--p7bd:#E5E7EB;
+  --ant:#DA7756;--ant-bg:#FFF3EE;--ant-tx:#7C2D12;
+  --coursera:#0056D2;
+  --ink:#111827;--soft:#4B5563;--muted:#9CA3AF;--bg:#F9FAFB;--white:#FFFFFF;--line:#E5E7EB;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6}
+.page{max-width:1200px;margin:0 auto;padding:48px 36px}
+
+/* NAV */
+.nav-header{display:flex;align-items:center;justify-content:space-between;padding:16px 36px;background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:100}
+.nav-links{display:flex;gap:6px;flex-wrap:wrap}
+.nav-btn{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border:1px solid var(--line);border-radius:4px;background:var(--white);color:var(--soft);cursor:pointer;text-decoration:none;transition:all .15s}
+.nav-btn:hover{background:var(--brand);color:var(--white);border-color:var(--brand)}
+
+/* MASTHEAD */
+.masthead{display:grid;grid-template-columns:1fr auto;align-items:end;gap:32px;margin-bottom:64px;padding-bottom:40px;border-bottom:2px solid var(--ink)}
+.eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--brand);margin-bottom:14px}
+.masthead h1{font-family:'Fraunces',serif;font-size:52px;font-weight:700;line-height:1.0;letter-spacing:-.03em;color:var(--ink)}
+.masthead h1 em{font-style:italic;font-weight:300;color:var(--brand)}
+.meta-row{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap}
+.meta-tag{font-family:'DM Mono',monospace;font-size:11px;padding:4px 12px;border:1px solid var(--line);border-radius:3px;color:var(--soft);background:var(--white)}
+.stat-big{font-family:'Fraunces',serif;font-size:80px;font-weight:700;color:var(--line);line-height:1;text-align:right;letter-spacing:-.04em}
+.stat-label{font-size:12px;color:var(--muted);text-align:right;letter-spacing:.06em;text-transform:uppercase}
+
+/* SECTIONS */
+.section{margin-bottom:72px}
+.section-eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.section-title{font-family:'Fraunces',serif;font-size:28px;font-weight:600;color:var(--ink);margin-bottom:24px}
+
+/* CONTEXT */
+.ctx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--ink)}
+.ctx-cell{background:var(--white);padding:24px 28px}
+.ctx-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.ctx-val{font-family:'Fraunces',serif;font-size:17px;font-weight:500;margin-bottom:6px}
+.ctx-sub{font-size:13px;color:var(--soft);line-height:1.6}
+
+/* PILLARS */
+.pilares-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.pilares-grid-trans{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:40px}
+.pilar-card{padding:18px 16px;border-radius:8px;border:1px solid}
+.pilar-card-num{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;margin-bottom:6px;opacity:.7}
+.pilar-card-name{font-size:13px;font-weight:500;line-height:1.35}
+.pilar-card-desc{font-size:12px;margin-top:8px;line-height:1.55;opacity:.85}
+.pilares-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;margin-top:4px}
+
+/* STACKS GRID */
+.stacks-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.stack-card{border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
+.stack-hdr{padding:18px 22px 14px;border-bottom:1px solid var(--line)}
+.stack-badge{display:inline-flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;padding:3px 10px;border-radius:3px;margin-bottom:10px}
+.stack-name{font-family:'Fraunces',serif;font-size:22px;font-weight:600;line-height:1.1;margin-bottom:6px}
+.stack-desc{font-size:12px;color:var(--soft);line-height:1.6}
+.stack-enfoque{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:8px;display:flex;align-items:center;gap:6px}
+.stack-enfoque::before{content:'';display:inline-block;width:20px;height:1px;background:var(--muted)}
+.stack-body{padding:18px 22px}
+
+/* PILAR ROW */
+.pilar-row{margin-bottom:16px}
+.pilar-row:last-child{margin-bottom:0}
+.pilar-row-hdr{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pilar-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.pilar-row-name{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase}
+.course-list{display:flex;flex-direction:column;gap:4px;padding-left:16px}
+.course-item{display:flex;align-items:flex-start;gap:8px;padding:5px 8px;border-radius:5px;background:var(--bg);border:1px solid var(--line)}
+.course-item a{font-size:12px;color:var(--ink);text-decoration:none;border-bottom:1px solid transparent;transition:border-color .15s;line-height:1.4;flex:1;min-width:0}
+.course-item a:hover{border-bottom-color:var(--brand);color:var(--brand)}
+.course-item-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);flex-shrink:0;min-width:16px;padding-top:1px}
+.course-item-plat{font-size:10px;color:var(--muted);flex-shrink:0;margin-left:auto;white-space:nowrap;padding-top:2px}
+.anth-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ant);vertical-align:middle;margin-left:3px}
+.coursera-tag{font-family:'DM Mono',monospace;font-size:9px;padding:1px 5px;border-radius:3px;background:#EFF6FF;color:#0056D2;border:1px solid #BFDBFE;white-space:nowrap;flex-shrink:0;margin-left:4px}
+.pilar-sublabel{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:8px 0 4px;border-bottom:1px solid var(--line);margin-bottom:6px}
+
+/* CERT ITEM */
+.cert-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:8px;border:1px solid var(--line);background:var(--white);margin-bottom:8px}
+.cert-item:last-child{margin-bottom:0}
+.cert-exam{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;padding:3px 8px;border-radius:3px;flex-shrink:0;margin-top:1px}
+.cert-info{flex:1;min-width:0}
+.cert-name{font-size:13px;font-weight:500;color:var(--ink);margin-bottom:2px}
+.cert-detail{font-size:11px;color:var(--muted)}
+.cert-pilar{font-family:'DM Mono',monospace;font-size:10px;margin-top:4px;display:flex;align-items:center;gap:5px}
+
+/* WORKSHOP NOTE */
+.workshop-note{margin-top:16px;padding:12px 14px;border-radius:8px;border:1px solid #FDE68A;background:#FFFBEB;font-size:12px;color:#92400E;line-height:1.6}
+.workshop-note-hdr{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#92400E;margin-bottom:5px;display:flex;align-items:center;gap:6px}
+
+/* MICRO STACK COLLAPSIBLE */
+.micro-pilar{margin-bottom:8px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.micro-pilar:last-child{margin-bottom:0}
+.micro-pilar-hdr{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;cursor:pointer;list-style:none;background:var(--bg);user-select:none;transition:background .15s}
+.micro-pilar-hdr::-webkit-details-marker{display:none}
+.micro-pilar-hdr:hover{background:#F1F0EE}
+.micro-pilar-left{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.micro-count{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-left:4px;flex-shrink:0}
+.micro-chevron{flex-shrink:0;transition:transform .2s;transform:rotate(-90deg)}
+details[open] .micro-chevron{transform:rotate(0deg)}
+details[open] .micro-pilar-hdr{border-bottom:1px solid var(--line)}
+.micro-pilar .course-list{padding:6px 8px 8px;background:var(--white)}
+
+/* CATALOG HEADER */
+.catalog-hdr{background:#0F2640;padding:28px 32px;border-radius:10px;margin-bottom:8px}
+.catalog-hdr-eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:8px}
+.catalog-hdr-title{font-family:'Fraunces',serif;font-size:26px;font-weight:600;color:#fff;line-height:1.2;margin-bottom:6px}
+.catalog-hdr-sub{font-size:13px;color:rgba(255,255,255,.55)}
+.catalog-notes{border:1px solid var(--line);border-radius:10px;padding:14px 20px;background:#FFFEF9;display:flex;gap:24px;flex-direction:column;margin-bottom:0}
+.note-item{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--soft)}
+.note-dot{width:6px;height:6px;border-radius:50%;background:var(--brand);margin-top:5px;flex-shrink:0}
+
+/* FOOTER */
+.page-footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.footer-note{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)}
+
+/* CONFIG MODULE — EQUIPO Y PERIODO */
+.config-section{margin-bottom:56px}
+.config-details{border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--white)}
+.config-summary{padding:18px 24px;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(180deg,var(--white) 0%,var(--bg) 100%);user-select:none;transition:background .15s}
+.config-summary::-webkit-details-marker{display:none}
+.config-summary:hover{background:linear-gradient(180deg,#FAFBFC 0%,#F1F3F6 100%)}
+.config-title{font-family:'Fraunces',serif;font-size:22px;font-weight:600;color:var(--ink);line-height:1.1;margin-top:4px}
+.config-chevron{transition:transform .2s;flex-shrink:0;color:var(--soft)}
+details[open] > .config-summary .config-chevron{transform:rotate(180deg)}
+details[open] > .config-summary{border-bottom:1px solid var(--line)}
+.config-body{padding:24px 28px 28px;background:var(--white)}
+.config-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.config-panel{border:1px solid var(--line);border-radius:8px;padding:18px 20px;background:var(--bg)}
+.config-panel-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.config-row{display:grid;grid-template-columns:1fr 1fr 90px;gap:10px}
+.config-field{display:flex;flex-direction:column;gap:4px}
+.config-field label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+.config-input,.config-select{font-family:'Outfit',sans-serif;font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--white);color:var(--ink);width:100%;transition:border-color .15s}
+.config-input:focus,.config-select:focus{outline:none;border-color:var(--brand)}
+.config-btn-row{display:flex;gap:6px;flex-wrap:wrap}
+.config-btn{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--white);color:var(--ink);cursor:pointer;transition:all .15s;white-space:nowrap}
+.config-btn:hover{background:var(--brand);color:var(--white);border-color:var(--brand)}
+.config-btn-primary{background:var(--brand);color:var(--white);border-color:var(--brand)}
+.config-btn-primary:hover{background:#1F2A52}
+.config-btn-danger:hover{background:#BE185D;border-color:#BE185D;color:var(--white)}
+.config-help{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.5}
+.config-help code{font-family:'DM Mono',monospace;font-size:10px;background:var(--white);padding:1px 5px;border-radius:3px;border:1px solid var(--line);color:var(--ink)}
+.team-list{display:flex;flex-direction:column;gap:6px;margin-bottom:0;max-height:380px;overflow-y:auto;padding-right:4px}
+.team-list:empty::after{content:'No hay personas. Carga un CSV o agrega manualmente.';display:block;text-align:center;padding:24px;color:var(--muted);font-size:12px;font-style:italic}
+.team-row{display:grid;grid-template-columns:30px 1fr 130px 32px;gap:10px;align-items:center;padding:8px 10px;background:var(--white);border:1px solid var(--line);border-radius:6px}
+.team-row-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);text-align:center}
+.team-row-name{font-family:'Outfit',sans-serif;font-size:13px;padding:6px 10px;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--ink);width:100%}
+.team-row-name:focus{outline:none;border-color:var(--brand);background:var(--white)}
+.team-row-level{font-family:'DM Mono',monospace;font-size:11px;padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--white);text-transform:uppercase;letter-spacing:.05em;cursor:pointer;width:100%}
+.team-row-level.lv-senior{color:#BE185D;border-color:#FBCFE8;background:#FDF2F8}
+.team-row-level.lv-mid{color:#6D28D9;border-color:#DDD6FE;background:#F5F3FF}
+.team-row-level.lv-junior{color:#1D4ED8;border-color:#BFDBFE;background:#EFF6FF}
+.team-row-level.lv-lead{color:#7C2D12;border-color:#FED7AA;background:#FFF3EE}
+.team-row-remove{width:26px;height:26px;border:none;background:transparent;color:var(--muted);cursor:pointer;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;transition:all .15s}
+.team-row-remove:hover{background:#FDF2F8;color:#BE185D}
+.team-summary{display:flex;gap:16px;flex-wrap:wrap;padding:12px 14px;background:var(--white);border:1px solid var(--line);border-radius:6px;font-family:'DM Mono',monospace;font-size:11px;color:var(--soft);margin-top:12px}
+.team-summary span strong{color:var(--ink);font-weight:500;font-family:'Fraunces',serif;font-size:14px;margin-right:4px}
+.config-status{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:8px;min-height:14px}
+.config-status.success{color:#065F46}
+.config-status.error{color:#BE185D}
+
+/* CATALOG EDITOR */
+.catalog-editor{display:flex;flex-direction:column;gap:14px;margin-top:4px}
+.stack-section{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--white)}
+.stack-section-hdr{padding:12px 16px;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;user-select:none}
+.stack-section-hdr::-webkit-details-marker{display:none}
+.stack-section-hdr:hover{background:#F1F3F6}
+.stack-section-name{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:500;color:var(--ink)}
+.stack-section-count{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)}
+.stack-section-chevron{transition:transform .2s;color:var(--soft);margin-left:8px;flex-shrink:0}
+details[open] > .stack-section-hdr .stack-section-chevron{transform:rotate(180deg)}
+.stack-section-body{padding:12px 14px}
+.pilar-edit{margin-bottom:14px;border-radius:6px;overflow:hidden}
+.pilar-edit:last-child{margin-bottom:0}
+.pilar-edit-hdr{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--bg);border-radius:6px;cursor:pointer;list-style:none;user-select:none}
+.pilar-edit-hdr::-webkit-details-marker{display:none}
+.pilar-edit-hdr:hover{background:#F1F0EE}
+.pilar-edit-left{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.pilar-edit-chevron{transition:transform .2s;flex-shrink:0;transform:rotate(-90deg)}
+details[open] > .pilar-edit-hdr .pilar-edit-chevron{transform:rotate(0deg)}
+.pilar-edit-count{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)}
+.course-edit-rows{padding:8px 4px 4px;display:flex;flex-direction:column;gap:5px}
+.course-edit-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,1fr) 110px 28px;gap:6px;align-items:center;padding:6px 8px;background:var(--white);border:1px solid var(--line);border-radius:5px}
+.course-edit-input{font-family:'Outfit',sans-serif;font-size:12px;padding:5px 8px;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--ink);width:100%;min-width:0}
+.course-edit-input:focus{outline:none;border-color:var(--brand);background:var(--bg)}
+.course-edit-input.is-url{font-family:'DM Mono',monospace;font-size:11px;color:var(--soft)}
+.course-edit-tag{font-family:'DM Mono',monospace;font-size:10px;padding:5px 6px;border:1px solid var(--line);border-radius:4px;background:var(--white);text-transform:uppercase;letter-spacing:.05em;cursor:pointer;width:100%}
+.course-edit-tag.tag-coursera{color:#0056D2;border-color:#BFDBFE;background:#EFF6FF}
+.course-edit-tag.tag-anthropic{color:#7C2D12;border-color:#FED7AA;background:#FFF3EE}
+.course-edit-remove{width:22px;height:22px;border:none;background:transparent;color:var(--muted);cursor:pointer;border-radius:4px;font-size:14px;line-height:1;transition:all .15s}
+.course-edit-remove:hover{background:#FDF2F8;color:#BE185D}
+.course-edit-empty{padding:12px;text-align:center;color:var(--muted);font-size:11px;font-style:italic}
+.btn-add-course{display:inline-flex;align-items:center;gap:4px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;border:1px dashed var(--line);border-radius:5px;background:transparent;color:var(--soft);cursor:pointer;margin-top:6px;margin-left:4px;transition:all .15s}
+.btn-add-course:hover{background:var(--brand);color:var(--white);border-color:var(--brand);border-style:solid}
+
+/* AREA SWITCHER */
+.area-switcher{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--white)}
+.area-chip{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:6px 14px;border:none;background:transparent;color:var(--soft);cursor:pointer;transition:all .15s;border-right:1px solid var(--line)}
+.area-chip:last-child{border-right:none}
+.area-chip:hover{background:var(--bg);color:var(--ink)}
+.area-chip.active{background:var(--brand);color:var(--white)}
+.area-chip.active:hover{background:#1F2A52}
+.area-content{display:none}
+.area-content.active{display:block}
+.brand-label{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-right:14px}
+.nav-left{display:flex;align-items:center;gap:8px}
+
+@media(max-width:900px){
+  .masthead,.ctx-grid{grid-template-columns:1fr}
+  .pilares-grid{grid-template-columns:repeat(2,1fr)}
+  .pilares-grid-trans{grid-template-columns:1fr}
+  .stacks-grid{grid-template-columns:1fr}
+  .stat-big,.stat-label{display:none}
+  .config-grid{grid-template-columns:1fr}
+  .config-row{grid-template-columns:1fr 1fr;gap:8px}
+  .team-row{grid-template-columns:24px 1fr 110px 26px}
+  .brand-label{display:none}
+  .nav-header{flex-wrap:wrap;gap:10px}
+  .course-edit-row{grid-template-columns:1fr 1fr;gap:6px}
+  .course-edit-row > *:nth-child(3),
+  .course-edit-row > *:nth-child(4){grid-column:span 1}
+  .course-edit-row .course-edit-remove{grid-column:1 / -1;justify-self:end}
+}
+.needs-review{font-family:'DM Mono',monospace;font-size:9px;padding:1px 6px;border-radius:3px;background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5;white-space:nowrap;flex-shrink:0;margin-left:4px;font-weight:600}
+</style>
+</head>
+<body>
+
+<nav class="nav-header">
+  <div class="nav-left">
+    <span class="brand-label">Arena Analytics · 2026</span>
+    <div class="area-switcher" role="tablist" aria-label="Área de capacitación">
+      <button type="button" class="area-chip active" data-area-target="ia" role="tab" aria-selected="true">Ingeniería de IA</button>
+      <button type="button" class="area-chip" data-area-target="de" role="tab" aria-selected="false">Ingeniería de Datos</button>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a href="#equipo" class="nav-btn" data-section="equipo">Equipo</a>
+    <a href="#contexto" class="nav-btn" data-section="contexto">Contexto</a>
+    <a href="#pilares" class="nav-btn" data-section="pilares">Pilares</a>
+    <a href="#catalogo" class="nav-btn" data-section="catalogo">Catálogo</a>
+  </div>
+</nav>
+
+<div class="page">
+
+<!-- =================== ÁREA: INGENIERÍA DE IA =================== -->
+<div class="area-content active" data-area="ia">
+
+<!-- MASTHEAD -->
+<div class="masthead">
+  <div>
+    <div class="eyebrow">Arena Analytics · Plan de Capacitación IA 2026</div>
+    <h1>Ingeniería<br>de <em>IA</em></h1>
+    <div class="meta-row">
+      <span class="meta-tag" id="mt-personas-ia">7 personas</span>
+      <span class="meta-tag" id="mt-niveles-ia">1 senior · 3 mid · 3 junior</span>
+      <span class="meta-tag">5–10 hrs / semana</span>
+      <span class="meta-tag">Stack: Azure + Claude</span>
+      <span class="meta-tag" id="mt-periodo-ia">Abril – Diciembre 2026</span>
+    </div>
+  </div>
+  <div>
+    <div class="stat-big">4</div>
+    <div class="stat-label">stacks · 7 pilares</div>
+  </div>
+</div>
+
+<!-- CONFIGURACIÓN: EQUIPO Y PERIODO -->
+<div class="section config-section" id="equipo-ia">
+  <details class="config-details" open>
+    <summary class="config-summary">
+      <div>
+        <div class="section-eyebrow" style="margin-bottom:4px;">Configuración editable</div>
+        <div class="config-title">Equipo y periodo</div>
+      </div>
+      <svg class="config-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    </summary>
+    <div class="config-body">
+
+      <div class="config-grid">
+
+        <!-- PERIODO -->
+        <div class="config-panel">
+          <div class="config-panel-label"><span>Periodo del plan</span></div>
+          <div class="config-row">
+            <div class="config-field">
+              <label for="cfg-start-month-ia">Mes inicial</label>
+              <select class="config-select" id="cfg-start-month-ia">
+                <option value="1">Enero</option>
+                <option value="2">Febrero</option>
+                <option value="3">Marzo</option>
+                <option value="4" selected>Abril</option>
+                <option value="5">Mayo</option>
+                <option value="6">Junio</option>
+                <option value="7">Julio</option>
+                <option value="8">Agosto</option>
+                <option value="9">Septiembre</option>
+                <option value="10">Octubre</option>
+                <option value="11">Noviembre</option>
+                <option value="12">Diciembre</option>
+              </select>
+            </div>
+            <div class="config-field">
+              <label for="cfg-end-month-ia">Mes final</label>
+              <select class="config-select" id="cfg-end-month-ia">
+                <option value="1">Enero</option>
+                <option value="2">Febrero</option>
+                <option value="3">Marzo</option>
+                <option value="4">Abril</option>
+                <option value="5">Mayo</option>
+                <option value="6">Junio</option>
+                <option value="7">Julio</option>
+                <option value="8">Agosto</option>
+                <option value="9">Septiembre</option>
+                <option value="10">Octubre</option>
+                <option value="11">Noviembre</option>
+                <option value="12" selected>Diciembre</option>
+              </select>
+            </div>
+            <div class="config-field">
+              <label for="cfg-year-ia">Año</label>
+              <input type="number" class="config-input" id="cfg-year-ia" value="2026" min="2024" max="2035">
+            </div>
+          </div>
+          <div class="config-help">Se reflejará automáticamente en la cabecera del plan como <code>mes inicial – mes final año</code>.</div>
+        </div>
+
+        <!-- IMPORTAR EQUIPO -->
+        <div class="config-panel">
+          <div class="config-panel-label"><span>Importar equipo</span></div>
+          <input type="file" id="cfg-csv-ia" accept=".csv,text/csv" style="display:none;">
+          <div class="config-btn-row">
+            <button type="button" class="config-btn config-btn-primary" id="btn-upload-csv-ia">Cargar CSV</button>
+            <button type="button" class="config-btn" id="btn-template-csv-ia">Descargar plantilla</button>
+            <button type="button" class="config-btn config-btn-danger" id="btn-clear-team-ia">Vaciar lista</button>
+          </div>
+          <div class="config-status" id="cfg-status-ia"></div>
+          <div class="config-help">Formato esperado: una columna <code>nombre</code> y opcionalmente <code>nivel</code> (<code>senior</code>, <code>mid</code> o <code>junior</code>). Si no incluyes <code>nivel</code>, se asignará <code>mid</code> por defecto.</div>
+        </div>
+
+      </div>
+
+      <!-- LISTA EDITABLE DEL EQUIPO -->
+      <div class="config-panel">
+        <div class="config-panel-label">
+          <span>Equipo · <span id="cfg-team-count-ia">0</span> personas</span>
+          <button type="button" class="config-btn" id="btn-add-person-ia">+ Agregar persona</button>
+        </div>
+        <div class="team-list" id="cfg-team-list-ia"></div>
+        <div class="team-summary" id="cfg-team-summary-ia"></div>
+      </div>
+
+    </div>
+  </details>
+</div>
+
+<!-- CONTEXTO -->
+<div class="section" id="contexto-ia">
+  <div class="section-eyebrow">Contexto estratégico</div>
+  <div class="ctx-grid" style="grid-template-columns:repeat(3,1fr);">
+    <div class="ctx-cell">
+      <div class="ctx-lbl">El cambio del mercado</div>
+      <div class="ctx-val">De científico de datos a ingeniero de IA</div>
+      <div class="ctx-sub">Los clientes han dejado de solicitar científicos de datos y ahora buscan ingenieros de IA — perfiles que puedan construir, desplegar y mantener soluciones completas de extremo a extremo.</div>
+    </div>
+    <div class="ctx-cell">
+      <div class="ctx-lbl">El driver principal</div>
+      <div class="ctx-val">Cliente mayor sobre arquitectura Azure</div>
+      <div class="ctx-sub">Alinear la capacitación con el stack real del cliente más importante es la decisión más pragmática posible. Azure + Claude es exactamente lo que el mercado enterprise está demandando hoy.</div>
+    </div>
+    <div class="ctx-cell">
+      <div class="ctx-lbl">El enfoque</div>
+      <div class="ctx-val">Cursos sugeridos</div>
+      <div class="ctx-sub">Cada miembro del equipo elige sus cursos según su rol en proyectos actuales, sus fortalezas y su disponibilidad real de tiempo.</div>
+    </div>
+  </div>
+  <div style="background:#0F1F40;padding:24px 28px;margin-top:1px;display:flex;align-items:flex-start;gap:20px;">
+    <div style="flex-shrink:0;margin-top:3px;width:32px;height:32px;border-radius:50%;background:#BE185D;display:flex;align-items:center;justify-content:center;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    </div>
+    <div>
+      <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:8px;">¿Por qué Azure y Claude juntos?</div>
+      <p style="font-size:13.5px;color:rgba(255,255,255,.85);line-height:1.7;max-width:900px;">Azure y Claude no son dos tecnologías complementarias por diseño. Azure es la infraestructura que el cliente ya opera; Claude es la inteligencia que corre sobre ella. Un equipo que domina los dos puede construir sistemas de IA de extremo a extremo sin depender de un solo proveedor de modelos.</p>
+    </div>
+  </div>
+</div>
+
+<!-- PILARES -->
+<div class="section" id="pilares-ia">
+  <div class="section-eyebrow">Pilares de capacitación</div>
+  <div class="section-title">7 dominios del plan</div>
+
+  <div class="pilares-label">5 pilares del ingeniero de IA</div>
+  <div class="pilares-grid">
+    <div class="pilar-card" style="background:var(--p1bg);border-color:var(--p1bd)">
+      <div class="pilar-card-num" style="color:var(--p1)">01</div>
+      <div class="pilar-card-name" style="color:var(--p1)">Fundamentos de LLMs</div>
+      <div class="pilar-card-desc" style="color:var(--p1)">Arquitectura Transformer, RLHF, fine-tuning y leyes de escala. Sin esta base, el trabajo con LLMs se convierte en caja negra.</div>
+    </div>
+    <div class="pilar-card" style="background:var(--p2bg);border-color:var(--p2bd)">
+      <div class="pilar-card-num" style="color:var(--p2)">02</div>
+      <div class="pilar-card-name" style="color:var(--p2)">Aplicaciones con LLMs y RAG</div>
+      <div class="pilar-card-desc" style="color:var(--p2)">Prompt engineering avanzado, RAG pipelines sobre datos propios, integración con Azure OpenAI, aplicaciones multimodales.</div>
+    </div>
+    <div class="pilar-card" style="background:var(--p3bg);border-color:var(--p3bd)">
+      <div class="pilar-card-num" style="color:var(--p3)">03</div>
+      <div class="pilar-card-name" style="color:var(--p3)">Agentes e Integración (MCP)</div>
+      <div class="pilar-card-desc" style="color:var(--p3)">El pilar más demandado hoy. Agentes autónomos, Model Context Protocol para conectar agentes con herramientas y datos externos.</div>
+    </div>
+    <div class="pilar-card" style="background:var(--p4bg);border-color:var(--p4bd)">
+      <div class="pilar-card-num" style="color:var(--p4)">04</div>
+      <div class="pilar-card-name" style="color:var(--p4)">Ingeniería de IA y Dev Tools</div>
+      <div class="pilar-card-desc" style="color:var(--p4)">Operación de sistemas de IA en producción: MLOps, pipelines, monitoreo, CI/CD. Incluye Claude Code como herramienta de desarrollo.</div>
+    </div>
+    <div class="pilar-card" style="background:var(--p5bg);border-color:var(--p5bd)">
+      <div class="pilar-card-num" style="color:var(--p5)">05</div>
+      <div class="pilar-card-name" style="color:var(--p5)">Gobernanza y Evaluación de IA</div>
+      <div class="pilar-card-desc" style="color:var(--p5)">IA responsable, evaluación de calidad y seguridad. Especialmente relevante para proyectos con clientes enterprise.</div>
+    </div>
+  </div>
+
+  <div class="pilares-label">2 pilares transversales (Sanity Stack)</div>
+  <div class="pilares-grid-trans">
+    <div class="pilar-card" style="background:var(--p6bg);border-color:var(--p6bd)">
+      <div class="pilar-card-num" style="color:var(--p6)">06</div>
+      <div class="pilar-card-name" style="color:var(--p6)">Machine Learning Clásico</div>
+      <div class="pilar-card-desc" style="color:var(--p6)">No todo necesita un LLM. Criterio para elegir el modelo correcto — regresión, clasificación, clustering — y saber cuándo el modelo simple gana en costo, latencia y precisión.</div>
+    </div>
+    <div class="pilar-card" style="background:var(--p7bg);border-color:var(--p7bd)">
+      <div class="pilar-card-num" style="color:var(--p7)">07</div>
+      <div class="pilar-card-name" style="color:var(--p7)">Dominio e Industria</div>
+      <div class="pilar-card-desc" style="color:var(--p7)">Contexto sectorial para construir soluciones con valor real. Retail, bienes de consumo y supply chain — los sectores de los clientes actuales de Arena Analytics.</div>
+    </div>
+  </div>
+</div>
+
+<!-- EDITOR DEL CATÁLOGO (IA) -->
+<div class="section config-section" id="editor-catalogo-ia">
+  <details class="config-details">
+    <summary class="config-summary">
+      <div>
+        <div class="section-eyebrow" style="margin-bottom:4px;">Configuración editable</div>
+        <div class="config-title">Catálogo de cursos</div>
+      </div>
+      <svg class="config-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    </summary>
+    <div class="config-body">
+
+      <div class="config-panel">
+        <div class="config-panel-label"><span>Acciones globales</span></div>
+        <input type="file" id="cat-json-ia" accept=".json,application/json" style="display:none;">
+        <div class="config-btn-row">
+          <button type="button" class="config-btn config-btn-primary" id="btn-export-cat-ia">Exportar JSON</button>
+          <button type="button" class="config-btn" id="btn-import-cat-ia">Importar JSON</button>
+          <button type="button" class="config-btn config-btn-danger" id="btn-reset-cat-ia">Restablecer catálogo</button>
+        </div>
+        <div class="config-status" id="cat-status-ia"></div>
+        <div class="config-help">Los cambios se guardan automáticamente en tu navegador. Exporta a JSON para versionar y compartir. Restablecer revierte al catálogo original del archivo.</div>
+      </div>
+
+      <div class="catalog-editor" id="catalog-editor-ia"></div>
+
+    </div>
+  </details>
+</div>
+
+<!-- CATÁLOGO -->
+<div class="section" id="catalogo-ia">
+
+  <div class="catalog-hdr">
+    <div class="catalog-hdr-eyebrow">Catálogo de capacitación · 4 stacks independientes</div>
+    <div class="catalog-hdr-title">Learning · Cert · Micro · Sanity</div>
+    <div class="catalog-hdr-sub">Microsoft Learn · Anthropic Academy · DeepLearning.AI · Gratuitos salvo donde se indica</div>
+  </div>
+  <div class="catalog-notes" style="margin-bottom:24px;">
+    <div class="note-item"><div class="note-dot"></div><span>Los 4 stacks son dimensiones independientes del catálogo, no etapas secuenciales. Cada miembro elige qué tomar según su rol y proyectos actuales.</span></div>
+    <div class="note-item"><div class="note-dot"></div><span>Microsoft Learn y Anthropic Academy son completamente gratuitos. El único costo son los exámenes del Cert Stack (~$165 USD c/u).</span></div>
+    <div class="note-item"><div class="note-dot" style="background:#0056D2"></div><span style="color:#0056D2;font-weight:500;">⚠️ Coursera — Los cursos marcados con esta etiqueta requieren licencia activa. Disponibles hasta agosto 2026.</span></div>
+    <div class="note-item"><div class="note-dot" style="background:#065F46"></div><span><span style="color:#065F46;font-weight:500;">Fabric hub</span> — Todos los recursos para aprender Fabric se encuentran en <a href="https://learn.microsoft.com/es-es/training/fabric/" target="_blank" style="color:#065F46;font-weight:500;border-bottom:1px solid #A7F3D0;">learn.microsoft.com/es-es/training/fabric/</a></span></div>
+    <div class="note-item" style="margin-top:8px;"><div class="note-dot" style="background:#DA7756"></div><span><span style="color:#7C2D12;font-weight:500;">Anthropic</span> — cursos oficiales.</span></div>
+  </div>
+
+
+  <div class="stacks-grid">
+
+    <!-- LEARNING STACK -->
+    <div class="stack-card">
+      <div class="stack-hdr">
+        <div class="stack-badge" style="background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;">Learning Stack</div>
+        <div class="stack-name">Aprendizaje<br>Horizontal</div>
+        <div class="stack-desc">Cubre amplitud a través de los 5 pilares del ingeniero de IA. Construye una base ancha y transferible dentro del ecosistema Microsoft/Azure. 16 cursos con orden pedagógico definido.</div>
+        <div class="stack-enfoque">Enfoque horizontal — amplitud en los 5 pilares</div>
+      </div>
+      <div class="stack-body">
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#BE185D"></div><span class="pilar-row-name" style="color:#BE185D">01 — Fundamentos de LLMs</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">1</span><a href="https://learn.microsoft.com/en-us/training/courses/ai-901t00" target="_blank">AI-901T00-A: Introduction to AI in Azure</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">2</span><a href="https://learn.microsoft.com/en-us/training/paths/get-started-ai-apps-agents/" target="_blank">Introduction to Generative AI concepts</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">3</span><a href="https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/" target="_blank">Embrace Responsible AI principles and practices</a><span class="course-item-plat">MS Learn</span></div>
+          </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#6D28D9"></div><span class="pilar-row-name" style="color:#6D28D9">02 — Aplicaciones RAG</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">4</span><a href="https://learn.microsoft.com/en-us/training/paths/develop-ai-solutions-azure-openai/" target="_blank">Develop generative AI solutions with Azure OpenAI Service</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">5</span><a href="https://learn.microsoft.com/en-us/training/modules/ai-knowldge-mining/" target="_blank">Implement knowledge mining with Azure AI Search</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">6</span><a href="https://anthropic.skilljar.com/claude-with-the-anthropic-api" target="_blank">Building with the Claude API <span class="anth-dot"></span></a><span class="course-item-plat">Anthropic</span></div>
+          </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#1D4ED8"></div><span class="pilar-row-name" style="color:#1D4ED8">03 — Agentes e Integración (MCP)</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">7</span><a href="https://learn.microsoft.com/en-us/training/courses/ai-103t00" target="_blank">AI-103T00-A: Develop AI apps and agents on Azure</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">8</span><a href="https://anthropic.skilljar.com/introduction-to-model-context-protocol" target="_blank">Introduction to Model Context Protocol <span class="anth-dot"></span></a><span class="course-item-plat">Anthropic</span></div>
+            <div class="course-item"><span class="course-item-num">9</span><a href="https://anthropic.skilljar.com/model-context-protocol-advanced-topics" target="_blank">MCP: Advanced Topics <span class="anth-dot"></span></a><span class="course-item-plat">Anthropic</span></div>
+          </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#065F46"></div><span class="pilar-row-name" style="color:#065F46">04 — Ingeniería de IA</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">10</span><a href="https://learn.microsoft.com/en-us/training/paths/introduction-machine-learn-operations/" target="_blank">Introduction to Machine Learning Operations (MLOps)</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">11</span><a href="https://learn.microsoft.com/en-us/training/courses/ai-300t00" target="_blank">AI-300T00-A: Operationalize ML and generative AI solutions</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">12</span><a href="https://learn.microsoft.com/en-us/training/modules/introduction-end-analytics-use-microsoft-fabric/" target="_blank">Introduction to end-to-end analytics using Microsoft Fabric</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">13</span><a href="https://learn.microsoft.com/en-us/training/paths/get-started-fabric/" target="_blank">Get started with Microsoft Fabric</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">14</span><a href="https://anthropic.skilljar.com/claude-code-in-action" target="_blank">Claude Code in Action <span class="anth-dot"></span></a><span class="course-item-plat">Anthropic</span></div>
+          </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#92400E"></div><span class="pilar-row-name" style="color:#92400E">05 — Gobernanza y Evaluación</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">15</span><a href="https://learn.microsoft.com/en-us/training/paths/evaluate-generative-ai-apps/" target="_blank">Evaluate generative AI apps with Azure AI Foundry</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">16</span><a href="https://learn.microsoft.com/en-us/training/modules/ai-security-controls/" target="_blank">AI security controls</a><span class="course-item-plat">MS Learn</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- CERT STACK -->
+    <div class="stack-card">
+      <div class="stack-hdr">
+        <div class="stack-badge" style="background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;">Cert Stack</div>
+        <div class="stack-name">Aprendizaje<br>Vertical</div>
+        <div class="stack-desc">Certificaciones formales de Microsoft y Anthropic que validan externamente lo que el equipo construye internamente. Reconocimiento global, diferenciación real en el mercado. Exámenes de pago.</div>
+        <div class="stack-enfoque">Enfoque vertical — profundidad en 1 a 2 pilares</div>
+      </div>
+      <div class="stack-body">
+
+        <div class="cert-item">
+          <div class="cert-exam" style="background:#EFF6FF;color:#1D4ED8;">AI-901</div>
+          <div class="cert-info">
+            <div class="cert-name">Azure AI Fundamentals</div>
+            <div class="cert-detail">Beta abr 2026 · Live jun 2026 · ~$165 USD</div>
+            <div class="cert-pilar"><div style="width:6px;height:6px;border-radius:50%;background:#BE185D;flex-shrink:0"></div><span style="color:#BE185D;font-size:10px;">Pilar 01 — Fundamentos de LLMs</span></div>
+          </div>
+        </div>
+
+        <div class="cert-item">
+          <div class="cert-exam" style="background:#F5F3FF;color:#6D28D9;">AI-103</div>
+          <div class="cert-info">
+            <div class="cert-name">Azure AI App & Agent Developer Associate</div>
+            <div class="cert-detail">Beta abr 2026 · Live jun 2026 · ~$165 USD</div>
+            <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;">
+              <div class="cert-pilar"><div style="width:6px;height:6px;border-radius:50%;background:#6D28D9;flex-shrink:0"></div><span style="color:#6D28D9;font-size:10px;">Pilar 02 — RAG</span></div>
+              <div class="cert-pilar"><div style="width:6px;height:6px;border-radius:50%;background:#1D4ED8;flex-shrink:0"></div><span style="color:#1D4ED8;font-size:10px;">Pilar 03 — Agentes</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cert-item">
+          <div class="cert-exam" style="background:#ECFDF5;color:#065F46;">AI-300</div>
+          <div class="cert-info">
+            <div class="cert-name">MLOps Engineer Associate</div>
+            <div class="cert-detail">Beta mar 2026 · Live may 2026 · ~$165 USD</div>
+            <div class="cert-pilar"><div style="width:6px;height:6px;border-radius:50%;background:#065F46;flex-shrink:0"></div><span style="color:#065F46;font-size:10px;">Pilar 04 — Ingeniería de IA</span></div>
+          </div>
+        </div>
+
+        <div class="cert-item" style="border-color:#FED7AA;background:#FFF3EE;">
+          <div class="cert-exam" style="background:#FFF3EE;color:#7C2D12;border:1px solid #FED7AA;">CCA</div>
+          <div class="cert-info">
+            <div class="cert-name">Claude Certified Architect <span class="anth-dot"></span></div>
+            <div class="cert-detail">Anthropic Academy · Gratuito vía Claude Partner Network</div>
+            <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;">
+              <div class="cert-pilar"><div style="width:6px;height:6px;border-radius:50%;background:#6D28D9;flex-shrink:0"></div><span style="color:#6D28D9;font-size:10px;">Pilar 02 — RAG</span></div>
+              <div class="cert-pilar"><div style="width:6px;height:6px;border-radius:50%;background:#1D4ED8;flex-shrink:0"></div><span style="color:#1D4ED8;font-size:10px;">Pilar 03 — Agentes</span></div>
+            </div>
+            <div style="font-size:11px;color:#92400E;margin-top:6px;line-height:1.5;">Muy poca adopción desde su lanzamiento en marzo 2026 — certificarse ahora es ventana de diferenciación real. Acceso gratuito en claude.com/partners</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- MICRO STACK -->
+    <div class="stack-card">
+      <div class="stack-hdr">
+        <div class="stack-badge" style="background:#FDF2F8;color:#BE185D;border:1px solid #FBCFE8;">Micro Stack</div>
+        <div class="stack-name">Aprendizaje<br>Puntual</div>
+        <div class="stack-desc">Cursos de 1–2 horas enseñados por los creadores de las herramientas. Para aprender un skill específico en una tarde, mantenerse al día con lo que está cambiando rápido, o preparar terreno antes de un proyecto. Todos gratuitos en learn.deeplearning.ai salvo donde se indica.</div>
+        <div class="stack-enfoque">Enfoque puntual — skill específico en los 5 pilares · 62 cursos</div>
+      </div>
+      <div class="stack-body">
+
+        <!-- P01 -->
+        <details class="micro-pilar" open>
+          <summary class="micro-pilar-hdr" style="--pc:#BE185D;--pbd:#FBCFE8;">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:#BE185D"></div>
+              <span class="pilar-row-name" style="color:#BE185D">01 — Fundamentos de LLMs</span>
+              <span class="micro-count">7 cursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#BE185D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/learn/microsoft-getting-started-with-generative-ai-in-azure" target="_blank">Getting Started with Generative AI in Azure</a><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">Microsoft</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/reasoning-with-o1" target="_blank">Reasoning with o1</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/reinforcement-learning-from-human-feedback" target="_blank">Reinforcement Learning from Human Feedback</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/pretraining-llms" target="_blank">Pretraining LLMs</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/post-training-of-llms" target="_blank">Post-training of LLMs</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/reinforcement-fine-tuning-llms-grpo" target="_blank">Reinforcement Fine-Tuning with GRPO</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/embedding-models-from-architecture-to-implementation" target="_blank">Embedding Models</a><span class="course-item-plat">DeepLearning.AI</span></div>
+          </div>
+        </details>
+
+        <!-- P02 -->
+        <details class="micro-pilar">
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:#6D28D9"></div>
+              <span class="pilar-row-name" style="color:#6D28D9">02 — Aplicaciones con LLMs y RAG</span>
+              <span class="micro-count">19 cursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/chatgpt-prompt-eng" target="_blank">ChatGPT Prompt Engineering for Developers</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/building-systems-with-chatgpt" target="_blank">Building Systems with the ChatGPT API</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/getting-structured-llm-output" target="_blank">Getting Structured LLM Output</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/langchain-chat-with-your-data" target="_blank">LangChain: Chat with Your Data</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/building-evaluating-advanced-rag" target="_blank">Building and Evaluating Advanced RAG</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/advanced-retrieval-for-ai" target="_blank">Advanced Retrieval for AI with Chroma</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/vector-databases-embeddings-applications" target="_blank">Vector Databases: from Embeddings to Applications</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/knowledge-graphs-rag" target="_blank">Knowledge Graphs for RAG</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/preprocessing-unstructured-data-for-llm-applications" target="_blank">Preprocessing Unstructured Data for LLM Applications</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/prompt-compression-and-query-optimization" target="_blank">Prompt Compression and Query Optimization</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/retrieval-optimization-from-tokenization-to-vector-quantization" target="_blank">Retrieval Optimization: From Tokenization to Vector Quantization</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/multimodal-rag-chat-with-videos" target="_blank">Multimodal RAG: Chat with Videos</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/building-agentic-rag-with-llamaindex" target="_blank">Building Agentic RAG with LlamaIndex</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/retrieval-augmented-generation" target="_blank">Retrieval Augmented Generation (RAG)</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/google-cloud-vertex-ai" target="_blank">Understanding and Applying Text Embeddings</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/large-multimodal-model-prompting-with-gemini" target="_blank">Large Multimodal Model Prompting with Gemini</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/javascript-rag-web-apps-with-llamaindex" target="_blank">JavaScript RAG Web Apps with LlamaIndex</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/building-applications-vector-databases" target="_blank">Building Applications with Vector Databases</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/building-multimodal-search-and-rag" target="_blank">Building Multimodal Search and RAG</a><span class="course-item-plat">DeepLearning.AI</span></div>
+          </div>
+        </details>
+
+        <!-- P03 -->
+        <details class="micro-pilar">
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:#1D4ED8"></div>
+              <span class="pilar-row-name" style="color:#1D4ED8">03 — Agentes e Integración (MCP)</span>
+              <span class="micro-count">16 cursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/functions-tools-agents-langchain" target="_blank">Functions, Tools and Agents with LangChain</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/ai-agents-in-langgraph" target="_blank">AI Agents in LangGraph</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/long-term-agentic-memory-with-langgraph" target="_blank">Long-Term Agentic Memory with LangGraph</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/multi-ai-agent-systems-with-crewai" target="_blank">Multi AI Agent Systems with crewAI</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/practical-multi-ai-agents-and-advanced-use-cases-with-crewai" target="_blank">Practical Multi AI Agents and Advanced Use Cases with crewAI</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/ai-agentic-design-patterns-with-autogen" target="_blank">AI Agentic Design Patterns with AutoGen</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/building-your-own-database-agent" target="_blank">Building Your Own Database Agent</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/function-calling-and-data-extraction-with-llms" target="_blank">Function-Calling and Data Extraction with LLMs</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/building-ai-browser-agents" target="_blank">Building AI Browser Agents</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/building-code-agents-with-hugging-face-smolagents" target="_blank">Building Code Agents with Hugging Face smolagents</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/dspy-build-optimize-agentic-apps" target="_blank">DSPy: Build and Optimize Agentic Apps</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/orchestrating-workflows-for-genai-applications" target="_blank">Orchestrating Workflows for GenAI Applications</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/a2a-the-agent2agent-protocol" target="_blank">A2A: The Agent2Agent Protocol</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/building-and-evaluating-data-agents" target="_blank">Building and Evaluating Data Agents</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/agent-memory-building-memory-aware-agents" target="_blank">Agent Memory: Building Memory-Aware Agents</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/mcp-build-rich-context-ai-apps-with-anthropic" target="_blank">MCP: Build Rich-Context AI Apps with Anthropic <span class="anth-dot"></span></a><span class="course-item-plat">DeepLearning.AI</span></div>
+          </div>
+        </details>
+
+        <!-- P04 -->
+        <details class="micro-pilar">
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:#065F46"></div>
+              <span class="pilar-row-name" style="color:#065F46">04 — Ingeniería de IA y Dev Tools</span>
+              <span class="micro-count">17 cursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#065F46" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/llmops" target="_blank">LLMOps</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/automated-testing-llmops" target="_blank">Automated Testing for LLMOps</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/improving-accuracy-of-llm-applications" target="_blank">Improving Accuracy of LLM Applications</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/efficiently-serving-llms" target="_blank">Efficiently Serving LLMs</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/building-ai-applications-with-haystack" target="_blank">Building AI Applications with Haystack</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/serverless-llm-apps-amazon-bedrock" target="_blank">Serverless LLM Apps with Amazon Bedrock</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/carbon-aware-computing-for-genai-developers" target="_blank">Carbon Aware Computing for GenAI Developers</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/finetuning-large-language-models" target="_blank">Finetuning Large Language Models</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/claude-code-a-highly-agentic-coding-assistant" target="_blank">Claude Code: A Highly Agentic Coding Assistant <span class="anth-dot"></span></a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/vibe-coding-101-with-replit" target="_blank">Vibe Coding 101 with Replit</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/building-ai-voice-agents-for-production" target="_blank">Building AI Voice Agents for Production</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/pair-programming-llm" target="_blank">Pair Programming with a Large Language Model</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/microsoft-semantic-kernel" target="_blank">How Business Thinkers Can Start Building AI Plugins with Semantic Kernel</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/quantization-fundamentals-with-hugging-face" target="_blank">Quantization Fundamentals with Hugging Face</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/quantization-in-depth" target="_blank">Quantization in Depth</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/introduction-to-on-device-ai" target="_blank">Introduction to On-Device AI</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/intro-to-federated-learning" target="_blank">Federated Learning</a><span class="course-item-plat">DeepLearning.AI</span></div>
+          </div>
+        </details>
+
+        <!-- P05 -->
+        <details class="micro-pilar">
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:#92400E"></div>
+              <span class="pilar-row-name" style="color:#92400E">05 — Gobernanza y Evaluación de IA</span>
+              <span class="micro-count">3 cursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#92400E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/evaluating-debugging-generative-ai" target="_blank">Evaluating and Debugging Generative AI</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/quality-safety-llm-applications" target="_blank">Quality and Safety for LLM Applications</a><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/red-teaming-llm-applications" target="_blank">Red Teaming LLM Applications</a><span class="course-item-plat">DeepLearning.AI</span></div>
+          </div>
+        </details>
+
+      </div>
+    </div>
+
+    <!-- SANITY STACK -->
+    <div class="stack-card">
+      <div class="stack-hdr">
+        <div class="stack-badge" style="background:#F3F4F6;color:#374151;border:1px solid #D1D5DB;">Sanity Stack</div>
+        <div class="stack-name">Aprendizaje<br>Contextual</div>
+        <div class="stack-desc">Cursos que construyen criterio de decisión, no habilidades técnicas directas. Conectan el trabajo de IA con la realidad del mundo — cuándo usar ML clásico en lugar de un LLM, y cómo aplica la IA en los sectores de los clientes.</div>
+        <div class="stack-enfoque">Enfoque lateral — contexto técnico y sectorial</div>
+      </div>
+      <div class="stack-body">
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#4B5563"></div><span class="pilar-row-name" style="color:#4B5563">06 — Machine Learning Clásico</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/training/paths/create-machine-learn-models/" target="_blank">Create machine learning models</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/training/paths/build-first-machine-operations-workflow/" target="_blank">Operationalize machine learning models (MLOps)</a><span class="course-item-plat">MS Learn</span></div>
+          </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#374151"></div><span class="pilar-row-name" style="color:#374151">07 — Dominio e Industria</span></div>
+
+          <div class="pilar-sublabel">Adopción de IA por sector — Microsoft Learn · Gratuito</div>
+          <div class="course-list" style="margin-bottom:10px;">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/training/paths/transform-your-business-with-microsoft-ai/" target="_blank">Transform your business with Microsoft AI</a><span class="course-item-plat">MS Learn</span></div>
+          </div>
+
+          <div class="pilar-sublabel">Cursos complementarios de negocio · Retail · Supply Chain · CPG</div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/professional-certificates/unilever-supply-chain-data-analyst" target="_blank">Unilever Supply Chain Data Analyst</a><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">Unilever</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://alison.com/course/an-introduction-to-supply-chain-management" target="_blank">Introduction to Supply Chain Management</a><span class="course-item-plat">Alison · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://alison.com/course/mastering-supply-chain-and-logistics-management" target="_blank">Supply Chain and Logistics Management</a><span class="course-item-plat">Alison · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://alison.com/course/fundamentals-of-retail-analytics" target="_blank">Fundamentals of Retail Analytics</a><span class="course-item-plat">Alison · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://alison.com/course/beginners-guide-to-retail-management" target="_blank">Beginners' Guide to Retail Management</a><span class="course-item-plat">Alison · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/specializations/wharton-retail-strategy" target="_blank">Omnichannel Retail Strategy Specialization</a><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">Wharton/Penn</span></div>
+          </div>
+
+          <div class="workshop-note">
+            <div class="workshop-note-hdr">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#92400E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              Talleres internos con expertos de negocio
+            </div>
+            Ningún curso externo puede reemplazar el conocimiento que ya existe dentro de Arena Analytics sobre los sectores en los que opera. Como complemento a los cursos de este pilar, se propone una serie de talleres impartidos por los expertos internos en retail, bienes de consumo y supply chain.
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /stacks-grid -->
+
+
+</div><!-- /catalogo -->
+
+</div><!-- /area-ia -->
+
+<!-- =================== ÁREA: INGENIERÍA DE DATOS =================== -->
+<div class="area-content" data-area="de">
+
+<!-- MASTHEAD DE -->
+<div class="masthead">
+  <div>
+    <div class="eyebrow">Arena Analytics · Plan de Capacitación Data Engineering 2026</div>
+    <h1>Ingeniería<br>de <em>Datos</em></h1>
+    <div class="meta-row">
+      <span class="meta-tag" id="mt-personas-de">0 personas</span>
+      <span class="meta-tag" id="mt-niveles-de">Sin niveles definidos</span>
+      <span class="meta-tag">5–10 hrs / semana</span>
+      <span class="meta-tag">Stack: Azure + Fabric + Databricks</span>
+      <span class="meta-tag" id="mt-periodo-de">Abril – Diciembre 2026</span>
+    </div>
+  </div>
+  <div>
+    <div class="stat-big">4</div>
+    <div class="stat-label">niveles · 7 dominios</div>
+  </div>
+</div>
+
+<!-- CONFIGURACIÓN: EQUIPO Y PERIODO (DE) -->
+<div class="section config-section" id="equipo-de">
+  <details class="config-details" open>
+    <summary class="config-summary">
+      <div>
+        <div class="section-eyebrow" style="margin-bottom:4px;">Configuración editable</div>
+        <div class="config-title">Equipo y periodo</div>
+      </div>
+      <svg class="config-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    </summary>
+    <div class="config-body">
+
+      <div class="config-grid">
+
+        <!-- PERIODO -->
+        <div class="config-panel">
+          <div class="config-panel-label"><span>Periodo del plan</span></div>
+          <div class="config-row">
+            <div class="config-field">
+              <label for="cfg-start-month-de">Mes inicial</label>
+              <select class="config-select" id="cfg-start-month-de">
+                <option value="1">Enero</option>
+                <option value="2">Febrero</option>
+                <option value="3">Marzo</option>
+                <option value="4" selected>Abril</option>
+                <option value="5">Mayo</option>
+                <option value="6">Junio</option>
+                <option value="7">Julio</option>
+                <option value="8">Agosto</option>
+                <option value="9">Septiembre</option>
+                <option value="10">Octubre</option>
+                <option value="11">Noviembre</option>
+                <option value="12">Diciembre</option>
+              </select>
+            </div>
+            <div class="config-field">
+              <label for="cfg-end-month-de">Mes final</label>
+              <select class="config-select" id="cfg-end-month-de">
+                <option value="1">Enero</option>
+                <option value="2">Febrero</option>
+                <option value="3">Marzo</option>
+                <option value="4">Abril</option>
+                <option value="5">Mayo</option>
+                <option value="6">Junio</option>
+                <option value="7">Julio</option>
+                <option value="8">Agosto</option>
+                <option value="9">Septiembre</option>
+                <option value="10">Octubre</option>
+                <option value="11">Noviembre</option>
+                <option value="12" selected>Diciembre</option>
+              </select>
+            </div>
+            <div class="config-field">
+              <label for="cfg-year-de">Año</label>
+              <input type="number" class="config-input" id="cfg-year-de" value="2026" min="2024" max="2035">
+            </div>
+          </div>
+          <div class="config-help">Se reflejará automáticamente en la cabecera del plan como <code>mes inicial – mes final año</code>.</div>
+        </div>
+
+        <!-- IMPORTAR EQUIPO -->
+        <div class="config-panel">
+          <div class="config-panel-label"><span>Importar equipo</span></div>
+          <input type="file" id="cfg-csv-de" accept=".csv,text/csv" style="display:none;">
+          <div class="config-btn-row">
+            <button type="button" class="config-btn config-btn-primary" id="btn-upload-csv-de">Cargar CSV</button>
+            <button type="button" class="config-btn" id="btn-template-csv-de">Descargar plantilla</button>
+            <button type="button" class="config-btn config-btn-danger" id="btn-clear-team-de">Vaciar lista</button>
+          </div>
+          <div class="config-status" id="cfg-status-de"></div>
+          <div class="config-help">Formato esperado: una columna <code>nombre</code> y opcionalmente <code>nivel</code> (<code>lead</code>, <code>senior</code>, <code>mid</code> o <code>junior</code>). Si no incluyes <code>nivel</code>, se asignará <code>mid</code> por defecto.</div>
+        </div>
+
+      </div>
+
+      <!-- LISTA EDITABLE DEL EQUIPO -->
+      <div class="config-panel">
+        <div class="config-panel-label">
+          <span>Equipo · <span id="cfg-team-count-de">0</span> personas</span>
+          <button type="button" class="config-btn" id="btn-add-person-de">+ Agregar persona</button>
+        </div>
+        <div class="team-list" id="cfg-team-list-de"></div>
+        <div class="team-summary" id="cfg-team-summary-de"></div>
+      </div>
+
+    </div>
+  </details>
+</div>
+
+<!-- CONTEXTO DE -->
+<div class="section" id="contexto-de">
+  <div class="section-eyebrow">Contexto estratégico</div>
+  <div class="ctx-grid" style="grid-template-columns:repeat(3,1fr);">
+    <div class="ctx-cell">
+      <div class="ctx-lbl">El cambio del rol</div>
+      <div class="ctx-val">De ETL a productos de datos</div>
+      <div class="ctx-sub">El ingeniero de datos ya no solo mueve datos: construye productos con SLAs claros, calidad medible y consumo democrático. La diferencia entre un pipeline y un producto de datos es lo que separa a un Jr de un Senior.</div>
+    </div>
+    <div class="ctx-cell">
+      <div class="ctx-lbl">El driver principal</div>
+      <div class="ctx-val">Azure + Fabric + Databricks</div>
+      <div class="ctx-sub">El cliente mayor opera sobre Azure y está adoptando Microsoft Fabric. Databricks aporta el Lakehouse abierto. Capacitar al equipo en este trío cubre el 80% de los proyectos enterprise de datos actuales.</div>
+    </div>
+    <div class="ctx-cell">
+      <div class="ctx-lbl">El enfoque</div>
+      <div class="ctx-val">Ruta por nivel + electivos</div>
+      <div class="ctx-sub">Cada nivel (Jr → Mid → Senior → Lead/Architect) tiene un objetivo claro. Sobre esa base, cada miembro elige cursos electivos según los proyectos en los que está y las competencias que quiere acelerar.</div>
+    </div>
+  </div>
+  <div style="background:#0F1F40;padding:24px 28px;margin-top:1px;display:flex;align-items:flex-start;gap:20px;">
+    <div style="flex-shrink:0;margin-top:3px;width:32px;height:32px;border-radius:50%;background:#065F46;display:flex;align-items:center;justify-content:center;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    </div>
+    <div>
+      <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:8px;">¿Por qué Azure, Fabric y Databricks juntos?</div>
+      <p style="font-size:13.5px;color:rgba(255,255,255,.85);line-height:1.7;max-width:900px;">El stack moderno de datos enterprise no es una sola plataforma — es una composición. Azure Data Services aporta la base operacional (Data Factory, Event Hub, Synapse, Storage). Fabric unifica analítica y BI bajo un SaaS. Databricks aporta el Lakehouse abierto sobre Delta Lake. Un equipo que domina los tres puede construir cualquier producto de datos sin depender de un solo proveedor.</p>
+    </div>
+  </div>
+</div>
+
+<!-- NIVELES Y COMPETENCIAS -->
+<div class="section" id="niveles-de">
+  <div class="section-eyebrow">Roles y progresión</div>
+  <div class="section-title">4 niveles del ingeniero de datos</div>
+  <div class="pilares-grid" style="grid-template-columns:repeat(4,1fr);">
+    <div class="pilar-card" style="background:#EFF6FF;border-color:#BFDBFE">
+      <div class="pilar-card-num" style="color:#1D4ED8">Nivel 1</div>
+      <div class="pilar-card-name" style="color:#1D4ED8">Data Engineer Jr</div>
+      <div class="pilar-card-desc" style="color:#1D4ED8">Fundamentos de datos. Python, SQL, conceptos de bases de datos, primeros pipelines guiados.</div>
+    </div>
+    <div class="pilar-card" style="background:#F5F3FF;border-color:#DDD6FE">
+      <div class="pilar-card-num" style="color:#6D28D9">Nivel 2</div>
+      <div class="pilar-card-name" style="color:#6D28D9">Data Engineer Mid</div>
+      <div class="pilar-card-desc" style="color:#6D28D9">Pipelines productivos. Construye e implementa pipelines batch y streaming con observabilidad y pruebas.</div>
+    </div>
+    <div class="pilar-card" style="background:#FDF2F8;border-color:#FBCFE8">
+      <div class="pilar-card-num" style="color:#BE185D">Nivel 3</div>
+      <div class="pilar-card-name" style="color:#BE185D">Senior Data Engineer</div>
+      <div class="pilar-card-desc" style="color:#BE185D">Arquitecturas escalables y optimización. Diseña, optimiza y mentora; resuelve problemas de performance y costo.</div>
+    </div>
+    <div class="pilar-card" style="background:#FFF3EE;border-color:#FED7AA">
+      <div class="pilar-card-num" style="color:#7C2D12">Nivel 4</div>
+      <div class="pilar-card-name" style="color:#7C2D12">Lead / Architect</div>
+      <div class="pilar-card-desc" style="color:#7C2D12">Estrategia y gobierno de datos. Define plataforma, estándares y roadmap; alinea con negocio y otras áreas.</div>
+    </div>
+  </div>
+</div>
+
+<!-- PILARES DE -->
+<div class="section" id="pilares-de">
+  <div class="section-eyebrow">Dominios de competencia</div>
+  <div class="section-title">7 macro-pilares (11 competencias)</div>
+
+  <div class="pilares-label">5 macro-pilares core del ingeniero de datos</div>
+  <div class="pilares-grid">
+    <div class="pilar-card" style="background:var(--p1bg);border-color:var(--p1bd)">
+      <div class="pilar-card-num" style="color:var(--p1)">01</div>
+      <div class="pilar-card-name" style="color:var(--p1)">Programación &amp; Bases de Datos</div>
+      <div class="pilar-card-desc" style="color:var(--p1)">Python (PEP8), SQL, PySpark, KQL · Bases relacionales y NoSQL distribuidas · Fundamentos Apache Spark.</div>
+    </div>
+    <div class="pilar-card" style="background:var(--p2bg);border-color:var(--p2bd)">
+      <div class="pilar-card-num" style="color:var(--p2)">02</div>
+      <div class="pilar-card-name" style="color:var(--p2)">Procesamiento &amp; Integración</div>
+      <div class="pilar-card-desc" style="color:var(--p2)">Batch y Streaming con Spark · Event Hub · Ingesta, orquestación y movimiento de datos end-to-end.</div>
+    </div>
+    <div class="pilar-card" style="background:var(--p3bg);border-color:var(--p3bd)">
+      <div class="pilar-card-num" style="color:var(--p3)">03</div>
+      <div class="pilar-card-name" style="color:var(--p3)">Plataforma Azure &amp; DevOps</div>
+      <div class="pilar-card-desc" style="color:var(--p3)">Servicios de datos en Azure · Docker · Kubernetes · Git, GitHub Actions, IaC, monitoreo y pipelines CI/CD.</div>
+    </div>
+    <div class="pilar-card" style="background:var(--p4bg);border-color:var(--p4bd)">
+      <div class="pilar-card-num" style="color:var(--p4)">04</div>
+      <div class="pilar-card-name" style="color:var(--p4)">Consumo &amp; Visualización</div>
+      <div class="pilar-card-desc" style="color:var(--p4)">Consumo de datos · Diseño de dashboards · Storytelling técnico para audiencias de negocio.</div>
+    </div>
+    <div class="pilar-card" style="background:var(--p5bg);border-color:var(--p5bd)">
+      <div class="pilar-card-num" style="color:var(--p5)">05</div>
+      <div class="pilar-card-name" style="color:var(--p5)">Gobernanza</div>
+      <div class="pilar-card-desc" style="color:var(--p5)">Calidad de datos · Seguridad · Linaje · Cumplimiento regulatorio · Microsoft Purview.</div>
+    </div>
+  </div>
+
+  <div class="pilares-label">2 pilares transversales</div>
+  <div class="pilares-grid-trans">
+    <div class="pilar-card" style="background:var(--p6bg);border-color:var(--p6bd)">
+      <div class="pilar-card-num" style="color:var(--p6)">06</div>
+      <div class="pilar-card-name" style="color:var(--p6)">Negocio</div>
+      <div class="pilar-card-desc" style="color:var(--p6)">Comunicación con stakeholders, entendimiento del dominio (retail, supply chain, CPG) y toma de decisiones basadas en datos.</div>
+    </div>
+    <div class="pilar-card" style="background:var(--p7bg);border-color:var(--p7bd)">
+      <div class="pilar-card-num" style="color:var(--p7)">07</div>
+      <div class="pilar-card-name" style="color:var(--p7)">IA Generativa</div>
+      <div class="pilar-card-desc" style="color:var(--p7)">Uso de IA generativa en el flujo del ingeniero de datos: Copilot en Fabric, Claude Code, generación de SQL y documentación asistida.</div>
+    </div>
+  </div>
+</div>
+
+<!-- EDITOR DEL CATÁLOGO (DE) -->
+<div class="section config-section" id="editor-catalogo-de">
+  <details class="config-details">
+    <summary class="config-summary">
+      <div>
+        <div class="section-eyebrow" style="margin-bottom:4px;">Configuración editable</div>
+        <div class="config-title">Catálogo de cursos</div>
+      </div>
+      <svg class="config-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    </summary>
+    <div class="config-body">
+
+      <div class="config-panel">
+        <div class="config-panel-label"><span>Acciones globales</span></div>
+        <input type="file" id="cat-json-de" accept=".json,application/json" style="display:none;">
+        <div class="config-btn-row">
+          <button type="button" class="config-btn config-btn-primary" id="btn-export-cat-de">Exportar JSON</button>
+          <button type="button" class="config-btn" id="btn-import-cat-de">Importar JSON</button>
+          <button type="button" class="config-btn config-btn-danger" id="btn-reset-cat-de">Restablecer catálogo</button>
+        </div>
+        <div class="config-status" id="cat-status-de"></div>
+        <div class="config-help">Los cambios se guardan automáticamente en tu navegador. Exporta a JSON para versionar y compartir. Restablecer revierte al catálogo original del archivo.</div>
+      </div>
+
+      <div class="catalog-editor" id="catalog-editor-de"></div>
+
+    </div>
+  </details>
+</div>
+
+<!-- CATÁLOGO DE -->
+<div class="section" id="catalogo-de">
+
+  <div class="catalog-hdr">
+    <div class="catalog-hdr-eyebrow">Catálogo de capacitación · 4 stacks independientes</div>
+    <div class="catalog-hdr-title">Learning · Cert · Micro · Sanity</div>
+    <div class="catalog-hdr-sub">Microsoft Learn · Databricks Academy · DeepLearning.AI · Anthropic · Coursera · Gratuitos salvo donde se indica</div>
+  </div>
+  <div class="catalog-notes" style="margin-bottom:24px;">
+    <div class="note-item"><div class="note-dot"></div><span>Catálogo <strong>v1 — propuesta editable</strong>. Los cursos son recomendaciones iniciales; ajústalos según licencias activas y proyectos.</span></div>
+    <div class="note-item"><div class="note-dot"></div><span>Microsoft Learn y Databricks Academy (nivel Associate) son gratuitos. Los exámenes del Cert Stack tienen costo.</span></div>
+    <div class="note-item"><div class="note-dot" style="background:#0056D2"></div><span style="color:#0056D2;font-weight:500;">⚠️ Coursera — Requiere licencia activa. Disponibles hasta agosto 2026.</span></div>
+    <div class="note-item"><div class="note-dot" style="background:#065F46"></div><span><span style="color:#065F46;font-weight:500;">Fabric hub</span> — Hub oficial en <a href="https://learn.microsoft.com/es-es/training/fabric/" target="_blank" style="color:#065F46;font-weight:500;border-bottom:1px solid #A7F3D0;">learn.microsoft.com/es-es/training/fabric/</a></span></div>
+  </div>
+
+  <div class="stacks-grid">
+
+    <!-- LEARNING STACK DE -->
+    <div class="stack-card">
+      <div class="stack-hdr">
+        <div class="stack-badge" style="background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;">Learning Stack</div>
+        <div class="stack-name">Aprendizaje<br>Horizontal</div>
+        <div class="stack-desc">Cubre amplitud a través de los 5 macro-pilares core. Construye una base sólida sobre el ecosistema Azure + Fabric. 13 cursos con orden pedagógico sugerido por nivel.</div>
+        <div class="stack-enfoque">Enfoque horizontal — amplitud en los 5 pilares core</div>
+      </div>
+      <div class="stack-body">
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#BE185D"></div><span class="pilar-row-name" style="color:#BE185D">01 — Programación &amp; Bases de Datos</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">1</span><a href="https://learn.microsoft.com/en-us/training/paths/get-started-with-python-fundamentals/" target="_blank">Take your first steps with Python</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">2</span><a href="https://learn.microsoft.com/en-us/training/paths/get-started-querying-with-transact-sql/" target="_blank">Get started querying with Transact-SQL</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">3</span><a href="https://learn.microsoft.com/en-us/training/paths/data-engineer-azure-databricks/" target="_blank">Apache Spark fundamentals on Azure Databricks</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">4</span><a href="https://learn.microsoft.com/en-us/training/modules/write-first-query-kusto-query-language/" target="_blank">Write your first query with KQL</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">5</span><a href="https://learn.microsoft.com/en-us/training/paths/get-started-azure-cosmos-db-sql-api/" target="_blank">Work with NoSQL data in Azure Cosmos DB</a><span class="course-item-plat">MS Learn</span></div>
+          </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#6D28D9"></div><span class="pilar-row-name" style="color:#6D28D9">02 — Procesamiento &amp; Integración</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">6</span><a href="https://learn.microsoft.com/en-us/training/paths/data-integration-scale-azure-data-factory/" target="_blank">Data integration at scale with Azure Data Factory</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">7</span><a href="https://learn.microsoft.com/en-us/training/paths/implement-data-streaming-with-asa/" target="_blank">Streaming data with Azure Stream Analytics &amp; Event Hubs</a><span class="course-item-plat">MS Learn</span></div>
+          </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#1D4ED8"></div><span class="pilar-row-name" style="color:#1D4ED8">03 — Plataforma Azure &amp; DevOps</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">8</span><a href="https://learn.microsoft.com/en-us/training/courses/dp-700t00" target="_blank">DP-700T00: Implement Data Engineering in Microsoft Fabric</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">9</span><a href="https://learn.microsoft.com/en-us/training/modules/intro-to-containers/" target="_blank">Build a containerized web application with Docker</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">10</span><a href="https://learn.microsoft.com/en-us/training/paths/deploy-manage-containers-azure-kubernetes-service/" target="_blank">Introduction to Kubernetes on Azure</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">11</span><a href="https://learn.microsoft.com/en-us/training/paths/az-400-implement-ci-azure-pipelines-github-actions/" target="_blank">AZ-400: Implement CI with Azure Pipelines and GitHub Actions</a><span class="course-item-plat">MS Learn</span></div>
+          </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#065F46"></div><span class="pilar-row-name" style="color:#065F46">04 — Consumo &amp; Visualización</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">12</span><a href="https://learn.microsoft.com/en-us/training/paths/create-use-analytics-reports-power-bi/" target="_blank">Create and use analytics reports with Power BI</a><span class="course-item-plat">MS Learn</span></div>
+            <div class="course-item"><span class="course-item-num">13</span><a href="https://learn.microsoft.com/en-us/training/paths/model-data-power-bi/" target="_blank">Model data in Power BI (DAX, relaciones)</a><span class="course-item-plat">MS Learn</span></div>
+          </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#92400E"></div><span class="pilar-row-name" style="color:#92400E">05 — Gobernanza</span></div>
+          <div class="course-list">
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- CERT STACK DE -->
+    <div class="stack-card">
+      <div class="stack-hdr">
+        <div class="stack-badge" style="background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;">Cert Stack</div>
+        <div class="stack-name">Aprendizaje<br>Vertical</div>
+        <div class="stack-desc">Certificaciones formales que validan externamente las competencias del equipo. Reconocimiento global y diferenciación frente a competidores. Exámenes de pago.</div>
+        <div class="stack-enfoque">Enfoque vertical — profundidad en 1 a 2 pilares</div>
+      </div>
+      <div class="stack-body">
+
+        <div class="cert-item">
+          <div class="cert-exam" style="background:#EFF6FF;color:#1D4ED8;">DP-700</div>
+          <div class="cert-info">
+            <div class="cert-name">Microsoft Certified: Fabric Data Engineer Associate</div>
+            <div class="cert-detail">Disponible 2025+ · ~$165 USD · Recomendado para Mid+</div>
+            <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;">
+              <div class="cert-pilar"><div style="width:6px;height:6px;border-radius:50%;background:#6D28D9;flex-shrink:0"></div><span style="color:#6D28D9;font-size:10px;">Pilar 02 — Procesamiento</span></div>
+              <div class="cert-pilar"><div style="width:6px;height:6px;border-radius:50%;background:#1D4ED8;flex-shrink:0"></div><span style="color:#1D4ED8;font-size:10px;">Pilar 03 — Plataforma</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cert-item">
+          <div class="cert-exam" style="background:#F5F3FF;color:#6D28D9;">DP-203</div>
+          <div class="cert-info">
+            <div class="cert-name">Azure Data Engineer Associate (legacy, vigente)</div>
+            <div class="cert-detail">~$165 USD · Recomendado para Senior+ con foco Azure clásico</div>
+            <div class="cert-pilar"><div style="width:6px;height:6px;border-radius:50%;background:#6D28D9;flex-shrink:0"></div><span style="color:#6D28D9;font-size:10px;">Pilar 02 — Procesamiento</span></div>
+          </div>
+        </div>
+
+        <div class="cert-item">
+          <div class="cert-exam" style="background:#ECFDF5;color:#065F46;">DBX</div>
+          <div class="cert-info">
+            <div class="cert-name">Databricks Certified Data Engineer Associate</div>
+            <div class="cert-detail">~$200 USD · Foco en Spark + Delta Lake + Lakehouse</div>
+            <div class="cert-pilar"><div style="width:6px;height:6px;border-radius:50%;background:#6D28D9;flex-shrink:0"></div><span style="color:#6D28D9;font-size:10px;">Pilar 02 — Procesamiento</span></div>
+          </div>
+        </div>
+
+        <div class="cert-item">
+          <div class="cert-exam" style="background:#FDF2F8;color:#BE185D;">AZ-400</div>
+          <div class="cert-info">
+            <div class="cert-name">DevOps Engineer Expert</div>
+            <div class="cert-detail">~$165 USD · Recomendado para Senior / Lead con foco DevOps</div>
+            <div class="cert-pilar"><div style="width:6px;height:6px;border-radius:50%;background:#1D4ED8;flex-shrink:0"></div><span style="color:#1D4ED8;font-size:10px;">Pilar 03 — Plataforma</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- MICRO STACK DE -->
+    <div class="stack-card">
+      <div class="stack-hdr">
+        <div class="stack-badge" style="background:#FDF2F8;color:#BE185D;border:1px solid #FBCFE8;">Micro Stack</div>
+        <div class="stack-name">Aprendizaje<br>Puntual</div>
+        <div class="stack-desc">Cursos de 1–4 horas para aprender un skill específico, mantenerse al día o preparar terreno antes de un proyecto. Mezcla MS Learn, DataCamp, Coursera, Databricks Academy y vendor docs.</div>
+        <div class="stack-enfoque">Enfoque puntual — skill específico en los 5 pilares core · ~27 cursos</div>
+      </div>
+      <div class="stack-body">
+
+        <!-- P01 -->
+        <details class="micro-pilar" open>
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:#BE185D"></div>
+              <span class="pilar-row-name" style="color:#BE185D">01 — Programación &amp; Bases de Datos</span>
+              <span class="micro-count">7 cursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#BE185D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/specializations/python" target="_blank">Python for Everybody Specialization</a><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">U. Michigan</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://peps.python.org/pep-0008/" target="_blank">PEP 8 — Style Guide for Python Code</a><span class="course-item-plat">python.org · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://mode.com/sql-tutorial" target="_blank">SQL Tutorial — Mode Analytics</a><span class="course-item-plat">Mode · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.databricks.com/learn/training/lakehouse-fundamentals" target="_blank">Lakehouse Fundamentals (Spark + Delta)</a><span class="course-item-plat">Databricks · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/learn/introduction-to-pyspark" target="_blank">Introduction to PySpark</a><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">DataCamp</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/training/modules/write-first-query-kusto-query-language/" target="_blank">Intro to Kusto Query Language (KQL)</a><span class="course-item-plat">MS Learn · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.mongodb.com/learning-paths/introduction-to-mongodb" target="_blank">Introduction to MongoDB</a><span class="course-item-plat">MongoDB U · Gratis</span></div>
+          </div>
+        </details>
+
+        <!-- P02 -->
+        <details class="micro-pilar">
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:#6D28D9"></div>
+              <span class="pilar-row-name" style="color:#6D28D9">02 — Procesamiento &amp; Integración</span>
+              <span class="micro-count">6 cursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://academy.astronomer.io/path/airflow-101" target="_blank">Airflow 101 Fundamentals</a><span class="course-item-plat">Astronomer · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.databricks.com/es/training/catalog/data-engineering-with-databricks-spanish-4723" target="_blank">Data Engineering with Databricks - Spanish</a><span class="course-item-plat">Databricks · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://developer.confluent.io/courses/apache-kafka/events/" target="_blank">Apache Kafka 101 (Streaming)</a><span class="course-item-plat">Confluent · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://courses.getdbt.com/courses/fundamentals" target="_blank">dbt Fundamentals</a><span class="course-item-plat">dbt Labs · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/training/paths/work-with-data-warehouses-using-microsoft-fabric/" target="_blank">Implement a data warehouse with Microsoft Fabric</a><span class="course-item-plat">MS Learn · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/specializations/data-engineering-foundations" target="_blank">Data Engineering Foundations Specialization</a><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">IBM</span></div>
+          </div>
+        </details>
+
+        <!-- P03 -->
+        <details class="micro-pilar">
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:#1D4ED8"></div>
+              <span class="pilar-row-name" style="color:#1D4ED8">03 — Plataforma Azure &amp; DevOps</span>
+              <span class="micro-count">8 cursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.docker.com/101-tutorial/" target="_blank">Docker 101 Tutorial</a><span class="course-item-plat">Docker · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.edx.org/learn/kubernetes/the-linux-foundation-introduction-to-kubernetes" target="_blank">Introduction to Kubernetes</a><span class="course-item-plat">edX/LF · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://skills.github.com/" target="_blank">GitHub Skills — Actions, PRs y más</a><span class="course-item-plat">GitHub · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://developer.hashicorp.com/terraform/tutorials" target="_blank">Terraform Tutorials (IaC)</a><span class="course-item-plat">HashiCorp · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/training/paths/fundamentals-bicep/" target="_blank">Bicep para Azure (IaC nativo)</a><span class="course-item-plat">MS Learn · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/training/paths/deploy-configure-azure-monitor/" target="_blank">Observability with Azure Monitor</a><span class="course-item-plat">MS Learn · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/azure/well-architected/" target="_blank">Azure Well-Architected Framework</a><span class="course-item-plat">MS Docs · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/learn/devops-and-cicd-for-data-engineering-performance" target="_blank">DevOps and CI/CD for Data Engineering Performance</a><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">Coursera</span></div>
+          </div>
+        </details>
+
+        <!-- P04 -->
+        <details class="micro-pilar">
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:#065F46"></div>
+              <span class="pilar-row-name" style="color:#065F46">04 — Consumo &amp; Visualización</span>
+              <span class="micro-count">3 cursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#065F46" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.sqlbi.com/p/introducing-dax-video-course/" target="_blank">Introduction to DAX (Power BI)</a><span class="course-item-plat">SQLBI · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/training/paths/visualize-data-power-bi/" target="_blank">Visualize data with Power BI</a><span class="course-item-plat">MS Learn · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/learn/data-results" target="_blank">Communicating Data Science Results</a><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">U. Washington</span></div>
+          </div>
+        </details>
+
+        <!-- P05 -->
+        <details class="micro-pilar">
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:#92400E"></div>
+              <span class="pilar-row-name" style="color:#92400E">05 — Gobernanza</span>
+              <span class="micro-count">3 cursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#92400E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://greatexpectations.io/expectations/" target="_blank">Data Quality with Great Expectations</a><span class="course-item-plat">GE · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/training/paths/secure-your-cloud-data/" target="_blank">Secure your cloud data</a><span class="course-item-plat">MS Learn · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://openlineage.io/docs/" target="_blank">OpenLineage — Data Lineage Estándar</a><span class="course-item-plat">Docs · Gratis</span></div>
+          </div>
+        </details>
+
+      </div>
+    </div>
+
+    <!-- SANITY STACK DE -->
+    <div class="stack-card">
+      <div class="stack-hdr">
+        <div class="stack-badge" style="background:#F3F4F6;color:#374151;border:1px solid #D1D5DB;">Sanity Stack</div>
+        <div class="stack-name">Aprendizaje<br>Contextual</div>
+        <div class="stack-desc">Cursos que construyen criterio de negocio y dominio, e introducen el uso de IA generativa en el flujo del ingeniero de datos. Lo que hace la diferencia entre un ingeniero técnico y un ingeniero que entrega valor.</div>
+        <div class="stack-enfoque">Enfoque lateral — contexto de negocio + IA aplicada</div>
+      </div>
+      <div class="stack-body">
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#4B5563"></div><span class="pilar-row-name" style="color:#4B5563">06 — Negocio</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/training/paths/transform-your-business-with-microsoft-ai/" target="_blank">Transform your business with Microsoft AI</a><span class="course-item-plat">MS Learn · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://alison.com/course/an-introduction-to-supply-chain-management" target="_blank">Introduction to Supply Chain Management</a><span class="course-item-plat">Alison · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://alison.com/course/fundamentals-of-retail-analytics" target="_blank">Fundamentals of Retail Analytics</a><span class="course-item-plat">Alison · Gratis</span></div>
+          </div>
+
+          <div class="workshop-note">
+            <div class="workshop-note-hdr">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#92400E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              Talleres internos con expertos de negocio
+            </div>
+            Reutilizar los talleres internos del plan de IA: retail, bienes de consumo y supply chain. El ingeniero de datos que entiende el sector toma mejores decisiones de modelado, particionamiento y agregación.
+          </div>
+        </div>
+
+        <div class="pilar-row" style="margin-top:20px;">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#374151"></div><span class="pilar-row-name" style="color:#374151">07 — IA Generativa para Data Engineers</span></div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://anthropic.skilljar.com/claude-with-the-anthropic-api" target="_blank">Building with the Claude API <span class="anth-dot"></span></a><span class="course-item-plat">Anthropic · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://anthropic.skilljar.com/claude-code-in-action" target="_blank">Claude Code in Action <span class="anth-dot"></span></a><span class="course-item-plat">Anthropic · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/training/paths/work-smarter-with-copilot-in-microsoft-fabric/" target="_blank">Work smarter with Copilot in Microsoft Fabric</a><span class="course-item-plat">MS Learn · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/function-calling-and-data-extraction-with-llms" target="_blank">Function-Calling and Data Extraction with LLMs</a><span class="course-item-plat">DeepLearning.AI · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/building-your-own-database-agent" target="_blank">Building Your Own Database Agent</a><span class="course-item-plat">DeepLearning.AI · Gratis</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /stacks-grid -->
+
+</div><!-- /catalogo-de -->
+
+</div><!-- /area-de -->
+
+<div class="page-footer">
+  <div class="footer-note">Arena Analytics · Plan de Capacitación 2026 · v2 (IA + Data Engineering)</div>
+  <div class="footer-note">Microsoft Learn · Anthropic Academy · DeepLearning.AI · Alison · Coursera</div>
+</div>
+
+</div><!-- /page -->
+
+<script>
+(function(){
+  'use strict';
+
+  const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+  // Configuración por área
+  const AREAS = {
+    ia: {
+      label: 'Ingeniería de IA',
+      levels: ['senior','mid','junior'],
+      levelLabels: {senior:'Senior', mid:'Mid', junior:'Junior'},
+      levelColors: {senior:'#BE185D', mid:'#6D28D9', junior:'#1D4ED8'},
+      defaultLevel: 'mid',
+      defaultTeam: [
+        {name:'', level:'senior'},
+        {name:'', level:'mid'},
+        {name:'', level:'mid'},
+        {name:'', level:'mid'},
+        {name:'', level:'junior'},
+        {name:'', level:'junior'},
+        {name:'', level:'junior'}
+      ]
+    },
+    de: {
+      label: 'Ingeniería de Datos',
+      levels: ['lead','senior','mid','junior'],
+      levelLabels: {lead:'Lead/Arch', senior:'Senior', mid:'Mid', junior:'Jr'},
+      levelColors: {lead:'#7C2D12', senior:'#BE185D', mid:'#6D28D9', junior:'#1D4ED8'},
+      defaultLevel: 'mid',
+      defaultTeam: [
+        {name:'', level:'lead'},
+        {name:'', level:'senior'},
+        {name:'', level:'mid'},
+        {name:'', level:'mid'},
+        {name:'', level:'junior'}
+      ]
+    }
+  };
+
+  // Estado del equipo por área (clonado del default)
+  const state = {};
+  Object.keys(AREAS).forEach(code => {
+    state[code] = JSON.parse(JSON.stringify(AREAS[code].defaultTeam));
+  });
+
+  function setVal(id, v){ const el = document.getElementById(id); if(el) el.value = v; }
+
+  function loadState(){
+    Object.keys(AREAS).forEach(code => {
+      try{
+        const t = localStorage.getItem('aa-plan-team-' + code);
+        if(t){ const parsed = JSON.parse(t); if(Array.isArray(parsed)) state[code] = parsed; }
+        const p = localStorage.getItem('aa-plan-period-' + code);
+        if(p){
+          const per = JSON.parse(p);
+          if(per && per.start) setVal('cfg-start-month-' + code, per.start);
+          if(per && per.end)   setVal('cfg-end-month-' + code, per.end);
+          if(per && per.year)  setVal('cfg-year-' + code, per.year);
+        }
+      }catch(e){}
+    });
+    // Restaurar área activa
+    try{
+      const a = localStorage.getItem('aa-plan-active-area');
+      if(a && AREAS[a]) setArea(a, false);
+    }catch(e){}
+  }
+
+  function saveTeam(code){
+    try{ localStorage.setItem('aa-plan-team-' + code, JSON.stringify(state[code])); }catch(e){}
+  }
+  function savePeriod(code){
+    try{
+      localStorage.setItem('aa-plan-period-' + code, JSON.stringify({
+        start: document.getElementById('cfg-start-month-' + code).value,
+        end:   document.getElementById('cfg-end-month-' + code).value,
+        year:  document.getElementById('cfg-year-' + code).value
+      }));
+    }catch(e){}
+  }
+
+  function escapeHtml(s){
+    return String(s==null?'':s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function setStatus(code, msg, kind){
+    const el = document.getElementById('cfg-status-' + code);
+    if(!el) return;
+    el.textContent = msg || '';
+    el.className = 'config-status' + (kind ? ' ' + kind : '');
+    if(msg){ setTimeout(()=>{ if(el.textContent===msg){ el.textContent=''; el.className='config-status'; } }, 5000); }
+  }
+
+  function renderTeam(code){
+    const cfg = AREAS[code];
+    const team = state[code];
+    const list = document.getElementById('cfg-team-list-' + code);
+    if(!list) return;
+    list.innerHTML = '';
+    team.forEach((p, idx) => {
+      const lv = cfg.levels.indexOf(p.level) !== -1 ? p.level : cfg.defaultLevel;
+      const row = document.createElement('div');
+      row.className = 'team-row';
+      let optionsHtml = '';
+      cfg.levels.forEach(l => {
+        optionsHtml += '<option value="' + l + '"' + (lv===l?' selected':'') + '>' + cfg.levelLabels[l] + '</option>';
+      });
+      row.innerHTML =
+        '<div class="team-row-num">' + (idx+1) + '</div>' +
+        '<input class="team-row-name" type="text" placeholder="Nombre del empleado" value="' + escapeHtml(p.name||'') + '" data-idx="' + idx + '">' +
+        '<select class="team-row-level lv-' + lv + '" data-idx="' + idx + '">' + optionsHtml + '</select>' +
+        '<button type="button" class="team-row-remove" data-idx="' + idx + '" title="Eliminar persona" aria-label="Eliminar">&times;</button>';
+      list.appendChild(row);
+    });
+
+    list.querySelectorAll('input.team-row-name').forEach(el => {
+      el.addEventListener('input', e => {
+        const i = +e.target.dataset.idx;
+        if(team[i]){ team[i].name = e.target.value; saveTeam(code); updateSummary(code); }
+      });
+    });
+    list.querySelectorAll('select.team-row-level').forEach(el => {
+      el.addEventListener('change', e => {
+        const i = +e.target.dataset.idx;
+        if(team[i]){
+          team[i].level = e.target.value;
+          e.target.className = 'team-row-level lv-' + e.target.value;
+          saveTeam(code); updateSummary(code);
+        }
+      });
+    });
+    list.querySelectorAll('button.team-row-remove').forEach(el => {
+      el.addEventListener('click', e => {
+        const i = +e.currentTarget.dataset.idx;
+        team.splice(i, 1);
+        saveTeam(code); renderTeam(code); updateSummary(code);
+      });
+    });
+
+    const cntEl = document.getElementById('cfg-team-count-' + code);
+    if(cntEl) cntEl.textContent = team.length;
+  }
+
+  function updateSummary(code){
+    const cfg = AREAS[code];
+    const team = state[code];
+    const counts = {};
+    cfg.levels.forEach(l => counts[l] = 0);
+    team.forEach(p => { if(counts[p.level] !== undefined) counts[p.level]++; });
+    const named = team.filter(p => p.name && p.name.trim()).length;
+
+    const summary = document.getElementById('cfg-team-summary-' + code);
+    if(summary){
+      let html = '<span><strong>' + team.length + '</strong>personas</span>' +
+                 '<span><strong>' + named + '</strong>con nombre</span>';
+      cfg.levels.forEach(l => {
+        html += '<span style="color:' + cfg.levelColors[l] + '"><strong>' + counts[l] + '</strong>' + cfg.levelLabels[l].toLowerCase() + '</span>';
+      });
+      summary.innerHTML = html;
+    }
+
+    const cntEl = document.getElementById('cfg-team-count-' + code);
+    if(cntEl) cntEl.textContent = team.length;
+
+    const personasEl = document.getElementById('mt-personas-' + code);
+    if(personasEl) personasEl.textContent = team.length + ' persona' + (team.length===1?'':'s');
+
+    const nivelesEl = document.getElementById('mt-niveles-' + code);
+    if(nivelesEl){
+      const parts = [];
+      cfg.levels.forEach(l => { if(counts[l]) parts.push(counts[l] + ' ' + cfg.levelLabels[l].toLowerCase()); });
+      nivelesEl.textContent = parts.length ? parts.join(' · ') : 'Sin niveles definidos';
+    }
+  }
+
+  function updatePeriod(code){
+    const sEl = document.getElementById('cfg-start-month-' + code);
+    const eEl = document.getElementById('cfg-end-month-' + code);
+    const yEl = document.getElementById('cfg-year-' + code);
+    if(!sEl || !eEl || !yEl) return;
+    const s = +sEl.value || 1;
+    const e = +eEl.value || 12;
+    const y = +yEl.value || new Date().getFullYear();
+    const el = document.getElementById('mt-periodo-' + code);
+    if(el) el.textContent = MESES[s-1] + ' – ' + MESES[e-1] + ' ' + y;
+    savePeriod(code);
+  }
+
+  // CSV parser con soporte de comillas
+  function parseCsv(text){
+    const rows = [];
+    let row = [], field = '', inQ = false;
+    for(let i = 0; i < text.length; i++){
+      const c = text[i];
+      if(inQ){
+        if(c === '"' && text[i+1] === '"'){ field += '"'; i++; }
+        else if(c === '"'){ inQ = false; }
+        else field += c;
+      } else {
+        if(c === '"') inQ = true;
+        else if(c === ','){ row.push(field); field = ''; }
+        else if(c === '\n' || c === '\r'){
+          if(field !== '' || row.length){ row.push(field); rows.push(row); row = []; field = ''; }
+          if(c === '\r' && text[i+1] === '\n') i++;
+        } else field += c;
+      }
+    }
+    if(field !== '' || row.length){ row.push(field); rows.push(row); }
+    return rows;
+  }
+
+  function normalizeLevel(s, code){
+    s = String(s||'').toLowerCase().trim();
+    const cfg = AREAS[code];
+    if(!s) return cfg.defaultLevel;
+    // Lead / Architect (solo si el área lo soporta)
+    if(cfg.levels.indexOf('lead') !== -1 && (s.startsWith('lead') || s.startsWith('arch') || s === 'principal' || s === 'staff')) return 'lead';
+    if(s.startsWith('sen') || s === 'sr') return cfg.levels.indexOf('senior') !== -1 ? 'senior' : cfg.defaultLevel;
+    if(s.startsWith('jun') || s === 'jr' || s === 'entry' || s === 'trainee' || s === 'intern' || s === 'becario') return cfg.levels.indexOf('junior') !== -1 ? 'junior' : cfg.defaultLevel;
+    if(s.startsWith('mid') || s === 'middle' || s === 'semi-senior' || s === 'semi senior' || s === 'ssr' || s === 'pleno') return cfg.levels.indexOf('mid') !== -1 ? 'mid' : cfg.defaultLevel;
+    // 'nivel 1', 'lvl 2', etc. — mapeo numérico para áreas con 4 niveles
+    const m = s.match(/(?:nivel|nv|level|lvl|l)\s*(\d)/);
+    if(m && cfg.levels.indexOf('lead') !== -1){
+      const n = +m[1];
+      if(n === 1) return 'junior';
+      if(n === 2) return 'mid';
+      if(n === 3) return 'senior';
+      if(n === 4) return 'lead';
+    }
+    return cfg.defaultLevel;
+  }
+
+  function importCsvText(text, code){
+    const rows = parseCsv(text).filter(r => r.length && r.some(c => String(c).trim() !== ''));
+    if(!rows.length){ setStatus(code, 'El archivo CSV está vacío.', 'error'); return; }
+
+    const firstRow = rows[0].map(c => String(c).trim().toLowerCase());
+    const nameCols  = ['nombre','name','empleado','colaborador','full name','nombre completo','persona'];
+    const levelCols = ['nivel','level','seniority','rol','rango','rank'];
+    const hasHeader = firstRow.some(c => nameCols.indexOf(c) !== -1 || levelCols.indexOf(c) !== -1);
+
+    let nameIdx = 0, levelIdx = -1, startIdx = 0;
+    if(hasHeader){
+      startIdx = 1;
+      const ni = firstRow.findIndex(c => nameCols.indexOf(c) !== -1);
+      const li = firstRow.findIndex(c => levelCols.indexOf(c) !== -1);
+      if(ni !== -1) nameIdx = ni;
+      if(li !== -1) levelIdx = li;
+    } else if(rows[0].length >= 2){
+      levelIdx = 1;
+    }
+
+    const next = [];
+    for(let i = startIdx; i < rows.length; i++){
+      const r = rows[i];
+      const name = String(r[nameIdx] != null ? r[nameIdx] : '').trim();
+      if(!name) continue;
+      const level = levelIdx >= 0 ? normalizeLevel(r[levelIdx], code) : AREAS[code].defaultLevel;
+      next.push({name: name, level: level});
+    }
+
+    if(!next.length){ setStatus(code, 'No se encontraron nombres válidos en el CSV.', 'error'); return; }
+
+    state[code] = next;
+    saveTeam(code); renderTeam(code); updateSummary(code);
+    setStatus(code, 'Se importaron ' + next.length + ' persona' + (next.length===1?'':'s') + '.', 'success');
+  }
+
+  function wireArea(code){
+    const cfg = AREAS[code];
+
+    const uploadBtn = document.getElementById('btn-upload-csv-' + code);
+    const fileInput = document.getElementById('cfg-csv-' + code);
+    if(uploadBtn && fileInput){
+      uploadBtn.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if(!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try{ importCsvText(String(ev.target.result || ''), code); }
+          catch(err){ setStatus(code, 'Error al leer el CSV: ' + err.message, 'error'); }
+        };
+        reader.onerror = () => setStatus(code, 'No se pudo leer el archivo.', 'error');
+        reader.readAsText(file, 'utf-8');
+        e.target.value = '';
+      });
+    }
+
+    const tmplBtn = document.getElementById('btn-template-csv-' + code);
+    if(tmplBtn){
+      tmplBtn.addEventListener('click', () => {
+        let csv = 'nombre,nivel\n';
+        if(code === 'de'){
+          csv += 'María García,lead\nJuan Pérez,senior\nAna López,mid\nCarlos Ramírez,mid\nLaura Torres,junior\n';
+        } else {
+          csv += 'María García,senior\nJuan Pérez,mid\nAna López,junior\nCarlos Ramírez,mid\nLaura Torres,junior\n';
+        }
+        const blob = new Blob(['﻿' + csv], {type: 'text/csv;charset=utf-8;'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'plantilla-equipo-' + code + '.csv';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        setStatus(code, 'Plantilla descargada.', 'success');
+      });
+    }
+
+    const clearBtn = document.getElementById('btn-clear-team-' + code);
+    if(clearBtn){
+      clearBtn.addEventListener('click', () => {
+        if(!confirm('¿Vaciar la lista del equipo de ' + cfg.label + '?')) return;
+        state[code] = [];
+        saveTeam(code); renderTeam(code); updateSummary(code);
+        setStatus(code, 'Lista del equipo vaciada.', 'success');
+      });
+    }
+
+    const addBtn = document.getElementById('btn-add-person-' + code);
+    if(addBtn){
+      addBtn.addEventListener('click', () => {
+        state[code].push({name:'', level: cfg.defaultLevel});
+        saveTeam(code); renderTeam(code); updateSummary(code);
+        const inputs = document.querySelectorAll('#cfg-team-list-' + code + ' input.team-row-name');
+        const last = inputs[inputs.length - 1];
+        if(last) last.focus();
+      });
+    }
+
+    ['cfg-start-month-' + code, 'cfg-end-month-' + code, 'cfg-year-' + code].forEach(id => {
+      const el = document.getElementById(id);
+      if(!el) return;
+      el.addEventListener('change', () => updatePeriod(code));
+      el.addEventListener('input',  () => updatePeriod(code));
+    });
+  }
+
+  function setArea(code, save){
+    if(!AREAS[code]) return;
+    document.querySelectorAll('.area-content').forEach(el => {
+      el.classList.toggle('active', el.dataset.area === code);
+    });
+    document.querySelectorAll('.area-chip').forEach(el => {
+      const isActive = el.dataset.areaTarget === code;
+      el.classList.toggle('active', isActive);
+      el.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+    if(save !== false){
+      try{ localStorage.setItem('aa-plan-active-area', code); }catch(e){}
+    }
+  }
+
+  // Wire selector de área
+  document.querySelectorAll('.area-chip[data-area-target]').forEach(el => {
+    el.addEventListener('click', () => setArea(el.dataset.areaTarget));
+  });
+
+  // Wire nav-btn — scroll a la sección del área activa
+  document.querySelectorAll('.nav-btn[data-section]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      const section = btn.dataset.section;
+      const active = document.querySelector('.area-content.active');
+      if(!active) return;
+      const code = active.dataset.area;
+      const target = document.getElementById(section + '-' + code);
+      if(target) target.scrollIntoView({behavior: 'smooth', block: 'start'});
+    });
+  });
+
+  // Inicializar ambas áreas (equipo y periodo)
+  Object.keys(AREAS).forEach(code => wireArea(code));
+  loadState();
+  Object.keys(AREAS).forEach(code => {
+    renderTeam(code);
+    updateSummary(code);
+    updatePeriod(code);
+  });
+
+  // =========================================
+  // EDITOR DE CATÁLOGO
+  // =========================================
+  const STACK_LABELS = {learning:'Learning Stack', micro:'Micro Stack', sanity:'Sanity Stack'};
+  const STACK_ORDER = ['learning','micro','sanity'];
+
+  const initialCatalog = {};
+  const catalogState   = {};
+  const courseLists    = {};
+  const stackPilars    = {};
+  const pilarNames     = {};
+
+  function parseCourseItem(item){
+    const link = item.querySelector('a');
+    const plat = item.querySelector('.course-item-plat');
+    const courseraTag = item.querySelector('.coursera-tag');
+    const anthDot = item.querySelector('.anth-dot');
+    let name = '';
+    if(link){
+      const clone = link.cloneNode(true);
+      clone.querySelectorAll('.anth-dot').forEach(d => d.remove());
+      name = clone.textContent.trim();
+    }
+    return {
+      name: name,
+      url: link ? link.getAttribute('href') : '',
+      platform: plat ? plat.textContent.trim() : '',
+      tag: courseraTag ? 'coursera' : (anthDot ? 'anthropic' : '')
+    };
+  }
+
+  function getStackOf(courseList){
+    const card = courseList.closest('.stack-card');
+    if(!card) return null;
+    const badge = card.querySelector('.stack-badge');
+    if(!badge) return null;
+    const text = badge.textContent.toLowerCase();
+    if(text.indexOf('learning') !== -1) return 'learning';
+    if(text.indexOf('cert')     !== -1) return 'cert';
+    if(text.indexOf('micro')    !== -1) return 'micro';
+    if(text.indexOf('sanity')   !== -1) return 'sanity';
+    return null;
+  }
+
+  function getPilarOf(courseList){
+    let el = courseList;
+    while(el){
+      if(el.classList && (el.classList.contains('pilar-row') || el.classList.contains('micro-pilar'))){
+        const nameEl = el.querySelector('.pilar-row-name');
+        if(nameEl){
+          const m = nameEl.textContent.match(/^\s*(\d{2})/);
+          if(m) return m[1];
+        }
+        break;
+      }
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  function parseCatalog(areaCode){
+    const area = document.querySelector('.area-content[data-area="' + areaCode + '"]');
+    if(!area) return {};
+    const cat = {};
+    area.querySelectorAll('.stack-card .course-list').forEach(list => {
+      const stack = getStackOf(list);
+      const pilar = getPilarOf(list);
+      if(!stack || !pilar) return;
+      if(STACK_ORDER.indexOf(stack) === -1) return;
+      if(!cat[stack]) cat[stack] = {};
+      if(!cat[stack][pilar]) cat[stack][pilar] = [];
+      list.querySelectorAll('.course-item').forEach(item => {
+        cat[stack][pilar].push(parseCourseItem(item));
+      });
+    });
+    return cat;
+  }
+
+  function indexCourseLists(areaCode){
+    const area = document.querySelector('.area-content[data-area="' + areaCode + '"]');
+    if(!area) return;
+    const idx = {};
+    area.querySelectorAll('.stack-card .course-list').forEach(list => {
+      const stack = getStackOf(list);
+      const pilar = getPilarOf(list);
+      if(!stack || !pilar) return;
+      if(STACK_ORDER.indexOf(stack) === -1) return;
+      if(!idx[stack]) idx[stack] = {};
+      if(!idx[stack][pilar]) idx[stack][pilar] = [];
+      idx[stack][pilar].push(list);
+    });
+    courseLists[areaCode] = idx;
+  }
+
+  function indexPilarNames(areaCode){
+    const area = document.querySelector('.area-content[data-area="' + areaCode + '"]');
+    if(!area) return;
+    const map = {};
+    area.querySelectorAll('.pilar-row-name').forEach(el => {
+      const text = el.textContent.trim();
+      const m = text.match(/^(\d{2})\s*[—-]\s*(.+)/);
+      if(m && !map[m[1]]) map[m[1]] = m[2];
+    });
+    pilarNames[areaCode] = map;
+  }
+
+  function indexPilars(areaCode){
+    const map = {};
+    const idx = courseLists[areaCode] || {};
+    Object.keys(idx).forEach(stack => {
+      map[stack] = Object.keys(idx[stack]).slice().sort();
+    });
+    // Incluir pilares del estado (por si importó un JSON con pilares extra)
+    const cat = catalogState[areaCode] || {};
+    Object.keys(cat).forEach(stack => {
+      if(!map[stack]) map[stack] = [];
+      Object.keys(cat[stack]).forEach(p => {
+        if(map[stack].indexOf(p) === -1) map[stack].push(p);
+      });
+      map[stack].sort();
+    });
+    stackPilars[areaCode] = map;
+  }
+
+  function buildCourseItemHtml(course, idx, stack){
+    const num = (stack === 'learning') ? (idx + 1) : '·';
+    let inside = escapeHtml(course.name || '');
+    let after = '';
+    if(course.tag === 'anthropic'){
+      inside += ' <span class="anth-dot"></span>';
+    } else if(course.tag === 'coursera'){
+      after = '<span class="coursera-tag">⚠️ Coursera</span>';
+    }
+    const url = course.url || '#';
+    return '<div class="course-item">' +
+      '<span class="course-item-num">' + num + '</span>' +
+      '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + inside + '</a>' +
+      after +
+      '<span class="course-item-plat">' + escapeHtml(course.platform || '') + '</span>' +
+    '</div>';
+  }
+
+  function renderCatalog(areaCode){
+    const area = document.querySelector('.area-content[data-area="' + areaCode + '"]');
+    if(area){
+      area.querySelectorAll('.course-list, .pilar-sublabel').forEach(el => { el.style.display = ''; });
+    }
+    const idx = courseLists[areaCode] || {};
+    const cat = catalogState[areaCode] || {};
+    Object.keys(idx).forEach(stack => {
+      Object.keys(idx[stack]).forEach(pilar => {
+        const lists = idx[stack][pilar];
+        const courses = (cat[stack] && cat[stack][pilar]) || [];
+        if(lists.length === 0) return;
+        lists[0].innerHTML = courses.map((c, i) => buildCourseItemHtml(c, i, stack)).join('');
+        for(let i = 1; i < lists.length; i++){
+          lists[i].innerHTML = '';
+          lists[i].style.display = 'none';
+          const prev = lists[i].previousElementSibling;
+          if(prev && prev.classList.contains('pilar-sublabel')) prev.style.display = 'none';
+        }
+        const micro = lists[0].closest('.micro-pilar');
+        if(micro){
+          const count = micro.querySelector('.micro-count');
+          if(count) count.textContent = courses.length + ' curso' + (courses.length === 1 ? '' : 's');
+        }
+      });
+    });
+  }
+
+  function buildCourseEditRow(c, idx, stack, pilar){
+    const tag = c.tag || '';
+    return '<div class="course-edit-row" data-idx="' + idx + '" data-stack="' + stack + '" data-pilar="' + pilar + '">' +
+      '<input class="course-edit-input" type="text" placeholder="Nombre del curso" value="' + escapeHtml(c.name || '') + '" data-field="name">' +
+      '<input class="course-edit-input is-url" type="text" placeholder="https://..." value="' + escapeHtml(c.url || '') + '" data-field="url">' +
+      '<input class="course-edit-input" type="text" placeholder="Plataforma" value="' + escapeHtml(c.platform || '') + '" data-field="platform">' +
+      '<select class="course-edit-tag tag-' + tag + '" data-field="tag">' +
+        '<option value=""' + (tag===''?' selected':'') + '>Sin tag</option>' +
+        '<option value="coursera"' + (tag==='coursera'?' selected':'') + '>⚠️ Coursera</option>' +
+        '<option value="anthropic"' + (tag==='anthropic'?' selected':'') + '>Anthropic</option>' +
+      '</select>' +
+      '<button type="button" class="course-edit-remove" title="Eliminar curso" aria-label="Eliminar">&times;</button>' +
+    '</div>';
+  }
+
+  function renderEditor(areaCode){
+    const root = document.getElementById('catalog-editor-' + areaCode);
+    if(!root) return;
+    const cat = catalogState[areaCode] || {};
+    const pilarsByStack = stackPilars[areaCode] || {};
+    const names = pilarNames[areaCode] || {};
+    let html = '';
+    STACK_ORDER.forEach(stack => {
+      const pilars = pilarsByStack[stack] || [];
+      if(pilars.length === 0) return;
+      let totalCourses = 0;
+      pilars.forEach(p => totalCourses += ((cat[stack] && cat[stack][p]) || []).length);
+      html += '<details class="stack-section" open data-stack="' + stack + '">';
+      html += '<summary class="stack-section-hdr">';
+      html += '<span class="stack-section-name">' + STACK_LABELS[stack] + '</span>';
+      html += '<div style="display:flex;align-items:center;gap:8px;">';
+      html += '<span class="stack-section-count">' + totalCourses + ' cursos</span>';
+      html += '<svg class="stack-section-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+      html += '</div></summary>';
+      html += '<div class="stack-section-body">';
+      pilars.forEach(pilar => {
+        const courses = (cat[stack] && cat[stack][pilar]) || [];
+        html += '<details class="pilar-edit" open>';
+        html += '<summary class="pilar-edit-hdr">';
+        html += '<div class="pilar-edit-left">';
+        html += '<svg class="pilar-edit-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+        html += '<span class="pilar-row-name">' + pilar + ' — ' + escapeHtml(names[pilar] || '') + '</span>';
+        html += '<span class="pilar-edit-count">' + courses.length + ' curso' + (courses.length === 1 ? '' : 's') + '</span>';
+        html += '</div></summary>';
+        html += '<div class="course-edit-rows" data-stack="' + stack + '" data-pilar="' + pilar + '">';
+        if(courses.length === 0){
+          html += '<div class="course-edit-empty">Sin cursos en este pilar. Agrega uno con el botón de abajo.</div>';
+        } else {
+          courses.forEach((c, idx) => { html += buildCourseEditRow(c, idx, stack, pilar); });
+        }
+        html += '</div>';
+        html += '<button type="button" class="btn-add-course" data-stack="' + stack + '" data-pilar="' + pilar + '">+ Agregar curso</button>';
+        html += '</details>';
+      });
+      html += '</div></details>';
+    });
+    root.innerHTML = html;
+    wireEditor(areaCode);
+  }
+
+  function wireEditor(areaCode){
+    const root = document.getElementById('catalog-editor-' + areaCode);
+    if(!root) return;
+    root.querySelectorAll('.course-edit-input, .course-edit-tag').forEach(el => {
+      const handler = e => {
+        const row = e.target.closest('.course-edit-row');
+        if(!row) return;
+        const stack = row.dataset.stack;
+        const pilar = row.dataset.pilar;
+        const i = +row.dataset.idx;
+        const field = e.target.dataset.field;
+        const cat = catalogState[areaCode];
+        if(cat[stack] && cat[stack][pilar] && cat[stack][pilar][i]){
+          cat[stack][pilar][i][field] = e.target.value;
+          saveCatalog(areaCode);
+          renderCatalog(areaCode);
+          if(field === 'tag'){ e.target.className = 'course-edit-tag tag-' + e.target.value; }
+        }
+      };
+      el.addEventListener('input', handler);
+      el.addEventListener('change', handler);
+    });
+    root.querySelectorAll('.course-edit-remove').forEach(el => {
+      el.addEventListener('click', e => {
+        const row = e.currentTarget.closest('.course-edit-row');
+        if(!row) return;
+        const stack = row.dataset.stack;
+        const pilar = row.dataset.pilar;
+        const i = +row.dataset.idx;
+        const cat = catalogState[areaCode];
+        if(cat[stack] && cat[stack][pilar]){
+          cat[stack][pilar].splice(i, 1);
+          saveCatalog(areaCode);
+          renderCatalog(areaCode);
+          renderEditor(areaCode);
+        }
+      });
+    });
+    root.querySelectorAll('.btn-add-course').forEach(el => {
+      el.addEventListener('click', e => {
+        const stack = e.currentTarget.dataset.stack;
+        const pilar = e.currentTarget.dataset.pilar;
+        const cat = catalogState[areaCode];
+        if(!cat[stack]) cat[stack] = {};
+        if(!cat[stack][pilar]) cat[stack][pilar] = [];
+        cat[stack][pilar].push({name:'', url:'', platform:'', tag:''});
+        saveCatalog(areaCode);
+        renderCatalog(areaCode);
+        renderEditor(areaCode);
+        const rows = document.querySelectorAll('#catalog-editor-' + areaCode + ' .course-edit-rows[data-stack="' + stack + '"][data-pilar="' + pilar + '"] input[data-field="name"]');
+        const last = rows[rows.length - 1];
+        if(last){ last.focus(); }
+      });
+    });
+  }
+
+  function saveCatalog(areaCode){
+    try{ localStorage.setItem('aa-plan-catalog-' + areaCode, JSON.stringify(catalogState[areaCode])); }catch(e){}
+  }
+
+  function setCatStatus(areaCode, msg, kind){
+    const el = document.getElementById('cat-status-' + areaCode);
+    if(!el) return;
+    el.textContent = msg || '';
+    el.className = 'config-status' + (kind ? ' ' + kind : '');
+    if(msg) setTimeout(() => { if(el.textContent === msg){ el.textContent = ''; el.className = 'config-status'; } }, 5000);
+  }
+
+  function exportCatalog(areaCode){
+    const blob = new Blob([JSON.stringify(catalogState[areaCode], null, 2)], {type:'application/json;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'catalogo-' + areaCode + '.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    setCatStatus(areaCode, 'JSON exportado.', 'success');
+  }
+
+  function initCatalog(areaCode){
+    initialCatalog[areaCode] = parseCatalog(areaCode);
+    indexCourseLists(areaCode);
+    indexPilarNames(areaCode);
+    let saved = null;
+    try{
+      const s = localStorage.getItem('aa-plan-catalog-' + areaCode);
+      if(s) saved = JSON.parse(s);
+    }catch(e){}
+    catalogState[areaCode] = saved || JSON.parse(JSON.stringify(initialCatalog[areaCode]));
+    indexPilars(areaCode);
+    renderCatalog(areaCode);
+    renderEditor(areaCode);
+
+    const exportBtn = document.getElementById('btn-export-cat-' + areaCode);
+    if(exportBtn) exportBtn.addEventListener('click', () => exportCatalog(areaCode));
+
+    const importBtn = document.getElementById('btn-import-cat-' + areaCode);
+    const fileInput = document.getElementById('cat-json-' + areaCode);
+    if(importBtn && fileInput){
+      importBtn.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if(!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try{
+            const data = JSON.parse(String(ev.target.result || ''));
+            if(typeof data !== 'object' || !data) throw new Error('JSON inválido');
+            catalogState[areaCode] = data;
+            indexPilars(areaCode);
+            saveCatalog(areaCode);
+            renderCatalog(areaCode);
+            renderEditor(areaCode);
+            setCatStatus(areaCode, 'Catálogo importado correctamente.', 'success');
+          }catch(err){
+            setCatStatus(areaCode, 'Error al importar JSON: ' + err.message, 'error');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+        e.target.value = '';
+      });
+    }
+
+    const resetBtn = document.getElementById('btn-reset-cat-' + areaCode);
+    if(resetBtn) resetBtn.addEventListener('click', () => {
+      if(!confirm('¿Restablecer el catálogo de ' + AREAS[areaCode].label + ' a su versión original? Se perderán los cambios actuales.')) return;
+      catalogState[areaCode] = JSON.parse(JSON.stringify(initialCatalog[areaCode]));
+      indexPilars(areaCode);
+      try{ localStorage.removeItem('aa-plan-catalog-' + areaCode); }catch(e){}
+      renderCatalog(areaCode);
+      renderEditor(areaCode);
+      setCatStatus(areaCode, 'Catálogo restablecido al original.', 'success');
+    });
+  }
+
+  // Inicializar editor de catálogo para ambas áreas
+  Object.keys(AREAS).forEach(code => initCatalog(code));
+})();
+</script>
+
+</body>
+</html>

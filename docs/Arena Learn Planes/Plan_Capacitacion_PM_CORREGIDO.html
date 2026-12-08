@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Opciones para Plan de Capacitación PM 2026 — Arena Analytics</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,300&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --brand:#2D3A6B;
+  /* Nivel colors */
+  --jr:#2E75B6;    --jr-bg:#EBF3FF;  --jr-bd:#BFDBFE;
+  --mid:#0D7377;   --mid-bg:#E6F7F7; --mid-bd:#99D6D8;
+  --snr:#1F4E79;   --snr-bg:#E8EFF6; --snr-bd:#A8C4DC;
+  /* Dominio colors — mirror DS pillars */
+  --p1:#BE185D;--p1bg:#FDF2F8;--p1bd:#FBCFE8;
+  --p2:#6D28D9;--p2bg:#F5F3FF;--p2bd:#DDD6FE;
+  --p3:#1D4ED8;--p3bg:#EFF6FF;--p3bd:#BFDBFE;
+  --p4:#065F46;--p4bg:#ECFDF5;--p4bd:#A7F3D0;
+  --p5:#92400E;--p5bg:#FFFBEB;--p5bd:#FDE68A;
+  --p6:#4B5563;--p6bg:#F3F4F6;--p6bd:#D1D5DB;
+  --p7:#374151;--p7bg:#F9FAFB;--p7bd:#E5E7EB;
+  --ant:#DA7756;--ant-bg:#FFF3EE;--ant-tx:#7C2D12;
+  --coursera:#0056D2;
+  --ink:#111827;--soft:#4B5563;--muted:#9CA3AF;--bg:#F9FAFB;--white:#FFFFFF;--line:#E5E7EB;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6}
+.page{max-width:1200px;margin:0 auto;padding:48px 36px}
+
+/* NAV */
+.nav-header{display:flex;align-items:center;justify-content:space-between;padding:16px 36px;background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:100}
+.nav-links{display:flex;gap:6px;flex-wrap:wrap}
+.nav-btn{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border:1px solid var(--line);border-radius:4px;background:var(--white);color:var(--soft);cursor:pointer;text-decoration:none;transition:all .15s}
+.nav-btn:hover{background:var(--brand);color:var(--white);border-color:var(--brand)}
+
+/* MASTHEAD */
+.masthead{display:grid;grid-template-columns:1fr auto;align-items:end;gap:32px;margin-bottom:64px;padding-bottom:40px;border-bottom:2px solid var(--ink)}
+.eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--brand);margin-bottom:14px}
+.masthead h1{font-family:'Fraunces',serif;font-size:52px;font-weight:700;line-height:1.0;letter-spacing:-.03em;color:var(--ink)}
+.masthead h1 em{font-style:italic;font-weight:300;color:var(--brand)}
+.meta-row{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap}
+.meta-tag{font-family:'DM Mono',monospace;font-size:11px;padding:4px 12px;border:1px solid var(--line);border-radius:3px;color:var(--soft);background:var(--white)}
+.stat-big{font-family:'Fraunces',serif;font-size:80px;font-weight:700;color:var(--line);line-height:1;text-align:right;letter-spacing:-.04em}
+.stat-label{font-size:12px;color:var(--muted);text-align:right;letter-spacing:.06em;text-transform:uppercase}
+
+/* SECTIONS */
+.section{margin-bottom:72px}
+.section-eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.section-title{font-family:'Fraunces',serif;font-size:28px;font-weight:600;color:var(--ink);margin-bottom:24px}
+
+/* CONTEXT */
+.ctx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--ink)}
+.ctx-cell{background:var(--white);padding:24px 28px}
+.ctx-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.ctx-val{font-family:'Fraunces',serif;font-size:17px;font-weight:500;margin-bottom:6px}
+.ctx-sub{font-size:13px;color:var(--soft);line-height:1.6}
+
+/* PILLARS */
+.pilares-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.pilares-grid-trans{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:40px}
+.pilar-card{padding:18px 16px;border-radius:8px;border:1px solid}
+.pilar-card-num{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;margin-bottom:6px;opacity:.7}
+.pilar-card-name{font-size:13px;font-weight:500;line-height:1.35}
+.pilar-card-desc{font-size:12px;margin-top:8px;line-height:1.55;opacity:.85}
+.pilares-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;margin-top:4px}
+
+/* LEVEL BADGE ROW */
+.level-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--ink);border:1px solid var(--ink);margin-bottom:40px}
+.level-cell{padding:20px 22px}
+.level-cell-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:6px}
+.level-cell-title{font-family:'Fraunces',serif;font-size:20px;font-weight:600;margin-bottom:4px}
+.level-cell-sub{font-size:12px;line-height:1.5;opacity:.8}
+.level-cell-people{font-family:'DM Mono',monospace;font-size:11px;margin-top:10px;opacity:.65}
+
+/* STACKS GRID */
+.stacks-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.stack-card{border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
+.stack-hdr{padding:18px 22px 14px;border-bottom:1px solid var(--line)}
+.stack-badge{display:inline-flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;padding:3px 10px;border-radius:3px;margin-bottom:10px}
+.stack-name{font-family:'Fraunces',serif;font-size:22px;font-weight:600;line-height:1.1;margin-bottom:6px}
+.stack-desc{font-size:12px;color:var(--soft);line-height:1.6}
+.stack-enfoque{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:8px;display:flex;align-items:center;gap:6px}
+.stack-enfoque::before{content:'';display:inline-block;width:20px;height:1px;background:var(--muted)}
+.stack-body{padding:18px 22px}
+
+/* PILAR ROW */
+.pilar-row{margin-bottom:16px}
+.pilar-row:last-child{margin-bottom:0}
+.pilar-row-hdr{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pilar-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.pilar-row-name{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase}
+.course-list{display:flex;flex-direction:column;gap:4px;padding-left:16px}
+.course-item{display:flex;align-items:flex-start;gap:8px;padding:5px 8px;border-radius:5px;background:var(--bg);border:1px solid var(--line)}
+.course-item a{font-size:12px;color:var(--ink);text-decoration:none;border-bottom:1px solid transparent;transition:border-color .15s;line-height:1.4;flex:1;min-width:0}
+.course-item a:hover{border-bottom-color:var(--brand);color:var(--brand)}
+.course-item-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);flex-shrink:0;min-width:16px;padding-top:1px}
+.course-item-plat{font-size:10px;color:var(--muted);flex-shrink:0;margin-left:auto;white-space:nowrap;padding-top:2px}
+.course-item-brecha{font-size:10px;color:var(--soft);flex-shrink:0;font-style:italic;max-width:200px;text-align:right;padding-top:2px}
+.level-tag{font-family:'DM Mono',monospace;font-size:9px;padding:1px 6px;border-radius:3px;white-space:nowrap;flex-shrink:0;margin-left:4px}
+.tag-jr{background:var(--jr-bg);color:var(--jr);border:1px solid var(--jr-bd)}
+.tag-mid{background:var(--mid-bg);color:var(--mid);border:1px solid var(--mid-bd)}
+.tag-snr{background:var(--snr-bg);color:var(--snr);border:1px solid var(--snr-bd)}
+.tag-all{background:#F3F4F6;color:#374151;border:1px solid #D1D5DB}
+.coursera-tag{font-family:'DM Mono',monospace;font-size:9px;padding:1px 5px;border-radius:3px;background:#EFF6FF;color:#0056D2;border:1px solid #BFDBFE;white-space:nowrap;flex-shrink:0;margin-left:4px}
+
+.ko-badge{font-family:'DM Mono',monospace;font-size:9px;font-weight:500;color:#C00000;flex-shrink:0;margin-left:4px;white-space:nowrap}
+.phase-pill{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;font-family:'DM Mono',monospace;font-size:9px;font-weight:700;flex-shrink:0;margin-left:4px;color:#fff}
+.phase-f{background:#1D4ED8}
+.phase-i{background:#065F46}
+.phase-a{background:#7C3AED}
+.pilar-sublabel{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:8px 0 4px;border-bottom:1px solid var(--line);margin-bottom:6px}
+
+/* CERT ITEM */
+.cert-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:8px;border:1px solid var(--line);background:var(--white);margin-bottom:8px}
+.cert-item:last-child{margin-bottom:0}
+.cert-exam{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;padding:3px 8px;border-radius:3px;flex-shrink:0;margin-top:1px}
+.cert-info{flex:1;min-width:0}
+.cert-name{font-size:13px;font-weight:500;color:var(--ink);margin-bottom:2px}
+.cert-detail{font-size:11px;color:var(--muted)}
+.cert-pilar{font-family:'DM Mono',monospace;font-size:10px;margin-top:4px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+
+/* MICRO STACK COLLAPSIBLE */
+.micro-pilar{margin-bottom:8px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.micro-pilar:last-child{margin-bottom:0}
+.micro-pilar-hdr{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;cursor:pointer;list-style:none;background:var(--bg);user-select:none;transition:background .15s}
+.micro-pilar-hdr::-webkit-details-marker{display:none}
+.micro-pilar-hdr:hover{background:#F1F0EE}
+.micro-pilar-left{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.micro-count{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-left:4px;flex-shrink:0}
+.micro-chevron{flex-shrink:0;transition:transform .2s;transform:rotate(-90deg)}
+details[open] .micro-chevron{transform:rotate(0deg)}
+details[open] .micro-pilar-hdr{border-bottom:1px solid var(--line)}
+.micro-pilar .course-list{padding:6px 8px 8px;background:var(--white)}
+
+/* WORKSHOP NOTE */
+.workshop-note{margin-top:16px;padding:12px 14px;border-radius:8px;border:1px solid #FDE68A;background:#FFFBEB;font-size:12px;color:#92400E;line-height:1.6}
+.workshop-note-hdr{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#92400E;margin-bottom:5px;display:flex;align-items:center;gap:6px}
+
+/* CATALOG HEADER */
+.catalog-hdr{background:#0F2640;padding:28px 32px;border-radius:10px;margin-bottom:8px}
+.catalog-hdr-eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:8px}
+.catalog-hdr-title{font-family:'Fraunces',serif;font-size:26px;font-weight:600;color:#fff;line-height:1.2;margin-bottom:6px}
+.catalog-hdr-sub{font-size:13px;color:rgba(255,255,255,.55)}
+.catalog-notes{border:1px solid var(--line);border-radius:10px;padding:14px 20px;background:#FFFEF9;display:flex;gap:24px;flex-direction:column;margin-bottom:0}
+.note-item{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--soft)}
+.note-dot{width:6px;height:6px;border-radius:50%;background:var(--brand);margin-top:5px;flex-shrink:0}
+
+/* FOOTER */
+.page-footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.footer-note{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)}
+
+/* OPORTUNIDADES SECTION */
+.opps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:32px}
+.opp-card{border-radius:8px;border:1px solid var(--line);overflow:hidden}
+.opp-card-hdr{padding:12px 14px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;font-weight:500}
+.opp-card-body{padding:10px 14px 14px}
+.opp-item{font-size:12px;color:var(--soft);line-height:1.6;margin-bottom:6px;display:flex;gap:6px}
+.opp-item::before{content:'⚡';flex-shrink:0;font-size:10px;margin-top:2px}
+.opp-item:last-child{margin-bottom:0}
+
+@media(max-width:900px){
+  .masthead,.ctx-grid,.level-strip{grid-template-columns:1fr}
+  .pilares-grid{grid-template-columns:repeat(2,1fr)}
+  .pilares-grid-trans{grid-template-columns:1fr}
+  .stacks-grid{grid-template-columns:1fr}
+  .opps-grid{grid-template-columns:1fr}
+  .stat-big,.stat-label{display:none}
+}
+.needs-review{font-family:'DM Mono',monospace;font-size:9px;padding:1px 6px;border-radius:3px;background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5;white-space:nowrap;flex-shrink:0;margin-left:4px;font-weight:600}
+</style>
+</head>
+<body>
+
+<nav class="nav-header" style="flex-direction:row-reverse;">
+  <div class="nav-links">
+    <a href="#contexto" class="nav-btn">Contexto</a>
+    <a href="#dominios" class="nav-btn">Dominios</a>
+    <a href="#catalogo" class="nav-btn">Catálogo</a>
+    <a href="#ko-suggestions" class="nav-btn" style="color:#C00000;border-color:#FECACA;">KO</a>
+  </div>
+  <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);">Arena Analytics · 2026</div>
+</nav>
+
+<div class="page">
+
+<!-- MASTHEAD -->
+<div class="masthead">
+  <div>
+    <div class="eyebrow">Arena Analytics · Opciones para Plan de Capacitación PM 2026</div>
+    <h1>Product<br><em>Management</em></h1>
+    <div class="meta-row">
+      <span class="meta-tag">Jr · Mid · Snr · Lead</span>
+      <span class="meta-tag">3–10 hrs / semana</span>
+      <span class="meta-tag">Mayo – Diciembre 2026</span>
+    </div>
+  </div>
+  <div>
+    <div class="stat-big">4</div>
+    <div class="stat-label">4 stacks · 8 pilares</div>
+  </div>
+</div>
+
+<!-- CONTEXTO -->
+<div class="section" id="contexto">
+  <div class="section-eyebrow">Contexto estratégico</div>
+  <div class="ctx-grid">
+    <div class="ctx-cell">
+      <div class="ctx-lbl">El rol en Arena</div>
+      <div class="ctx-val">PM como puente entre cliente y equipo técnico</div>
+      <div class="ctx-sub">El PM de Arena no es un coordinador. Es el traductor entre la necesidad del cliente y la solución técnica — gestiona proyectos, define soluciones y es el principal garante de la calidad del entregable.</div>
+    </div>
+    <div class="ctx-cell">
+      <div class="ctx-lbl">El estándar del cliente</div>
+      <div class="ctx-val">Clientes enterprise con alta exigencia</div>
+      <div class="ctx-sub">Los clientes de Arena operan con estándares propios de corporativo global. Comunicación ejecutiva impecable, entregables sin retrabajo y gestión proactiva no son opcionales — son el piso mínimo esperado.</div>
+    </div>
+    <div class="ctx-cell">
+      <div class="ctx-lbl">El enfoque del plan</div>
+      <div class="ctx-val">Cursos sugeridos</div>
+      <div class="ctx-sub">Cada miembro del equipo elige sus cursos según su rol en proyectos actuales, los temas en los que debe crecer y su disponibilidad real de tiempo.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- DOMINIOS -->
+<div class="section" id="dominios">
+  <div class="section-eyebrow">Dominios de capacitación</div>
+  <div class="section-title">8 dominios del plan</div>
+
+  <div class="pilares-label">4 dominios core del PM en Arena</div>
+  <div class="pilares-grid">
+    <div class="pilar-card" style="background:var(--p1bg);border-color:var(--p1bd)">
+      <div class="pilar-card-num" style="color:var(--p1)">01</div>
+      <div class="pilar-card-name" style="color:var(--p1)">Gestión de Proyectos y Operación</div>
+      <div class="pilar-card-desc" style="color:var(--p1)">Rutinas Scrum, plan de trabajo, backlog, estimación, reportes de estatus y disciplina operativa. Sin esta base, todo lo demás falla.</div>
+    </div>
+    <div class="pilar-card" style="background:var(--p2bg);border-color:var(--p2bd)">
+      <div class="pilar-card-num" style="color:var(--p2)">02</div>
+      <div class="pilar-card-name" style="color:var(--p2)">Comunicación con Cliente y Stakeholders</div>
+      <div class="pilar-card-desc" style="color:var(--p2)">Preparación de sesiones, presentaciones ejecutivas, minutas, storytelling con datos y gestión de expectativas en situaciones difíciles.</div>
+    </div>
+    <div class="pilar-card" style="background:var(--p3bg);border-color:var(--p3bd)">
+      <div class="pilar-card-num" style="color:var(--p3)">03</div>
+      <div class="pilar-card-name" style="color:var(--p3)">Diseño de Soluciones y QA</div>
+      <div class="pilar-card-desc" style="color:var(--p3)">Capacidad de cuestionar y validar soluciones técnicas, detectar problemas antes del cliente y asegurar la calidad de los entregables.</div>
+    </div>
+    <div class="pilar-card" style="background:var(--p4bg);border-color:var(--p4bd)">
+      <div class="pilar-card-num" style="color:var(--p4)">04</div>
+      <div class="pilar-card-name" style="color:var(--p4)">Marco Técnico en Datos e IA</div>
+      <div class="pilar-card-desc" style="color:var(--p4)">Comprender el stack técnico que construye el equipo DS/DE: analytics, SQL, pipelines, ML, LLMs y arquitecturas cloud. Lenguaje común con el equipo.</div>
+    </div>
+  </div>
+
+  <div class="pilares-label">4 dominios transversales</div>
+  <div class="pilares-grid-trans">
+    <div class="pilar-card" style="background:var(--p5bg);border-color:var(--p5bd)">
+      <div class="pilar-card-num" style="color:var(--p5)">05</div>
+      <div class="pilar-card-name" style="color:var(--p5)">Anticipación y Gestión de Riesgos</div>
+      <div class="pilar-card-desc" style="color:var(--p5)">Pasar de ejecución reactiva a gestión proactiva. Análisis de impacto de cambios, identificación de riesgos y planificación de escenarios futuros.</div>
+    </div>
+    <div class="pilar-card" style="background:var(--p6bg);border-color:var(--p6bd)">
+      <div class="pilar-card-num" style="color:var(--p6)">06</div>
+      <div class="pilar-card-name" style="color:var(--p6)">Liderazgo y Desarrollo de Equipo</div>
+      <div class="pilar-card-desc" style="color:var(--p6)">Delegación efectiva, mentoría, conversaciones difíciles y retroalimentación directa. Relevante principalmente para Mid-Senior con reporte directo.</div>
+    </div>
+    <div class="pilar-card" style="background:var(--p7bg);border-color:var(--p7bd)">
+      <div class="pilar-card-num" style="color:var(--p7)">07</div>
+      <div class="pilar-card-name" style="color:var(--p7)">Dominio e Industria</div>
+      <div class="pilar-card-desc" style="color:var(--p7)">Contexto sectorial para construir propuestas de valor reales. Retail, bienes de consumo y supply chain — los sectores de los clientes actuales de Arena.</div>
+    </div>
+    <div class="pilar-card" style="background:#FEF3C7;border-color:#FCD34D">
+      <div class="pilar-card-num" style="color:#92400E">08</div>
+      <div class="pilar-card-name" style="color:#92400E">Pensamiento Crítico</div>
+      <div class="pilar-card-desc" style="color:#92400E">Cuestionar, estructurar y validar antes de actuar — especialmente ante outputs de IA. Aplica a todos los niveles.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- CATÁLOGO -->
+<div class="section" id="catalogo">
+
+  <div class="catalog-hdr">
+    <div class="catalog-hdr-eyebrow">Catálogo de capacitación · 4 stacks independientes</div>
+    <div class="catalog-hdr-title">Core · Cert · Micro · Sanity</div>
+    <div class="catalog-hdr-sub">Coursera · Udemy · Microsoft Learn · DataCamp · McKinsey Forward · Gratuitos salvo donde se indica</div>
+  </div>
+  <div class="catalog-notes" style="margin-bottom:24px;">
+    <div class="note-item"><div class="note-dot"></div><span>Los 4 stacks son dimensiones independientes del catálogo, no etapas secuenciales. Cada miembro elige según su nivel, brecha identificada en la evaluación y proyectos actuales.</span></div>
+    <div class="note-item">
+      <div class="note-dot" style="background:var(--jr)"></div>
+      <span>Las etiquetas <span style="font-family:'DM Mono',monospace;font-size:10px;padding:1px 5px;border-radius:3px;background:var(--jr-bg);color:var(--jr);border:1px solid var(--jr-bd);">Jr</span> &nbsp;<span style="font-family:'DM Mono',monospace;font-size:10px;padding:1px 5px;border-radius:3px;background:var(--mid-bg);color:var(--mid);border:1px solid var(--mid-bd);">Mid</span>&nbsp; <span style="font-family:'DM Mono',monospace;font-size:10px;padding:1px 5px;border-radius:3px;background:var(--snr-bg);color:var(--snr);border:1px solid var(--snr-bd);">Snr</span> indican el nivel para el que el curso es prioritario. Un curso sin etiqueta es relevante para todos los niveles.</span>
+    </div>
+    <div class="note-item"><div class="note-dot" style="background:#0056D2"></div><span style="color:#0056D2;font-weight:500;">⚠️ Coursera — Los cursos marcados requieren licencia activa.</span></div>
+  </div>
+
+  <div class="stacks-grid">
+
+    <!-- CORE STACK -->
+    <div class="stack-card">
+      <div class="stack-hdr">
+        <div class="stack-badge" style="background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;">Core Stack</div>
+        <div class="stack-name">Aprendizaje<br>Estructurado</div>
+        <div class="stack-desc">Cursos completos que construyen profundidad real en los dominios más críticos del PM. Organizados por dominio y etiquetados por nivel. La ruta recomendada para desarrollar las brechas identificadas en la evaluación.</div>
+        <div class="stack-enfoque">Enfoque en profundidad — 7 dominios · prioridad por nivel</div>
+      </div>
+      <div class="stack-body">
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:var(--p1)"></div><span class="pilar-row-name" style="color:var(--p1)">01 — Gestión de Proyectos y Operación</span></div>
+          <div class="course-list">
+            <div class="course-item">
+              <span class="course-item-num">1</span>
+              <a href="https://www.coursera.org/professional-certificates/google-project-management" target="_blank">Google Project Management Certificate (módulos 1-2)</a>
+              <span class="level-tag tag-jr">Jr</span>
+              <span class="coursera-tag">⚠️ Coursera</span>
+              <span class="course-item-plat">Google</span>
+            </div>
+            <div class="course-item">
+              <span class="course-item-num">2</span>
+              <a href="https://www.coursera.org/learn/introduction-to-certified-scrum-master" target="_blank">Introduction to Scrum Master Training</a>
+              <span class="level-tag tag-jr">Jr</span>
+              <span class="course-item-plat">~10 h · Coursera · LearnQuest</span>
+            </div>
+            <div class="course-item">
+              <span class="course-item-num">3</span>
+              <a href="https://www.coursera.org/learn/work-smarter-not-harder" target="_blank">Work Smarter, Not Harder: Time Management for Personal & Professional Productivity</a>
+              <span class="level-tag tag-jr">Jr</span>
+              <span class="coursera-tag">⚠️ Coursera</span>
+              <span class="course-item-plat">UC Irvine</span>
+            </div>
+            <div class="course-item">
+              <span class="course-item-num">4</span>
+              <a href="https://www.coursera.org/learn/advanced-project-management-and-leadership" target="_blank">Advanced Project Management and Leadership</a>
+              <span class="level-tag tag-snr">Snr</span>
+              <span class="coursera-tag">⚠️ Coursera</span>
+              <span class="course-item-plat">UC Irvine</span>
+            </div>
+            <div class="course-item">
+              <span class="course-item-num">5</span>
+              <a href="https://www.coursera.org/learn/agile-leadership-principles-and-practices" target="_blank">Agile Leadership Principles and Practices</a>
+              <span class="level-tag tag-snr">Snr</span>
+              <span class="coursera-tag">⚠️ Coursera</span>
+              <span class="course-item-plat">University of Colorado</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:var(--p2)"></div><span class="pilar-row-name" style="color:var(--p2)">02 — Comunicación con Cliente y Stakeholders</span></div>
+          <div class="course-list">
+            
+            <div class="course-item">
+              <span class="course-item-num">7</span>
+              <a href="https://www.coursera.org/learn/communicate-with-impact" target="_blank">Storytelling and influencing: Communicate with impact</a>
+              <span class="level-tag tag-jr">Jr</span>
+              <span class="coursera-tag">⚠️ Coursera</span>
+              <span class="course-item-plat">Macquarie University</span>
+            </div>
+            <div class="course-item">
+              <span class="course-item-num">8</span>
+              <a href="https://www.coursera.org/learn/wharton-communication-skills" target="_blank">Improving Communication Skills</a>
+              <span class="level-tag tag-jr">Jr</span>
+              <span class="coursera-tag">⚠️ Coursera</span>
+              <span class="course-item-plat">Wharton / UPenn</span>
+            </div>
+            <div class="course-item">
+              <span class="course-item-num">9</span>
+              <a href="https://www.coursera.org/specializations/business-communication" target="_blank">Business Communication</a>
+              <span class="level-tag tag-mid">Mid</span>
+              <span class="coursera-tag">⚠️ Coursera</span>
+              <span class="course-item-plat">U. Colorado Boulder</span>
+            </div>
+            <div class="course-item">
+              <span class="course-item-num">10</span>
+              <a href="https://www.coursera.org/learn/project-management-communication-stakeholders-leadership" target="_blank">Project Management Communication, Stakeholders & Leadership</a>
+              <span class="level-tag tag-snr">Snr</span>
+              <span class="coursera-tag">⚠️ Coursera</span>
+              <span class="course-item-plat">University of Colorado</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:var(--p3)"></div><span class="pilar-row-name" style="color:var(--p3)">03 — Diseño de Soluciones, Storytelling y QA</span></div>
+          <div class="course-list">
+            
+            
+            <div class="course-item">
+              <span class="course-item-num">·</span>
+              <a href="https://www.datacamp.com/courses/data-storytelling-concepts" target="_blank">Data Storytelling Concepts</a>
+              <span class="level-tag tag-mid">Mid</span>
+              <span class="course-item-plat">2 h · DataCamp</span>
+            </div>
+            <div class="course-item">
+              <span class="course-item-num">·</span>
+              <a href="https://www.datacamp.com/courses/communicating-data-insights" target="_blank">Communicating Data Insights</a>
+              <span class="level-tag tag-mid">Mid</span>
+              <span class="course-item-plat">2 h · DataCamp</span>
+            </div>
+            <div class="course-item">
+              <span class="course-item-num">·</span>
+              <a href="https://www.datacamp.com/tracks/data-storytelling" target="_blank">Data Storytelling</a>
+              <span class="level-tag tag-mid">Mid</span>
+              <span class="course-item-plat">Skill Track · DataCamp</span>
+            </div>
+            <div class="course-item">
+              <span class="course-item-num">14</span>
+              <a href="https://www.udemy.com/course/become-a-product-manager-learn-the-skills-get-a-job/" target="_blank">Become a Product Manager | Learn the Skills & Get the Job</a>
+              <span class="level-tag tag-mid">Mid</span>
+              <span class="course-item-plat">1 h · LinkedIn Learning</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:var(--p4)"></div><span class="pilar-row-name" style="color:var(--p4)">04 — Marco Técnico en Datos e IA</span></div>
+          <div class="course-list">
+            <div class="course-item">
+              <span class="course-item-num">15</span>
+              <a href="https://www.coursera.org/professional-certificates/google-data-analytics" target="_blank">Google Data Analytics Professional Certificate</a>
+              <span class="level-tag tag-mid">Mid</span>
+              <span class="coursera-tag">⚠️ Coursera</span>
+              <span class="course-item-plat">Google</span>
+            </div>
+            
+            <div class="course-item">
+              <span class="course-item-num">17</span>
+              <a href="https://learn.microsoft.com/en-us/training/paths/azure-data-fundamentals-explore-core-data-concepts/" target="_blank">Microsoft Azure Data Fundamentals</a>
+              <span class="level-tag tag-mid">Mid</span>
+              <span class="course-item-plat">MS Learn · Gratis</span>
+            </div>
+            <div class="course-item">
+              <span class="course-item-num">18</span>
+              <a href="https://learn.microsoft.com/en-us/credentials/certifications/power-bi-data-analyst-associate/" target="_blank">Power BI Data Analyst</a>
+              <span class="level-tag tag-mid">Mid</span>
+              <span class="course-item-plat">MS Learn · Gratis</span>
+            </div>
+            <div class="course-item">
+              <span class="course-item-num">19</span>
+              <a href="https://www.coursera.org/learn/ai-for-everyone" target="_blank">AI for Everyone</a><span class="ko-badge">KO</span><span class="phase-pill phase-i">I</span>
+              <span class="level-tag tag-mid">Mid</span>
+              <span class="coursera-tag">⚠️ Coursera</span>
+              <span class="course-item-plat">~6 h · Coursera · DeepLearning.AI</span>
+            </div>
+            <div class="course-item">
+              <span class="course-item-num">20</span>
+              <a href="https://www.coursera.org/learn/data-analysis-with-python" target="_blank">Data Analysis with Python</a>
+              <span class="level-tag tag-mid">Mid</span>
+              <span class="coursera-tag">⚠️ Coursera</span>
+              <span class="course-item-plat">IBM</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:var(--p5)"></div><span class="pilar-row-name" style="color:var(--p5)">05 — Anticipación y Gestión de Riesgos</span></div>
+          <div class="course-list">
+            <div class="course-item">
+              <span class="course-item-num">21</span>
+              <a href="https://www.coursera.org/learn/agile-project-management" target="_blank">Agile Project Management</a>
+              <span class="level-tag tag-mid">Mid</span>
+              <span class="coursera-tag">⚠️ Coursera</span>
+              <span class="course-item-plat">Google</span>
+            </div>
+            <div class="course-item">
+              <span class="course-item-num">22</span>
+              <a href="https://www.coursera.org/learn/project-risk-management" target="_blank">Managing Project Risks and Changes</a>
+              <span class="level-tag tag-mid">Mid</span>
+              <span class="course-item-plat">~7 h · Coursera · UC Irvine</span>
+            </div>
+            <div class="course-item">
+              <span class="course-item-num">23</span>
+              <a href="https://www.coursera.org/learn/critical-thinking-problem-solving" target="_blank">Critical Thinking & Problem Solving</a>
+              <span class="level-tag tag-snr">Snr</span>
+              <span class="coursera-tag">⚠️ Coursera</span>
+              <span class="course-item-plat">Rochester Inst. of Technology</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:var(--p6)"></div><span class="pilar-row-name" style="color:var(--p6)">06 — Liderazgo y Desarrollo de Equipo</span></div>
+          <div class="course-list">
+            <div class="course-item">
+              <span class="course-item-num">24</span>
+              <a href="https://www.coursera.org/learn/everyday-leadership-foundation" target="_blank">Foundations of Everyday Leadership</a>
+              <span class="level-tag tag-mid">Mid</span>
+              <span class="coursera-tag">⚠️ Coursera</span>
+              <span class="course-item-plat">~16 h · Coursera · U. Illinois</span>
+            </div>
+            <div class="course-item">
+              <span class="course-item-num">25</span>
+              <a href="https://www.coursera.org/learn/feedback" target="_blank">Giving Helpful Feedback</a>
+              <span class="level-tag tag-mid">Mid</span>
+              <span class="coursera-tag">⚠️ Coursera</span>
+              <span class="course-item-plat">U. Colorado</span>
+            </div>
+            <div class="course-item">
+              <span class="course-item-num">26</span>
+              <a href="https://www.coursera.org/learn/emotional-intelligence-in-leadership-1" target="_blank">Emotional Intelligence in Leadership</a>
+              <span class="level-tag tag-mid">Mid</span>
+              <span class="coursera-tag">⚠️ Coursera</span>
+              <span class="course-item-plat">~3 h · Coursera</span>
+            </div>
+            
+          </div>
+        </div>
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:var(--p7)"></div><span class="pilar-row-name" style="color:var(--p7)">07 — Negociación y Posicionamiento Ejecutivo</span></div>
+          <div class="course-list">
+            <div class="course-item">
+              <span class="course-item-num">28</span>
+              <a href="https://www.coursera.org/learn/negotiation-skills" target="_blank">Successful Negotiation: Essential Strategies and Skills</a>
+              <span class="level-tag tag-snr">Snr</span>
+              <span class="coursera-tag">⚠️ Coursera</span>
+              <span class="course-item-plat">U. Michigan</span>
+            </div>
+            
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- CERT STACK -->
+    <div class="stack-card">
+      <div class="stack-hdr">
+        <div class="stack-badge" style="background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;">Cert Stack</div>
+        <div class="stack-name">Aprendizaje<br>Certificado</div>
+        <div class="stack-desc">Certificaciones que validan externamente las habilidades técnicas y de gestión del PM. Especialmente relevantes para los dominios de datos e IA donde el PM necesita credibilidad ante equipos técnicos y clientes.</div>
+        <div class="stack-enfoque">Enfoque vertical — validación externa de dominios clave</div>
+      </div>
+      <div class="stack-body">
+
+        <div class="cert-item">
+          <div class="cert-exam" style="background:#F5F3FF;color:#6D28D9;">PMP</div>
+          <div class="cert-info">
+            <div class="cert-name"><a href="https://www.pmi.org/certifications/project-management-pmp" target="_blank" style="color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);">Project Management Professional (PMI)</a></div>
+            <div class="cert-detail">PMI · Examen ~$405 USD miembro / $555 no miembro</div>
+            <div class="cert-pilar"><div style="width:6px;height:6px;border-radius:50%;background:var(--p1);flex-shrink:0"></div><span style="color:var(--p1);font-size:10px;">Dominio 01 — Gestión de proyectos · Reconocimiento global</span></div>
+            <div style="font-size:11px;color:var(--soft);margin-top:6px;line-height:1.5;">La certificación de gestión de proyectos más reconocida globalmente. Recomendada para Senior PM como diferenciador de carrera y credencial ante clientes enterprise.</div>
+          </div>
+        </div>
+
+        <div class="cert-item">
+          <div class="cert-exam" style="background:#EBF3FF;color:var(--jr);">PL-300</div>
+          <div class="cert-info">
+            <div class="cert-name"><a href="https://learn.microsoft.com/en-us/credentials/certifications/power-bi-data-analyst-associate/" target="_blank" style="color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);">Microsoft Power BI Data Analyst Associate</a></div>
+            <div class="cert-detail">MS Learn · Gratis para preparación · Examen ~$165 USD</div>
+            <div class="cert-pilar"><div style="width:6px;height:6px;border-radius:50%;background:var(--p4);flex-shrink:0"></div><span style="color:var(--p4);font-size:10px;">Dominio 04 — Marco técnico · Herramienta central en Arena</span></div>
+            <div style="font-size:11px;color:var(--soft);margin-top:6px;line-height:1.5;">Relevante para Mid PM que trabaja con dashboards y reportes. Credibilidad real ante el cliente y el equipo técnico.</div>
+          </div>
+        </div>
+
+        <div class="cert-item">
+          <div class="cert-exam" style="background:#EBF3FF;color:var(--mid);">DP-900</div>
+          <div class="cert-info">
+            <div class="cert-name"><a href="https://learn.microsoft.com/en-us/training/paths/azure-data-fundamentals-explore-core-data-concepts/" target="_blank" style="color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);">Microsoft Azure Data Fundamentals (DP-900)</a></div>
+            <div class="cert-detail">MS Learn · Gratis para preparación · Examen ~$165 USD</div>
+            <div class="cert-pilar"><div style="width:6px;height:6px;border-radius:50%;background:var(--p4);flex-shrink:0"></div><span style="color:var(--p4);font-size:10px;">Dominio 04 — Marco técnico · Arquitecturas cloud, pipelines</span></div>
+            <div style="font-size:11px;color:var(--soft);margin-top:6px;line-height:1.5;">Fundamentos del stack que opera el equipo DE de Arena. Permite al Mid PM hablar el mismo lenguaje técnico del proyecto sin ser técnico.</div>
+          </div>
+        </div>
+
+        <div class="cert-item">
+          <div class="cert-exam" style="background:#EFF6FF;color:#1D4ED8;">AI-900</div>
+          <div class="cert-info">
+            <div class="cert-name"><a href="https://learn.microsoft.com/en-us/training/courses/ai-901t00" target="_blank" style="color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);">Azure AI Fundamentals</a></div>
+            <div class="cert-detail">MS Learn · Gratis para preparación · Examen ~$165 USD</div>
+            <div class="cert-pilar"><div style="width:6px;height:6px;border-radius:50%;background:var(--p4);flex-shrink:0"></div><span style="color:var(--p4);font-size:10px;">Dominio 04 — Marco técnico · Fundamentos de IA y LLMs en Azure</span></div>
+            <div style="font-size:11px;color:var(--soft);margin-top:6px;line-height:1.5;">Permite al PM hablar con autoridad sobre las soluciones de IA que gestiona. Alineado con el stack del cliente principal de Arena (Azure + Claude).</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- MICRO STACK -->
+    <div class="stack-card">
+      <div class="stack-hdr">
+        <div class="stack-badge" style="background:#FDF2F8;color:#BE185D;border:1px solid #FBCFE8;">Micro Stack</div>
+        <div class="stack-name">Aprendizaje<br>Puntual</div>
+        <div class="stack-desc">Cursos cortos de 1–3 horas para aprender un skill específico antes de un proyecto, preparar una presentación importante o mantenerse al día con lo que está cambiando rápido. Principalmente DeepLearning.AI (gratuitos) y DataCamp.</div>
+        <div class="stack-enfoque">Enfoque puntual — skill específico · rápido de consumir · 34 cursos</div>
+      </div>
+      <div class="stack-body">
+
+        <details class="micro-pilar" open>
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:var(--p2)"></div>
+              <span class="pilar-row-name" style="color:var(--p2)">02 — Comunicación Ejecutiva y Storytelling</span>
+              <span class="micro-count">5 cursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--p2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.datacamp.com/courses/communicating-data-insights" target="_blank">Communicating Data Insights</a><span class="level-tag tag-mid">Mid</span><span class="course-item-plat">DataCamp</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.datacamp.com/courses/data-communication-concepts" target="_blank">Data Communication Concepts</a><span class="level-tag tag-mid">Mid</span><span class="course-item-plat">DataCamp</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.datacamp.com/courses/creating-dashboards-in-tableau" target="_blank">Creating Dashboards in Tableau</a><span class="level-tag tag-mid">Mid</span><span class="course-item-plat">DataCamp</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.datacamp.com/courses/introduction-to-power-bi" target="_blank">Introduction to Power BI</a><span class="level-tag tag-jr">Jr</span><span class="course-item-plat">DataCamp</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/learn/building-powerful-reports-and-dashboards-in-powerbi" target="_blank">Building Powerful Reports and Dashboards in Power BI</a><span class="level-tag tag-mid">Mid</span><span class="course-item-plat">~20 h · Coursera · Microsoft</span></div>
+          </div>
+        </details>
+
+        <details class="micro-pilar">
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:var(--p4)"></div>
+              <span class="pilar-row-name" style="color:var(--p4)">04 — Marco Técnico: Analytics y ML</span>
+              <span class="micro-count">7 cursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--p4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.datacamp.com/courses/understanding-machine-learning" target="_blank">Understanding Machine Learning</a><span class="level-tag tag-mid">Mid</span><span class="course-item-plat">DataCamp</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.datacamp.com/courses/introduction-to-data-engineering" target="_blank">Introduction to Data Engineering</a><span class="level-tag tag-mid">Mid</span><span class="course-item-plat">DataCamp</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.datacamp.com/courses/understanding-data-engineering" target="_blank">Understanding Data Engineering</a><span class="level-tag tag-mid">Mid</span><span class="course-item-plat">DataCamp</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.datacamp.com/courses/introduction-to-sql" target="_blank">Introduction to SQL</a><span class="level-tag tag-jr">Jr</span><span class="course-item-plat">DataCamp</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.datacamp.com/courses/intermediate-sql" target="_blank">Intermediate SQL</a><span class="level-tag tag-mid">Mid</span><span class="course-item-plat">DataCamp</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/building-evaluating-advanced-rag" target="_blank">Building and Evaluating Advanced RAG</a><span class="ko-badge">KO</span><span class="phase-pill phase-a">A</span><span class="level-tag tag-snr">Snr</span><span class="course-item-plat">1-2 h · DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/training/modules/fundamentals-generative-ai/" target="_blank">Fundamentals of Generative AI</a><span class="ko-badge">KO</span><span class="phase-pill phase-f">F</span><span class="level-tag tag-mid">Mid</span><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">Microsoft</span></div>
+          </div>
+        </details>
+
+        <details class="micro-pilar">
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:var(--p5)"></div>
+              <span class="pilar-row-name" style="color:var(--p5)">05 — Anticipación y Decisión Estructurada</span>
+              <span class="micro-count">4 cursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--p5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.linkedin.com/learning/using-ai-for-data-driven-insights" target="_blank">Using AI for Data-Driven Insights</a><span class="ko-badge">KO</span><span class="phase-pill phase-i">I</span><span class="level-tag tag-mid">Mid</span><span class="course-item-plat">1 h · LinkedIn Learning</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.datacamp.com/courses/data-driven-decision-making" target="_blank">Data-Driven Decision Making for Business</a><span class="course-item-plat">DataCamp</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/evaluating-debugging-generative-ai" target="_blank">Evaluating and Debugging Generative AI</a><span class="level-tag tag-snr">Snr</span><span class="course-item-plat">DeepLearning.AI</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/quality-safety-llm-applications" target="_blank">Quality and Safety for LLM Applications</a><span class="level-tag tag-snr">Snr</span><span class="course-item-plat">DeepLearning.AI</span></div>
+          </div>
+        </details>
+
+        <details class="micro-pilar">
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:var(--p6)"></div>
+              <span class="pilar-row-name" style="color:var(--p6)">06 — Liderazgo Puntual</span>
+              <span class="micro-count">2 cursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--p6)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item">
+              <span class="course-item-num">·</span>
+              <a href="https://www.coursera.org/learn/managing-as-a-coach" target="_blank">Managing as a Coach</a>
+              <span class="level-tag tag-mid">Mid</span>
+              <span class="coursera-tag">⚠️ Coursera</span>
+              <span class="course-item-plat">~12 h · Coursera · UC Davis</span>
+            </div>
+            <div class="course-item">
+              <span class="course-item-num">·</span>
+              <a href="https://www.coursera.org/learn/manager-of-managers-coaching-and-mentoring-people-managers" target="_blank">Manager of Managers: Coaching and Mentoring People Managers</a>
+              <span class="level-tag tag-mid">Mid</span>
+              <span class="coursera-tag">⚠️ Coursera</span>
+              <span class="course-item-plat">~3 h · Coursera</span>
+            </div>
+            
+          </div>
+        </details>
+
+
+        <!-- P08 PENSAMIENTO CRÍTICO -->
+        <details class="micro-pilar">
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:#D97706"></div>
+              <span class="pilar-row-name" style="color:#92400E">08 — Pensamiento Crítico</span>
+              <span class="micro-count">6 cursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#92400E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/specializations/logic-critical-thinking-duke" target="_blank">Introduction to Logic and Critical Thinking Specialization (Duke)</a><span class="level-tag tag-all">Todos</span><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">Duke · ~12 h</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/specializations/critical-thinking" target="_blank">Critical Thinking: A Brain-Based Guide for the ChatGPT Era</a><span class="level-tag tag-all">Todos</span><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">DeepLearning / Sejnowski · ~16 h</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/learn/mindware" target="_blank">Mindware: Critical Thinking for the Information Age</a><span class="level-tag tag-all">Todos</span><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">U. Michigan · ~12 h</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/learn/creative-thinking-techniques-and-tools-for-success" target="_blank">Creative Thinking: Techniques and Tools for Success</a><span class="level-tag tag-mid">Mid</span><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">Imperial College · ~12 h</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/learn/critical-thinking-problem-solving" target="_blank">Critical Thinking and Problem Solving</a><span class="level-tag tag-snr">Snr</span><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">RIT · ~10 h</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.datacamp.com/courses/introduction-to-ai-for-work" target="_blank">Introduction to AI for Work</a><span class="level-tag tag-all">Todos</span><span class="course-item-plat">DataCamp · 2-3 h</span></div>
+          </div>
+        </details>
+
+        <!-- ML / GEN IA / CLOUD PARA PMs -->
+        <details class="micro-pilar">
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:#065F46"></div>
+              <span class="pilar-row-name" style="color:#065F46">04+ — ML, Gen IA y Cloud para PMs</span>
+              <span class="micro-count">7 cursos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#065F46" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/learn/generative-ai-for-everyone" target="_blank">Generative AI for Everyone</a><span class="level-tag tag-all">Todos</span><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">DeepLearning.AI · ~9 h</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/specializations/generative-ai-for-product-managers" target="_blank">Generative AI for Product Managers</a><span class="level-tag tag-mid">Mid</span><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">IBM · ~12 h</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/professional-certificates/microsoft-ai-product-manager" target="_blank">Microsoft AI Product Manager Professional Certificate</a><span class="level-tag tag-snr">Snr</span><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">Microsoft · ~60 h</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/training/modules/fundamentals-generative-ai/" target="_blank">Introduction to Generative AI and Agents</a><span class="level-tag tag-all">Todos</span><span class="course-item-plat">MS Learn · Gratis · ~1 h</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/training/courses/ai-901t00" target="_blank">Introduction to AI in Azure</a><span class="level-tag tag-mid">Mid</span><span class="course-item-plat">MS Learn · Gratis · ~15 h</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.deeplearning.ai/courses/chatgpt-prompt-eng" target="_blank">ChatGPT Prompt Engineering for Developers</a><span class="level-tag tag-all">Todos</span><span class="course-item-plat">DeepLearning.AI · Gratis · ~1.5 h</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.linkedin.com/learning/generative-ai-for-product-managers" target="_blank">GenAI for Product Managers</a><span class="level-tag tag-mid">Mid</span><span class="course-item-plat">0.5 h · LinkedIn Learning · <a href="https://www.coursera.org/learn/genai-for-product-managers" target="_blank" style="color:var(--muted);font-size:9px">Coursera (alt)</a></span></div>
+          </div>
+        </details>
+
+        <!-- YOUTUBE: PM TÉCNICO -->
+        <details class="micro-pilar">
+          <summary class="micro-pilar-hdr">
+            <div class="micro-pilar-left">
+              <div class="pilar-dot" style="background:#FF0000"></div>
+              <span class="pilar-row-name" style="color:#CC0000">PM Técnico — YouTube</span>
+              <span class="micro-count">3 videos</span>
+            </div>
+            <svg class="micro-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#CC0000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.youtube.com/watch?v=ZPQ8iSgv96Q" target="_blank">Amazon Technical Program Manager (TPM) Interview Guide</a><span class="level-tag tag-all">Todos</span><span class="course-item-plat">YouTube · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.youtube.com/watch?v=gNQ9-kgyHfo&t=285s" target="_blank">Amazon System Design Preparation (SIP)</a><span class="level-tag tag-mid">Mid</span><span class="course-item-plat">YouTube · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.youtube.com/watch?v=hK1SJqJi1PU&t=161s" target="_blank">Product Manager Technical Interviews: System Design</a><span class="level-tag tag-snr">Snr</span><span class="course-item-plat">YouTube · Gratis</span></div>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- SANITY STACK -->
+    <div class="stack-card">
+      <div class="stack-hdr">
+        <div class="stack-badge" style="background:#F3F4F6;color:#374151;border:1px solid #D1D5DB;">Sanity Stack</div>
+        <div class="stack-name">Aprendizaje<br>Contextual</div>
+        <div class="stack-desc">Cursos que construyen criterio de contexto, no habilidades técnicas directas. Conectan el trabajo de PM con la realidad del mercado y de los clientes de Arena — los sectores donde se aplican las soluciones que gestiona.</div>
+        <div class="stack-enfoque">Enfoque lateral — contexto sectorial y estratégico</div>
+      </div>
+      <div class="stack-body">
+
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:var(--p7)"></div><span class="pilar-row-name" style="color:var(--p7)">07 — Dominio e Industria</span></div>
+
+          <div class="pilar-sublabel">Pensamiento estructurado y excelencia ejecutiva · Gratuito</div>
+          <div class="course-list" style="margin-bottom:10px;">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.mckinsey.com/forward/overview" target="_blank">McKinsey Forward</a><span class="level-tag tag-snr">Snr</span><span class="course-item-plat">~20 h · McKinsey · Gratis</span></div>
+          </div>
+
+          <div class="pilar-sublabel">Adopción de IA en negocio · Microsoft Learn · Gratuito</div>
+          <div class="course-list" style="margin-bottom:10px;">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/training/paths/transform-your-business-with-microsoft-ai/" target="_blank">Transform your business with Microsoft AI</a><span class="course-item-plat">MS Learn · Gratis</span></div>
+          </div>
+
+          <div class="pilar-sublabel">Industria · Retail · Supply Chain · CPG</div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/professional-certificates/unilever-supply-chain-data-analyst" target="_blank">Supply Chain Analytics for Professionals</a><span class="level-tag tag-mid">Mid</span><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">Unilever</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://alison.com/course/fundamentals-of-retail-analytics" target="_blank">Fundamentals of Retail Analytics</a><span class="level-tag tag-jr">Jr</span><span class="course-item-plat">Alison · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://alison.com/course/an-introduction-to-supply-chain-management" target="_blank">Introduction to Supply Chain Management</a><span class="level-tag tag-jr">Jr</span><span class="course-item-plat">Alison · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://alison.com/course/mastering-supply-chain-and-logistics-management" target="_blank">Mastering Supply Chain and Logistics Management</a><span class="level-tag tag-mid">Mid</span><span class="course-item-plat">Alison · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/specializations/wharton-retail-strategy" target="_blank">Omnichannel Retail Strategy Specialization</a><span class="level-tag tag-snr">Snr</span><span class="coursera-tag">⚠️ Coursera</span><span class="course-item-plat">Wharton / Penn</span></div>
+          </div>
+
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- KO SUGGESTIONS STACK -->
+    <div id="ko-suggestions" style="position:relative;top:-80px;pointer-events:none"></div>
+    <div class="stack-card" style="grid-column: 1 / -1; border-color: #C00000;">
+      <div class="stack-hdr" style="border-bottom-color:#FECACA;">
+        <div class="stack-badge" style="background:#FEF2F2;color:#C00000;border:1px solid #FECACA;">KO Suggestions</div>
+        <div class="stack-name">Cursos del programa<br><em style="color:#C00000;">KO Upskilling</em></div>
+        <div class="stack-desc">Cursos identificados en el programa de AI Upskilling de KO para el perfil Tech/Product Lead que complementan o amplían nuestro plan. Los marcados con <strong>KO</strong> ya están cubiertos parcialmente en nuestro catálogo. Organizados por fase del programa KO:
+          <span class="phase-pill phase-f" style="margin:0 2px">F</span> Foundations &amp; Productivity &nbsp;
+          <span class="phase-pill phase-i" style="margin:0 2px">I</span> Intermediate &nbsp;
+          <span class="phase-pill phase-a" style="margin:0 2px">A</span> Advanced
+        </div>
+        <div class="stack-enfoque">Fuente: DTS AI Upskilling by Role · Tech/Product Leads · Fases 1–3</div>
+      </div>
+      <div class="stack-body" style="display:grid;grid-template-columns:1fr 1fr;gap:0 32px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 32px;">
+
+        <!-- FASE 1 -->
+        <div>
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#1D4ED8"></div><span class="pilar-row-name" style="color:#1D4ED8">Foundations &amp; Productivity — Fase 1 (Semanas 1–3)</span></div>
+
+          <div class="pilar-sublabel" style="padding-left:0">101: Introduction</div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.linkedin.com/learning/introduction-to-artificial-intelligence-24947908" target="_blank">Introduction to AI</a><span class="course-item-plat">2.5 h · LinkedIn Learning</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.linkedin.com/learning/generative-ai-for-business-leaders" target="_blank">GenAI For Business Leaders</a><span class="course-item-plat">1.5 h · LinkedIn Learning</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.datacamp.com/es/courses/artificial-intelligence-ai-strategy" target="_blank">Artificial Intelligence Strategy</a><span class="course-item-plat">3 h · LinkedIn Learning</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.coursera.org/learn/generative-ai-strategy-business-leaders" target="_blank">Generative AI Strategy for Business Leaders</a><span class="course-item-plat">7 h · Coursera</span></div>
+          </div>
+
+          <div class="pilar-sublabel" style="padding-left:0;margin-top:8px;">102: KO Enterprise Tools Overview</div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/training/modules/create-business-value/" target="_blank">Creating business value with AI</a><span class="course-item-plat">0.5 h · LinkedIn Learning</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/ai/playbook/technology-guidance/overreliance-on-ai/overreliance-on-ai" target="_blank">Fostering appropriate reliance on GenAI</a><span class="course-item-plat">Docs · KO Internal</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.linkedin.com/learning/strategic-thinking-22616141" target="_blank">Strategic Thinking</a><span class="course-item-plat">1 h · LinkedIn Learning</span></div>
+          </div>
+
+          <div class="pilar-sublabel" style="padding-left:0;margin-top:8px;">103: Productivity for Leads</div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/training/modules/explore-microsoft-365-copilot-agents/" target="_blank">Explore Microsoft 365 Copilot and agents</a><span class="course-item-plat">1.2 h · MS Learn · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.linkedin.com/learning/the-ai-driven-product-designer" target="_blank">The AI-Driven Product Designer</a><span class="course-item-plat">1.5 h · LinkedIn Learning</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.linkedin.com/learning/the-manager-s-guide-to-career-conversations-in-the-age-of-ai" target="_blank">The Manager's Guide to Career Conversations in the Age of AI</a><span class="course-item-plat">1 h · LinkedIn Learning</span></div>
+          </div>
+        </div>
+        </div>
+
+        <!-- FASES 2 Y 3 -->
+        <div>
+        <div class="pilar-row">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#065F46"></div><span class="pilar-row-name" style="color:#065F46">Intermediate — Fase 2 (Semanas 4–5)</span></div>
+
+          <div class="pilar-sublabel" style="padding-left:0">201: Agentic AI for Leadership Insights</div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.linkedin.com/learning/ai-agents-for-product-leaders" target="_blank">Introduction to AI Agents</a><span class="course-item-plat">1.5 h · LinkedIn Learning</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.linkedin.com/learning/leverage-generative-ai-to-streamline-processes-and-increase-efficiency-as-a-manager" target="_blank">Leverage Generative AI to Streamline Processes and Increase Efficiency as a Manager</a><span class="course-item-plat">1 h · LinkedIn Learning</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.linkedin.com/learning/using-ai-for-data-driven-insights" target="_blank">Using AI for Data-Driven Insights</a><span class="course-item-plat">1 h · LinkedIn Learning</span></div>
+          </div>
+
+          <div class="pilar-sublabel" style="padding-left:0;margin-top:8px;">202: AI-driven storytelling &amp; Decision Support</div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.linkedin.com/learning/artificial-intelligence-for-project-managers-24531458" target="_blank">Artificial Intelligence for PM</a><span class="course-item-plat">1 h · LinkedIn Learning</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.linkedin.com/learning/strengthen-your-decision-making-with-generative-ai" target="_blank">Strengthen your Decision Making with GenAI</a><span class="course-item-plat">1 h · LinkedIn Learning</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.linkedin.com/learning/integrating-generative-ai-into-the-creative-process" target="_blank">Integrating GenAI Into the Creative Process</a><span class="course-item-plat">1.5 h · LinkedIn Learning</span></div>
+          </div>
+        </div>
+
+        <div class="pilar-row" style="margin-top:16px;">
+          <div class="pilar-row-hdr"><div class="pilar-dot" style="background:#7C3AED"></div><span class="pilar-row-name" style="color:#7C3AED">Advanced — Fase 3 (Semanas 6–8)</span></div>
+
+          <div class="pilar-sublabel" style="padding-left:0">301: Scalable Architectures for Product Strategy</div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://learn.microsoft.com/en-us/training/courses/ai-901t00" target="_blank">Introduction to AI in Azure</a><span class="course-item-plat">9.5 h · MS Learn · Gratis</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.linkedin.com/learning/artificial-intelligence-and-business-strategy" target="_blank">Implementing AI Solutions in Business</a><span class="course-item-plat">2 h · LinkedIn Learning</span></div>
+          </div>
+
+          <div class="pilar-sublabel" style="padding-left:0;margin-top:8px;">302: Leveraging Advanced LLM Capabilities</div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.linkedin.com/learning/introduction-to-large-language-models" target="_blank">LLM Concepts</a><span class="course-item-plat">2 h · LinkedIn Learning</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.linkedin.com/learning/introduction-to-nlp-and-llms-principles-and-practical-applications" target="_blank">Introduction to NLP and LLM: Principles and Practical Applications</a><span class="course-item-plat">1.5 h · LinkedIn Learning</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.linkedin.com/learning/generative-ai-for-product-managers" target="_blank">GenAI For Product Managers</a><span class="course-item-plat">0.5 h · LinkedIn Learning</span></div>
+          </div>
+
+          <div class="pilar-sublabel" style="padding-left:0;margin-top:8px;">303: Full-Access AI Factory + Governance</div>
+          <div class="course-list">
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.datacamp.com/courses/mlops-concepts" target="_blank">MLOps Concept</a><span class="course-item-plat">2 h · LinkedIn Learning · DataCamp</span></div>
+            <div class="course-item"><span class="course-item-num">·</span><a href="https://www.linkedin.com/learning/introduction-to-ai-governance" target="_blank">Intro to AI Governance</a><span class="course-item-plat">1 h · LinkedIn Learning</span></div>
+          </div>
+        </div>
+        </div>
+
+      </div>
+      </div>
+    </div>
+
+  </div><!-- /stacks-grid -->
+
+</div><!-- /catalogo -->
+
+<div class="page-footer">
+  <div class="footer-note">Arena Analytics · Opciones para Plan de Capacitación PM 2026 · v3</div>
+  <div class="footer-note">Coursera · Udemy · Microsoft Learn · DataCamp · DeepLearning.AI · McKinsey Forward · Alison · MasterClass</div>
+</div>
+
+</div><!-- /page -->
+</body>
+</html>

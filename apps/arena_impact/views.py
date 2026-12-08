@@ -198,7 +198,10 @@ def review_session(request, session_id):
     form = f.SessionStateForm(request.POST)
     if not form.is_valid():
         return _review_response(request, "Estado no válido.", "error")
-    rv.set_session_state(session, form.cleaned_data["state"], request.user, form.cleaned_data["note"])
+    state, note = form.cleaned_data["state"], form.cleaned_data["note"]
+    if state == "CANCELLED" and not note:
+        note = "Descartada a mano: no fue la junta."
+    rv.set_session_state(session, state, request.user, note)
     return _review_response(request, "Sesión actualizada.")
 
 

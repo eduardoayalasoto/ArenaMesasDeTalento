@@ -115,7 +115,7 @@
   <details class="collapse collapse-arrow bg-base-100 border border-base-300 rounded-2xl">
     <summary class="collapse-title font-semibold">Fuera del horario de la serie ({{ out_of_series|length }}) · no cuentan ni son pendientes</summary>
     <div class="collapse-content">
-      <p class="text-base-content/75 mb-2">Su día u hora no coincide con el horario de la serie (<a class="link link-primary" href="{% url 'app_settings' %}">Configuración</a>). Si alguna sí fue la junta, márcala como realizada.</p>
+      <p class="text-base-content/75 mb-2">Su día u hora no coincide con el horario de la serie (<a class="link link-primary" href="{% url 'app_settings' %}">Configuración</a>). Decide cada una: «Sí fue la junta» la cuenta como realizada; «No fue la junta» la descarta (por ejemplo, una sala abierta por un minuto).</p>
       <table class="table">
         <thead><tr><th>Fecha</th><th>Horario</th><th>Asistentes</th><th></th></tr></thead>
         <tbody>
@@ -125,9 +125,10 @@
               <td>{{ s.reported_start|time:"H:i" }}–{{ s.reported_end|time:"H:i" }}</td>
               <td>{{ s.records.count }}</td>
               <td>
-                <form hx-post="{% url 'arena_impact:review_session' s.pk %}" hx-target="#review-lists" hx-swap="innerHTML">
+                <form class="flex flex-wrap gap-2" hx-post="{% url 'arena_impact:review_session' s.pk %}" hx-target="#review-lists" hx-swap="innerHTML">
                   {% csrf_token %}
-                  {% include "components/_button.html" with variant="ghost" size="sm" label="Sí fue la junta" type="submit" extra_attrs='name="state" value="HELD"' %}
+                  {% include "components/_button.html" with variant="secondary" size="sm" label="Sí fue la junta" icon="check" type="submit" extra_attrs='name="state" value="HELD"' %}
+                  {% include "components/_button.html" with variant="ghost" size="sm" label="No fue la junta" icon="x" type="submit" extra_attrs='name="state" value="CANCELLED"' %}
                 </form>
               </td>
             </tr>

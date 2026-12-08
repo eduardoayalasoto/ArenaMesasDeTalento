@@ -23,14 +23,34 @@
   {% endif %}
 
   <div class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-5 mb-6">
-    <ul class="grid sm:grid-cols-3 gap-3 mb-5 text-base">
-      <li class="flex items-start gap-2"><i data-lucide="files" class="w-5 h-5 text-primary shrink-0 mt-0.5" aria-hidden="true"></i>
-        <span><b>De uno a tres archivos:</b> asistencia y justificaciones (.md de Claude) y, opcional, el .xlsx de <i>Time Off</i> de Odoo; este último justifica con «day off» las faltas sin aviso escrito (solo solicitudes «Approved»).</span></li>
-      <li class="flex items-start gap-2"><i data-lucide="file-search" class="w-5 h-5 text-primary shrink-0 mt-0.5" aria-hidden="true"></i>
-        <span><b>Se revisan solos</b> al elegirlos: formato, periodo y si ya estaban cargados.</span></li>
-      <li class="flex items-start gap-2"><i data-lucide="list-checks" class="w-5 h-5 text-primary shrink-0 mt-0.5" aria-hidden="true"></i>
-        <span><b>Lo dudoso</b> (nombres, avisos de terceros, sesiones raras) queda en Revisión pendiente.</span></li>
-    </ul>
+    <div class="grid lg:grid-cols-3 gap-3 mb-5">
+      <section class="rounded-xl border border-base-300 p-4">
+        <h3 class="font-semibold flex items-center gap-2 mb-2"><i data-lucide="files" class="w-5 h-5 text-primary" aria-hidden="true"></i> Qué archivos subir</h3>
+        <ul class="space-y-1.5 text-base-content/75 list-disc ml-5">
+          <li><b class="text-base-content">Asistencia</b> (.md de Claude).</li>
+          <li><b class="text-base-content">Justificaciones</b> (.md de Claude).</li>
+          <li><b class="text-base-content">Vacaciones</b> (.xlsx de <i>Time Off</i> de Odoo), opcional: solo solicitudes «Approved».</li>
+        </ul>
+        <p class="text-base-content/75 mt-2">Elige de uno a tres a la vez.</p>
+      </section>
+      <section class="rounded-xl border border-base-300 p-4">
+        <h3 class="font-semibold flex items-center gap-2 mb-2"><i data-lucide="file-search" class="w-5 h-5 text-primary" aria-hidden="true"></i> Qué se revisa solo</h3>
+        <ul class="space-y-1.5 text-base-content/75 list-disc ml-5">
+          <li>Formato del archivo.</li>
+          <li>Periodo que cubre.</li>
+          <li>Si ya estaba cargado: no se duplica nada.</li>
+        </ul>
+      </section>
+      <section class="rounded-xl border border-base-300 p-4">
+        <h3 class="font-semibold flex items-center gap-2 mb-2"><i data-lucide="list-checks" class="w-5 h-5 text-primary" aria-hidden="true"></i> Qué queda en Revisión pendiente</h3>
+        <ul class="space-y-1.5 text-base-content/75 list-disc ml-5">
+          <li>Nombres que no se reconocen.</li>
+          <li>Avisos de terceros.</li>
+          <li>Sesiones raras o fuera del horario.</li>
+        </ul>
+        <p class="text-base-content/75 mt-2">El Excel de vacaciones justifica con «day off» las faltas sin aviso escrito.</p>
+      </section>
+    </div>
 
     <form id="upload-form" hx-encoding="multipart/form-data" hx-post="{% url 'arena_impact:validate' %}" hx-trigger="change from:#id_files"
           hx-target="#upload-result" hx-indicator="#upload-spinner">
