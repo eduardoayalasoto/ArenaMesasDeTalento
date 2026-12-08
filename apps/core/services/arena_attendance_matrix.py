@@ -22,7 +22,7 @@ STATE_STYLE = {  # estado -> (ícono Lucide, clase de color daisyUI)
     "PARTIAL_JUSTIFIED": ("file-clock", "text-info"), "ABSENCE_JUSTIFIED": ("file-check", "text-info"),
     "ABSENT": ("x", "text-error"), "NOT_APPLICABLE": ("minus", "text-base-content/75"),
 }
-TIME_OFF_STYLE = ("tree-palm", "text-secondary")   # ausencia cubierta por un «day off» aprobado en Odoo
+TIME_OFF_STYLE = ("parasol", "text-secondary")   # ausencia cubierta por un «day off» aprobado en Odoo
 TIME_OFF_LABEL = "Vacaciones / day off (Odoo)"
 
 
