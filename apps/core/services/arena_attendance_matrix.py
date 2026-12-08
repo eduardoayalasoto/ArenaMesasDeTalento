@@ -18,10 +18,23 @@ STATE_LABELS = {
     "ABSENCE_JUSTIFIED": "Ausencia justificada", "ABSENT": "Falta", "NOT_APPLICABLE": "No aplica",
 }
 STATE_STYLE = {  # estado -> (ícono Lucide, clase de color daisyUI)
-    "PRESENT": ("check", "text-success"), "PARTIAL": ("clock-alert", "text-warning"),
-    "PARTIAL_JUSTIFIED": ("clock-check", "text-info"), "ABSENCE_JUSTIFIED": ("file-check", "text-info"),
-    "ABSENT": ("x", "text-error"), "NOT_APPLICABLE": ("minus", "text-base-content/40"),
+    "PRESENT": ("check", "text-success"), "PARTIAL": ("timer-off", "bg-warning/25 text-base-content"),
+    "PARTIAL_JUSTIFIED": ("file-clock", "text-info"), "ABSENCE_JUSTIFIED": ("file-check", "text-info"),
+    "ABSENT": ("x", "text-error"), "NOT_APPLICABLE": ("minus", "text-base-content/75"),
 }
+TIME_OFF_STYLE = ("tree-palm", "text-secondary")   # ausencia cubierta por un «day off» aprobado en Odoo
+TIME_OFF_LABEL = "Vacaciones / day off (Odoo)"
+
+
+def cell_style(outcome) -> dict:
+    """Ícono, color y texto de una celda. Un «day off» de Odoo se distingue de una justificación escrita."""
+    state = outcome.effective_state
+    icon, tone = STATE_STYLE.get(state, STATE_STYLE["NOT_APPLICABLE"])
+    label = STATE_LABELS.get(state, "")
+    item = outcome.item
+    if state == "ABSENCE_JUSTIFIED" and not outcome.override_state and item is not None and item.reason == "TIME_OFF":
+        (icon, tone), label = TIME_OFF_STYLE, TIME_OFF_LABEL
+    return {"icon": icon, "tone": tone, "label": label}
 
 
 @dataclass
@@ -86,6 +99,7 @@ def build(*, period, department_id=None, project_id=None, q="", state="", reason
     outcomes: dict[tuple, object] = {}
     if sessions:
         for o in SessionOutcome.objects.filter(session__in=sessions, user__in=users).select_related("item"):
+            o.cell_style = cell_style(o)
             outcomes[(o.user_id, o.session_id)] = o
     rows = []
     for u in users:

@@ -111,3 +111,11 @@ def test_score_methods_and_parameter_validation():
         with pytest.raises(ValidationError):
             ap.validate(bad)
     assert ap.validate({}).present == 75
+
+
+def test_time_off_item_needs_no_notice_time_even_if_unverified_is_rejected():
+    off = _item(None, reason="TIME_OFF")
+    off.source = "RULE"
+    reject = ap.Params({"missing_sent_at": "reject"})
+    cell = _cell(0, [off], reject)
+    assert cell.state == "ABSENCE_JUSTIFIED" and not cell.flags.get("unverified_deadline")

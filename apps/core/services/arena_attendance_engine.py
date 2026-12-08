@@ -113,9 +113,11 @@ def notice_valid(item, session, params) -> tuple[bool, dict]:
         return False, {"reason_not_justifying": True}
     if item.decided_by_id:  # aceptación manual: cuenta aunque sea extemporáneo
         return True, flags
+    if getattr(item, "source", "") == "RULE" and item.reason == "TIME_OFF":  # day off aprobado en Odoo: no hay hora de aviso que verificar
+        return True, flags
     if item.kind == "POSTERIOR":
         return False, {"late_notice": True}
-    sent = item.justification.sent_at
+    sent =item.justification.sent_at
     if sent is None:
         mode = params.missing_sent_at
         if mode == "count_unverified":

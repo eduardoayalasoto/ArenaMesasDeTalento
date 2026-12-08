@@ -36,7 +36,7 @@
       <div class="border border-base-300 rounded-lg p-2 mb-2">
         <p>{{ it.get_kind_display }} · {{ it.get_reason_display }} · {{ it.get_status_display }}</p>
         <p class="text-base-content/75 text-sm">
-          Avisó {{ it.justification.author_raw }}{% if it.justification.sent_at %} el {{ it.justification.sent_at|date:"d/m/Y H:i" }}{% else %} (sin hora de envío){% endif %}
+          {% if it.source == "RULE" and it.reason == "TIME_OFF" %}Vacaciones / day off aprobado en Odoo (no requiere hora de aviso){% else %}Avisó {{ it.justification.author_raw }}{% if it.justification.sent_at %} el {{ it.justification.sent_at|date:"d/m/Y H:i" }}{% else %} (sin hora de envío){% endif %}{% endif %}
         </p>
         {% if it.justification.original_text %}<p class="text-sm italic">«{{ it.justification.original_text }}»</p>{% endif %}
       </div>
