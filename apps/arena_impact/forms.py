@@ -241,8 +241,6 @@ class ParametersForm(forms.Form):
         "Tasa mínima de asistencia para obtener 3. Debe ser mayor que la de 2."))
     band_4_pct = forms.IntegerField(required=False, min_value=1, max_value=100, label="Calificación 4 desde (%)", help_text=(
         "Tasa mínima de asistencia para obtener 4. Debe ser mayor que la de 3."))
-    min_sessions = forms.IntegerField(label="Sesiones mínimas para confiar", min_value=0, help_text=(
-        "Con menos sesiones que esto la calificación sugerida se muestra con la etiqueta «muestra pequeña», porque pocas juntas dan una tasa poco confiable."))
     excluded_user_ids = forms.ModelMultipleChoiceField(
         User.objects.filter(is_active=True).order_by("full_name"), required=False, widget=forms.CheckboxSelectMultiple,
         label="Cuentas excluidas", help_text=(
@@ -298,7 +296,7 @@ class ParametersForm(forms.Form):
         values = dict(base)
         for key in ("present_threshold_pct", "absent_threshold_pct", "partial_credit", "min_ai_confidence"):
             values[key] = float(d[key])
-        for key in ("series_tolerance_pct", "min_session_min", "min_attendees", "notice_margin_min", "min_sessions"):
+        for key in ("series_tolerance_pct", "min_session_min", "min_attendees", "notice_margin_min"):
             values[key] = int(d[key])
         for key in ("reference", "missing_sent_at", "justified_treatment", "third_party_justification", "score_method"):
             values[key] = d[key]

@@ -44,7 +44,7 @@
                   {% if row.suggestion and row.suggestion.suggested_score is not None %}
                     <span class="font-semibold">{{ row.suggestion.suggested_score }}</span>
                     <span class="text-base-content/60">({{ row.suggestion.sessions_counted }} ses.)</span>
-                    {% if row.suggestion.small_sample %}<span class="badge badge-warning badge-soft badge-sm">muestra pequeña</span>{% endif %}
+                    
                     {% if can_use_suggestion %}
                     <button type="button" class="btn btn-ghost btn-sm gap-1 tooltip" data-tip="Usar la calificación sugerida"
                             aria-label="Usar la calificación sugerida de {{ row.user.full_name }}"
