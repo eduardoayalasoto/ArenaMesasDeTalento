@@ -352,3 +352,67 @@ def test_schedule_params_reclassify_sessions_and_noise_is_ignored(client, series
     # el horario invertido se rechaza
     bad = client.post(reverse("app_settings"), {**form, "series_end": "11:00"})
     assert bad.status_code == 200 and "posterior" in bad.content.decode()
+
+
+def _timeoff_xlsx(rows):
+    import io
+
+    import openpyxl
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.append(["Employee", "Duration (Days)", "Start Date", "End Date", "Status", "Description"])
+    for r in rows:
+        ws.append(list(r))
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+
+
+def test_timeoff_excel_justifies_only_approved_and_respects_written_notice(series, nov_period, people):
+    """Odoo Time Off: solo «Approved» justifica con day off; lo que ya tiene aviso escrito se respeta."""
+    from datetime import datetime
+
+    from apps.core.services import arena_attendance_timeoff as to
+
+    present = ("Ana Prueba Uno", "Beto Prueba Dos", "Carla Prueba Tres", "Dario Prueba Cuatro")
+    text = attendance_md([("06/11/2026", "10:00–10:50", "0:50", n, "10:00", "10:50", "0:50") for n in present])
+    batch, _ = imp.create_batch(parse_attendance(text), text, series, people["ana"])
+    _run(batch)
+    held = MeetingSession.objects.get(date=DAY_DATE)
+    d = datetime(2026, 11, 6, 9)
+    xlsx = _timeoff_xlsx([
+        ("Elena Prueba Cinco ", 1, d, d, "Approved", "Vacaciones"),     # falta, aprobada -> se justifica (nombre con espacio)
+        ("Fito Prueba Seis", 1, d, d, "Refused", None),                  # rechazada -> se omite
+        ("Dario Prueba Cuatro", 1, d, d, "To Approve", None),            # por aprobar -> se omite
+        ("Persona Desconocida", 1, d, d, "Approved", None),
+    ])
+    up = SimpleUploadedFile("Time Off.xlsx", xlsx)
+    text = imp.read_upload(up)
+    assert to.is_timeoff_text(text)
+    report = imp.validate_files([("Time Off.xlsx", text)], series)
+    res = report[0]["result"]
+    assert res.ok and res.kind == "TIME_OFF" and len(res.leaves) == 2 and any("omitieron" in w for w in report[0]["warnings"])
+    tb, created = imp.create_batch(res, text, series, people["ana"])
+    imp.process_chunk(tb)
+    tb.refresh_from_db()
+    assert tb.status == "DONE" and tb.stats["justified"] == 1 and tb.stats["unmatched"] == ["Persona Desconocida"]
+    item = held.items.get(user=people["elena"])
+    assert item.status == "ACCEPTED" and item.reason == "TIME_OFF"
+    assert not held.items.filter(user__in=[people["fito"], people["dario"]]).exists()
+    # repetir no duplica
+    tb.status = "VALIDATED"
+    imp.process_chunk(tb)
+    assert held.items.filter(user=people["elena"]).count() == 1
+    # un .xlsx sin las columnas de Odoo se rechaza con mensaje claro
+    import io
+
+    import openpyxl
+
+    wb = openpyxl.Workbook()
+    wb.active.append(["Nombre", "Otra"])
+    buf = io.BytesIO()
+    wb.save(buf)
+    bad = SimpleUploadedFile("x.xlsx", buf.getvalue())
+    with pytest.raises(imp.UploadError):
+        imp.read_upload(bad)

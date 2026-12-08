@@ -43,17 +43,17 @@ class MultipleFileField(forms.FileField):
 
 
 class UploadForm(forms.Form):
-    files = MultipleFileField(label="Archivos .md")
+    files = MultipleFileField(label="Archivos (.md de Claude y .xlsx de vacaciones)")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["files"].widget.attrs.update({"accept": ".md,text/markdown", "multiple": True})
+        self.fields["files"].widget.attrs.update({"accept": ".md,text/markdown,.xlsx", "multiple": True})
         _style(self)
 
     def clean_files(self):
         files = self.cleaned_data["files"]
-        if not 1 <= len(files) <= 2:
-            raise forms.ValidationError("Sube uno o dos archivos .md.")
+        if not 1 <= len(files) <= 3:
+            raise forms.ValidationError("Sube de uno a tres archivos (asistencia, justificaciones y vacaciones).")
         return files
 
 

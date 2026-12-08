@@ -67,6 +67,7 @@ class ParseResult:
     header: dict = field(default_factory=dict)
     attendance: list[AttendanceRow] = field(default_factory=list)
     justifications: list[JustificationRow] = field(default_factory=list)
+    leaves: list[dict] = field(default_factory=list)   # vacaciones aprobadas de Odoo (kind TIME_OFF)
     errors: list[tuple[int, str]] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     sha256: str = ""
@@ -375,6 +376,10 @@ def parse_justifications(text: str) -> ParseResult:
 
 def detect_and_parse(text: str) -> ParseResult:
     """Decide por el encabezado si es asistencia o justificaciones."""
+    from apps.core.services import arena_attendance_timeoff as timeoff
+
+    if timeoff.is_timeoff_text(text):
+        return timeoff.parse_timeoff(text)
     head = normalize_content(text)[:200]
     if head.startswith("# Justificaciones"):
         return parse_justifications(text)

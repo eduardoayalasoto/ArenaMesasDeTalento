@@ -33,8 +33,8 @@
                   {% if o %}
                     {% with st=o.effective_state %}
                       <button type="button" class="btn btn-ghost btn-sm min-w-8 px-1 {% if st == 'PRESENT' %}text-success{% elif st == 'PARTIAL' %}bg-warning/25 text-base-content{% elif st == 'PARTIAL_JUSTIFIED' or st == 'ABSENCE_JUSTIFIED' %}text-info{% elif st == 'ABSENT' %}text-error{% else %}text-base-content/75{% endif %}"
-                              data-modal-open="cell-modal" onclick="openModal('cell-modal', {title: '{{ row.user.full_name|escapejs }}'})"
-                              hx-get="{% url 'arena_impact:cell' row.user.pk o.session_id %}" hx-target="#cell-modal-body"
+                              onclick="document.getElementById('cell-drawer-body').innerHTML = '<div class=&quot;flex justify-center py-10&quot;><span class=&quot;loading loading-spinner&quot;></span></div>'; window.dispatchEvent(new CustomEvent('open-cell-drawer'))"
+                              hx-get="{% url 'arena_impact:cell' row.user.pk o.session_id %}" hx-target="#cell-drawer-body" hx-swap="innerHTML" hx-sync="this:replace"
                               title="{% for k, v in labels.items %}{% if k == st %}{{ v }}{% endif %}{% endfor %}"
                               aria-label="{% for k, v in labels.items %}{% if k == st %}{{ v }}{% endif %}{% endfor %}">
                         <i data-lucide="{% if st == 'PRESENT' %}check{% elif st == 'PARTIAL' %}clock-alert{% elif st == 'PARTIAL_JUSTIFIED' %}clock-check{% elif st == 'ABSENCE_JUSTIFIED' %}file-check{% elif st == 'ABSENT' %}x{% else %}minus{% endif %}" class="w-4 h-4" aria-hidden="true"></i>

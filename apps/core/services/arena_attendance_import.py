@@ -33,8 +33,16 @@ class UploadError(Exception):
 def read_upload(uploaded) -> str:
     if uploaded.size > MAX_FILE_BYTES:
         raise UploadError(f"«{uploaded.name}» pesa más de 1 MB.")
-    if not uploaded.name.lower().endswith(".md"):
-        raise UploadError(f"«{uploaded.name}» no es un archivo .md.")
+    name = uploaded.name.lower()
+    if name.endswith(".xlsx"):
+        from apps.core.services import arena_attendance_timeoff as timeoff
+
+        try:
+            return timeoff.xlsx_to_text(uploaded.read())
+        except timeoff.TimeOffFormatError as exc:
+            raise UploadError(f"«{uploaded.name}»: {exc}") from exc
+    if not name.endswith(".md"):
+        raise UploadError(f"«{uploaded.name}» no es un archivo .md (Claude) ni .xlsx (vacaciones de Odoo).")
     raw = uploaded.read()
     try:
         return raw.decode("utf-8-sig")
@@ -77,7 +85,8 @@ def create_batch(res: ParseResult, text: str, series, user):
         series=series, kind=res.kind, sha256=res.sha256, content=text, header=header, uploaded_by=user,
         status="VALIDATED",
         stats={"warnings": res.warnings,
-               "total": len(res.sessions) if res.kind == "ATTENDANCE" else len(res.justifications)},
+               "total": len(res.sessions) if res.kind == "ATTENDANCE" else (
+                   len(res.leaves) if res.kind == "TIME_OFF" else len(res.justifications))},
     )
     return batch, True
 
@@ -98,6 +107,8 @@ def process_chunk(batch, *, interpreter=None) -> dict:
     try:
         if batch.kind == "ATTENDANCE":
             done = _attendance_chunk(batch, res)
+        elif batch.kind == "TIME_OFF":
+            done = _timeoff_chunk(batch, res)
         else:
             done = _justifications_chunk(batch, res, interpreter)
     except Exception:  # noqa: BLE001 — el lote queda reanudable, nunca se pierde lo ya guardado
@@ -133,12 +144,33 @@ def _finish(batch):
         ai.relink_items(batch.series)
         for s in MeetingSession.objects.filter(source_batch=batch, state="HELD"):
             engine.recompute_session(s)
+        _reapply_timeoff(batch.series)
     periods = {s.period for s in MeetingSession.objects.filter(source_batch=batch).select_related("period") if s.period}
     if batch.kind == "JUSTIFICATIONS":
         periods |= {j.period for j in _justification_sessions(batch)}
     for p in periods:
         if p:
             engine.recompute_scores(p)
+
+
+def _timeoff_chunk(batch, res) -> bool:
+    """Las vacaciones se aplican de una vez (son pocas filas): justifican con «day off» a quien faltó sin aviso escrito."""
+    from apps.core.services import arena_attendance_timeoff as timeoff
+
+    stats = timeoff.apply_leaves(batch, res)
+    batch.stats.update(stats)
+    batch.stats["total"] = len(res.leaves)
+    batch.cursor = len(res.leaves)
+    return True
+
+
+def _reapply_timeoff(series):
+    """Si las vacaciones se cargaron antes que la asistencia, se aplican a las sesiones nuevas."""
+    from apps.arena_impact.models import ImportBatch
+    from apps.core.services import arena_attendance_timeoff as timeoff
+
+    for tb in ImportBatch.objects.filter(series=series, kind="TIME_OFF").exclude(content=""):
+        timeoff.apply_leaves(tb, detect_and_parse(tb.content))
 
 
 def _justification_sessions(batch):

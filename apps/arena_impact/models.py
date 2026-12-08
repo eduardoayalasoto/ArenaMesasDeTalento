@@ -34,6 +34,7 @@ class ImportBatch(models.Model):
     class Kind(models.TextChoices):
         ATTENDANCE = "ATTENDANCE", "Asistencia"
         JUSTIFICATIONS = "JUSTIFICATIONS", "Justificaciones"
+        TIME_OFF = "TIME_OFF", "Vacaciones (Odoo)"
 
     class Status(models.TextChoices):
         VALIDATED = "VALIDATED", "Validado"

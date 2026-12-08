@@ -10,12 +10,14 @@
       <i data-lucide="file-text" class="w-4 h-4" aria-hidden="true"></i>
       <span class="font-medium">{{ r.name }}</span>
       {% if r.result.kind == "ATTENDANCE" %}{% include "components/_badge.html" with label="Asistencia" variant="informative" %}
-      {% elif r.result.kind == "JUSTIFICATIONS" %}{% include "components/_badge.html" with label="Justificaciones" variant="informative" %}{% endif %}
+      {% elif r.result.kind == "JUSTIFICATIONS" %}{% include "components/_badge.html" with label="Justificaciones" variant="informative" %}
+      {% elif r.result.kind == "TIME_OFF" %}{% include "components/_badge.html" with label="Vacaciones (Odoo)" variant="informative" %}{% endif %}
       {% if r.already %}{% include "components/_badge.html" with label="Ya cargado" variant="warning" %}{% endif %}
     </div>
     {% if r.result.ok %}
       <p class="text-base-content/75">
         {% if r.result.kind == "ATTENDANCE" %}{{ r.result.sessions|length }} sesión(es) · {{ r.result.attendance|length }} fila(s) de asistencia
+        {% elif r.result.kind == "TIME_OFF" %}{{ r.result.leaves|length }} solicitud(es) aprobada(s) de vacaciones o day off
         {% else %}{{ r.result.justifications|length }} aviso(s){% endif %}
         · Periodo {{ r.result.header.periodo|default:"—" }}
       </p>
