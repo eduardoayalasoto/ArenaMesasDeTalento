@@ -47,7 +47,7 @@
               <td class="text-right">{{ row.counted }}</td>
               <td class="text-right">{% if row.rate is not None %}{% widthratio row.rate 1 100 %} %{% else %}<span class="text-base-content/50">sin datos</span>{% endif %}</td>
               <td class="text-right font-semibold">
-                {% if row.score is not None %}{{ row.score }}{% if row.small_sample %} <span class="badge badge-warning badge-soft badge-sm">muestra pequeña</span>{% endif %}
+                {% if row.score is not None %}{{ row.score }}
                 {% else %}—{% endif %}
               </td>
             </tr>
