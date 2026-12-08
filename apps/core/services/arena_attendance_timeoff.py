@@ -10,13 +10,17 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+from itertools import islice
 from datetime import date, datetime, timedelta
+
+from django.db import transaction
 
 from apps.core.services import arena_attendance_matching as matching
 
 FORMAT = "odoo-time-off"
 COLUMNS = {"employee": "employee", "start date": "start", "end date": "end", "status": "status",
            "description": "description", "duration (days)": "days"}
+MAX_ROWS = 5000
 APPROVED = {"approved", "aprobado", "aprobada"}
 
 
@@ -46,7 +50,19 @@ def xlsx_to_text(raw: bytes) -> str:
         wb = openpyxl.load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
     except Exception as exc:  # noqa: BLE001 - archivo que no es un xlsx válido
         raise TimeOffFormatError("No es un archivo .xlsx válido.") from exc
-    rows = list(wb.active.iter_rows(values_only=True))
+    try:
+        sheet = wb.active
+        if sheet is None or not hasattr(sheet, "iter_rows"):
+            raise TimeOffFormatError("El archivo no tiene una hoja con datos.")
+        rows = list(islice(sheet.iter_rows(max_col=12, values_only=True), MAX_ROWS + 2))
+    except TimeOffFormatError:
+        raise
+    except Exception as exc:  # noqa: BLE001 - XML corrupto u hoja ilegible
+        raise TimeOffFormatError("No se pudo leer la hoja del archivo.") from exc
+    finally:
+        wb.close()
+    if len(rows) > MAX_ROWS + 1:
+        raise TimeOffFormatError(f"Tiene más de {MAX_ROWS} filas: exporta un solo semestre.")
     if not rows:
         raise TimeOffFormatError("El archivo está vacío.")
     header = {str(c or "").strip().lower(): i for i, c in enumerate(rows[0])}
@@ -122,7 +138,7 @@ def apply_leaves(batch, res) -> dict:
 
     index, names, aliases = matching.load_context()
     sessions = {s.date: s for s in MeetingSession.objects.filter(series=batch.series, state="HELD")}
-    stats = {"justified": 0, "has_written": 0, "unmatched": [], "no_session": 0}
+    stats = {"justified": 0, "duplicate": 0, "has_written": 0, "unmatched": [], "no_session": 0}
     touched = set()
     for leave in res.leaves:
         match = matching.match_person(leave["employee"], index, names, aliases)
@@ -130,20 +146,25 @@ def apply_leaves(batch, res) -> dict:
             if leave["employee"] not in stats["unmatched"]:
                 stats["unmatched"].append(leave["employee"])
             continue
-        hits = [sessions[d] for d in leave_days(leave) if d in sessions]
+        hits = [s for d, s in sessions.items() if leave["start"] <= d <= leave["end"]]
         if not hits:
             stats["no_session"] += 1
         for session in hits:
-            if JustificationItem.objects.filter(session=session, user_id=match.user_id).exclude(status="REJECTED").exists():
+            every = list(JustificationItem.objects.filter(session=session, user_id=match.user_id))
+            if any(i.source == "RULE" and i.reason == "TIME_OFF" for i in every):
+                stats["duplicate"] += 1          # ya registrada (mismo archivo u otro traslapado), incluso si se rechazó a mano
+                continue
+            if any(i.status != "REJECTED" for i in every):
                 stats["has_written"] += 1
                 continue
             row_hash = hashlib.sha256(f"timeoff|{batch.pk}|{match.user_id}|{session.date}".encode()).hexdigest()
-            just, _ = Justification.objects.get_or_create(row_hash=row_hash, defaults=dict(
-                batch=batch, session_date=session.date, author_raw="Odoo (Time Off)", covers_raw=leave["employee"],
-                reason_raw="Day off aprobado", original_text=leave["description"], ai_status="DONE"))
-            JustificationItem.objects.get_or_create(justification=just, user_id=match.user_id, session=session, defaults=dict(
-                kind="NO_ATTEND", reason="TIME_OFF", via="SELF", confidence=1, status="ACCEPTED", source="RULE",
-                note="Day off aprobado en Odoo."))
+            with transaction.atomic():
+                just, _ = Justification.objects.get_or_create(row_hash=row_hash, defaults=dict(
+                    batch=batch, session_date=session.date, author_raw="Odoo (Time Off)", covers_raw=leave["employee"],
+                    reason_raw="Day off aprobado", original_text=leave["description"], ai_status="DONE"))
+                JustificationItem.objects.get_or_create(justification=just, user_id=match.user_id, session=session, defaults=dict(
+                    kind="NO_ATTEND", reason="TIME_OFF", via="SELF", confidence=1, status="ACCEPTED", source="RULE",
+                    note="Day off aprobado en Odoo."))
             stats["justified"] += 1
             touched.add(session)
     from apps.core.services import arena_attendance_engine as engine

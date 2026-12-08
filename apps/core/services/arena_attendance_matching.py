@@ -68,7 +68,10 @@ def load_context():
 
     from apps.arena_impact.models import PersonAlias
 
-    users = list(get_user_model().objects.filter(is_active=True))
+    # también quien ya está de baja: su asistencia pasada se asigna sola y no se pregunta
+    users = list(get_user_model().objects.filter(is_superuser=False))
+    active_names = {normalize(u.full_name) for u in users if u.is_active}
+    users = [u for u in users if u.is_active or normalize(u.full_name) not in active_names]  # empate: gana la activa
     index = build_index(users)
     names = {u.id: normalize(u.full_name) for u in users}
     aliases = dict(PersonAlias.objects.values_list("alias_normalized", "user_id"))

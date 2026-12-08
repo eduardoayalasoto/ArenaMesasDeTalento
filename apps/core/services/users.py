@@ -179,11 +179,15 @@ def delete_user(user, actor) -> str:
         OwnershipEvaluation.objects.filter(user=user).exists()
         or ArenaImpactScore.objects.filter(user=user).exists()
         or FinalScore.objects.filter(user=user).exists()
+        or user.attendance_outcomes.exists()
+        or user.attendance_justifications.exists()
+        or user.attendance_scores.exists()
     )
     if has_history:
         user.is_active = False
         user.deleted_at = timezone.now()
-        user.save(update_fields=["is_active", "deleted_at"])
+        user.inactive_since = user.inactive_since or timezone.localdate()
+        user.save(update_fields=["is_active", "deleted_at", "inactive_since"])
         log(actor, UserAuditLog.Kind.DEACTIVATED, user, "Tiene evaluaciones: se dio de baja y se conserva su historial.")
         return f"{name} eliminado/a. Sus evaluaciones históricas se conservan."
     label = _label(user)

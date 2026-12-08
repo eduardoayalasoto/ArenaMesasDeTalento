@@ -64,11 +64,33 @@ def validate_files(texts: list[tuple[str, str]], series) -> list[dict]:
                 warnings.append(
                     f"La sesión del {d:%d/%m/%Y} {start:%H:%M} queda fuera de la serie (no contará salvo que la reclasifiques)."
                 )
+        warnings += _overlap_notes(res, series)
         if res.chat and series.attendance_chat and res.kind == "ATTENDANCE" and \
                 matching.normalize(res.chat) != matching.normalize(series.attendance_chat):
             warnings.append(f"El chat del archivo («{res.chat}») no coincide con el de la serie.")
         report.append({"name": name, "result": res, "already": already, "warnings": warnings, "text": text})
     return report
+
+
+def _overlap_notes(res, series) -> list[str]:
+    """Avisa (sin bloquear) cuando un archivo nuevo se traslapa con lo ya cargado: se actualiza, nunca se duplica."""
+    from apps.arena_impact.models import Justification, MeetingSession
+
+    notes = []
+    if res.kind == "ATTENDANCE" and res.ok:
+        keys = {(d, s) for d, s, _e, _u in res.sessions}
+        known = MeetingSession.objects.filter(series=series, date__in={k[0] for k in keys})
+        n = sum(1 for s in known if (s.date, s.reported_start) in keys)
+        if n:
+            notes.append(f"{n} de sus {len(keys)} sesión(es) ya estaban cargadas: se actualizan sin duplicarse "
+                         "y se conservan tus asignaciones y decisiones.")
+    elif res.kind == "JUSTIFICATIONS" and res.ok:
+        n = Justification.objects.filter(row_hash__in=[r.row_hash for r in res.justifications]).count()
+        if n:
+            notes.append(f"{n} de sus {len(res.justifications)} aviso(s) ya estaban cargados: se omiten, no se duplican.")
+    elif res.kind == "TIME_OFF" and res.ok:
+        notes.append("Si una vacación ya se había cruzado en otra carga, no se vuelve a registrar.")
+    return notes
 
 
 @transaction.atomic

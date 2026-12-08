@@ -72,9 +72,9 @@ def build_catalog() -> dict:
     from apps.catalog.models import Project, ProjectMembership
 
     User = get_user_model()
-    people = list(User.objects.filter(is_active=True).order_by("full_name").values("id", "full_name"))
+    people = list(User.objects.filter(is_superuser=False).order_by("full_name").values("id", "full_name"))
     members: dict[int, list[int]] = {}
-    for pm in ProjectMembership.objects.filter(project__is_active=True, user__is_active=True).values("project_id", "user_id"):
+    for pm in ProjectMembership.objects.filter(project__is_active=True).values("project_id", "user_id"):
         members.setdefault(pm["project_id"], []).append(pm["user_id"])
     projects = [{"id": p["id"], "nombre": p["name"], "miembros": members.get(p["id"], [])}
                 for p in Project.objects.filter(is_active=True).order_by("name").values("id", "name")]

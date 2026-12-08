@@ -387,7 +387,7 @@ def settings_preview(request):
 @require_POST
 @requires(MANAGE)
 def use_suggestion(request, user_id, period_id):
-    user = get_object_or_404(User, pk=user_id, is_active=True)
+    user = get_object_or_404(User, pk=user_id, is_superuser=False)
     period = get_object_or_404(EvaluationPeriod, pk=period_id)
     try:
         mx.apply_suggestion(user, period, request.user)

@@ -23,3 +23,14 @@
 
   {% include "components/_drawer.html" with id="cell-drawer" title="Detalle de la celda" open_event="open-cell-drawer" close_event="close-cell-drawer" body_id="cell-drawer-body" width_class="w-full max-w-xl" %}
 {% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Abre el drawer con un spinner mientras htmx trae la celda (evita ver la de la persona anterior).
+  window.openCellDrawer = function () {
+    document.getElementById("cell-drawer-body").innerHTML =
+      '<div class="flex items-center justify-center py-10 text-base-content/40"><span class="loading loading-spinner loading-md" role="status" aria-label="Cargando"></span></div>';
+    window.dispatchEvent(new CustomEvent("open-cell-drawer"));
+  };
+</script>
+{% endblock %}

@@ -116,6 +116,10 @@ class User(AbstractUser):
         help_text="Está en la cima del organigrama de su área.",
     )
     deleted_at = models.DateTimeField("eliminado el", null=True, blank=True)
+    inactive_since = models.DateField(
+        "fecha de baja", null=True, blank=True,
+        help_text="Desde cuándo ya no está en la plantilla. Antes de esa fecha cuenta en la asistencia; después ya no se le espera.",
+    )
     date_joined = models.DateTimeField("fecha de alta", default=timezone.now)
 
     USERNAME_FIELD = "email"

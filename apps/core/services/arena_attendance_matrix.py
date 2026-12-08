@@ -45,11 +45,17 @@ class Matrix:
     gaps: list = field(default_factory=list)
 
 
-def _users(params, *, department_id=None, project_id=None, q="", period=None):
+def _users(params, *, department_id=None, project_id=None, q="", period=None, with_outcomes=()):
     from apps.catalog.models import ProjectMembership
     from apps.core.services.arena_attendance_matching import normalize
 
-    users = engine.expected_users(params)
+    users = engine.expected_users(params, period.start_date if period else None)
+    if with_outcomes:   # personas de baja con historial en este periodo: se muestran con su etiqueta
+        from django.contrib.auth import get_user_model
+
+        have = {u.id for u in users}
+        users += list(get_user_model().objects.filter(id__in=set(with_outcomes) - have).select_related("area").order_by("full_name"))
+        users.sort(key=lambda u: u.full_name)
     if department_id:
         users = [u for u in users if u.area_id and u.area.department_id == int(department_id)]
     if project_id:
@@ -73,7 +79,10 @@ def build(*, period, department_id=None, project_id=None, q="", state="", reason
     params, _row = ap.current()
     sessions = list(MeetingSession.objects.filter(period=period, state="HELD").order_by("date", "reported_start")
                     .select_related("series")) if period else []
-    users = _users(params, department_id=department_id, project_id=project_id, q=q, period=period)
+    with_outcomes = (SessionOutcome.objects.filter(session__in=sessions).values_list("user_id", flat=True).distinct()
+                     if sessions else ())
+    users = _users(params, department_id=department_id, project_id=project_id, q=q, period=period,
+                   with_outcomes=with_outcomes)
     outcomes: dict[tuple, object] = {}
     if sessions:
         for o in SessionOutcome.objects.filter(session__in=sessions, user__in=users).select_related("item"):

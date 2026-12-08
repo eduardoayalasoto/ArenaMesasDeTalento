@@ -32,6 +32,7 @@
     <div class="grid gap-x-4 md:grid-cols-2">
       {% if form.profile %}{% include "components/_form_field.html" with field=form.profile help=form.profile.help_text %}{% endif %}
       {% include "components/_form_field.html" with field=form.is_active %}
+      {% include "components/_form_field.html" with field=form.inactive_since help="Solo si está en baja. Antes de esa fecha cuenta en la asistencia de Impacto Arena; después ya no se le espera. Si la dejas vacía se usa hoy." %}
       {% if form.password %}
         {% include "components/_form_field.html" with field=form.password help=form.password.help_text %}
         {% include "components/_form_field.html" with field=form.must_change_password %}

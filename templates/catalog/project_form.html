@@ -74,7 +74,7 @@
         <ul class="divide-y divide-base-200 mb-4">
           {% for m in members %}
             <li class="flex items-center justify-between gap-2 py-2 text-base">
-              <span class="text-base-content/80">{{ m.user.full_name }}</span>
+              <span class="text-base-content/80">{{ m.user.full_name }}{% if not m.user.is_active %} <span class="badge badge-soft badge-error badge-sm">Baja</span>{% endif %}</span>
               <form method="post">{% csrf_token %}
                 <input type="hidden" name="action" value="remove_member">
                 <input type="hidden" name="membership" value="{{ m.pk }}">

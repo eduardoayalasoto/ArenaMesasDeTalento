@@ -62,9 +62,16 @@ def period_for(day: date):
 
 # --- Quién es esperado (§7.5) -----------------------------------------------------------------
 
-def expected_users(params):
+def expected_users(params, day: date | None = None):
+    """Quién es esperado en la junta de `day`: las personas activas y las que aún estaban en la plantilla ese día
+    (baja con fecha posterior). Quien ya estaba de baja no genera faltas, pero su historial se conserva."""
+    from django.db.models import Q
+
     excluded = set(params.excluded_user_ids or [])
-    return list(get_user_model().objects.filter(is_active=True).exclude(id__in=excluded).order_by("full_name"))
+    cond = Q(is_active=True)
+    if day is not None:
+        cond |= Q(inactive_since__gt=day)
+    return list(get_user_model().objects.filter(cond).exclude(id__in=excluded).order_by("full_name"))
 
 
 # --- Una celda (§7.3) ------------------------------------------------------------------------
@@ -166,7 +173,7 @@ def presence_by_user(session, params) -> tuple[dict[int, Decimal], int]:
 def compute_session_cells(session, params, users=None) -> dict[int, Cell]:
     if session.state != "HELD":
         return {}
-    users = users if users is not None else expected_users(params)
+    users = users if users is not None else expected_users(params, session.date)
     pct, ref = presence_by_user(session, params)
     session.reference_min = ref
     items_by_user: dict[int, list] = {}
@@ -188,7 +195,7 @@ def recompute_session(session, params=None, params_row=None) -> int:
     cells = compute_session_cells(session, params)
     if session.state == "HELD":
         session.save(update_fields=["reference_min"])
-    existing = {o.user_id: o for o in session.outcomes.all()}
+    existing = {o.user_id: o for o in session.outcomes.select_related("user")}
     to_create, to_update = [], []
     for uid, cell in cells.items():
         o = existing.pop(uid, None)
@@ -207,7 +214,8 @@ def recompute_session(session, params=None, params_row=None) -> int:
         SessionOutcome.objects.bulk_update(
             to_update, ["state", "presence_pct", "credit", "counts", "item", "flags", "explanation", "params_version"],
         )
-    stale = [o.id for o in existing.values() if not o.override_state]
+    # quien ya no es esperado se limpia, salvo las personas dadas de baja: su historial se conserva
+    stale = [o.id for o in existing.values() if not o.override_state and o.user.is_active]
     SessionOutcome.objects.filter(id__in=stale).delete()
     return len(cells)
 
@@ -237,11 +245,10 @@ def diff_with_params(new_params, *, periods=None):
     sessions = MeetingSession.objects.filter(state="HELD").exclude(period__status="CERRADO").select_related("series")
     if periods:
         sessions = sessions.filter(period__in=periods)
-    users = expected_users(new_params)
     changed, people, total = 0, set(), 0
     for s in sessions:
         ref_before = s.reference_min
-        cells = compute_session_cells(s, new_params, users)
+        cells = compute_session_cells(s, new_params)
         s.reference_min = ref_before
         stored = {o.user_id: o for o in s.outcomes.all()}
         for uid, cell in cells.items():

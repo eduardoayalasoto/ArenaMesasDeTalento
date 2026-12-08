@@ -416,3 +416,101 @@ def test_timeoff_excel_justifies_only_approved_and_respects_written_notice(serie
     bad = SimpleUploadedFile("x.xlsx", buf.getvalue())
     with pytest.raises(imp.UploadError):
         imp.read_upload(bad)
+
+
+def test_baja_keeps_history_and_stops_expecting_after_date(series, nov_period, people):
+    """Baja con fecha: antes de esa fecha cuenta (y su asistencia se asigna sola); después ya no se le espera."""
+    from apps.core.services import arena_attendance_matching as matching
+
+    ana, beto = people["ana"], people["beto"]
+    beto.is_active, beto.inactive_since = False, date(2026, 11, 10)
+    beto.save(update_fields=["is_active", "inactive_since"])
+    params, _ = ap.current()
+    assert beto in engine.expected_users(params, date(2026, 11, 6))          # estaba aún en la plantilla
+    assert beto not in engine.expected_users(params, date(2026, 11, 13))     # ya en baja
+    assert beto not in engine.expected_users(params)
+    # su nombre en un reporte se reconoce solo, sin ir a «Revisión pendiente»
+    index, names, aliases = matching.load_context()
+    assert matching.match_person("Beto Prueba Dos", index, names, aliases).user_id == beto.pk
+    text = attendance_md([("06/11/2026", "10:00–10:50", "0:50", n, "10:00", "10:50", "0:50")
+                          for n in ("Ana Prueba Uno", "Beto Prueba Dos", "Carla Prueba Tres", "Dario Prueba Cuatro")]
+                         + [("13/11/2026", "10:00–10:50", "0:50", n, "10:00", "10:50", "0:50")
+                            for n in ("Ana Prueba Uno", "Carla Prueba Tres", "Dario Prueba Cuatro")], sessions=2)
+    batch, _ = imp.create_batch(parse_attendance(text), text, series, ana)
+    _run(batch)
+    assert not rv.pending_names().exists()
+    assert SessionOutcome.objects.filter(user=beto, session__date=date(2026, 11, 6)).exists()
+    assert not SessionOutcome.objects.filter(user=beto, session__date=date(2026, 11, 13)).exists()   # sin falta tras la baja
+
+
+def test_duplicates_across_uploads_never_double_count(series, nov_period, people, team):
+    """Mismo Excel dos veces, Excel traslapado, asistencia traslapada y avisos repetidos: cada hecho cuenta una vez."""
+    from datetime import datetime
+
+    from apps.arena_impact.models import AttendanceRecord, Justification, JustificationItem
+    from apps.core.services.arena_attendance_parsers import parse_justifications
+
+    from .conftest import justifications_md
+    from .test_flow import FakeInterpreter
+
+    def row(d):
+        return ("06/11/2026", "10:00–10:50", "0:50", d, "10:00", "10:50", "0:50")
+
+    names = ("Ana Prueba Uno", "Beto Prueba Dos", "Carla Prueba Tres", "Dario Prueba Cuatro")
+    # asistencia: el 2.º archivo repite la sesión del 6/11 y trae otra
+    t1 = attendance_md([row(n) for n in names])
+    b1, _ = imp.create_batch(parse_attendance(t1), t1, series, people["ana"])
+    _run(b1)
+    t2 = attendance_md([row(n) for n in names] + [("13/11/2026", "10:00–10:50", "0:50", n, "10:00", "10:50", "0:50") for n in names], sessions=2)
+    rep = imp.validate_files([("a.md", t2)], series)[0]
+    assert any("ya estaban cargadas" in w for w in rep["warnings"])
+    b2, _ = imp.create_batch(parse_attendance(t2), t2, series, people["ana"])
+    _run(b2)
+    assert MeetingSession.objects.filter(state="HELD").count() == 2
+    assert AttendanceRecord.objects.filter(session__date=date(2026, 11, 6)).count() == 4
+    # justificaciones: la misma fila en dos archivos y repetida dentro del archivo
+    one = ("06/11/2026", "05/11/2026 18:00", "Elena Prueba Cinco", "yo", "—", "No asiste: personal", "no puedo")
+    fake = FakeInterpreter({"Elena Prueba Cinco": {"personas": [("yo", "Elena Prueba Cinco", 1.0)], "motivo": "PERSONAL"}})
+    j1 = justifications_md([one, one])
+    jb1, _ = imp.create_batch(parse_justifications(j1), j1, series, people["ana"])
+    _run(jb1, interpreter=fake)
+    j2 = justifications_md([one, ("13/11/2026", "12/11/2026 18:00", "Elena Prueba Cinco", "yo", "—", "No asiste: personal", "otra vez")])
+    assert any("ya estaban cargados" in w for w in imp.validate_files([("j.md", j2)], series)[0]["warnings"])
+    fake2 = FakeInterpreter({"Elena Prueba Cinco": {"personas": [("yo", "Elena Prueba Cinco", 1.0)], "motivo": "PERSONAL"}})
+    jb2, _ = imp.create_batch(parse_justifications(j2), j2, series, people["ana"])
+    _run(jb2, interpreter=fake2)
+    assert Justification.objects.count() == 2
+    assert JustificationItem.objects.filter(user=people["elena"], session__date=date(2026, 11, 6)).count() == 1
+    # Excel: el mismo archivo dos veces no crea otro lote; uno traslapado no duplica los días ya justificados
+    d6, d13 = datetime(2026, 11, 6, 9), datetime(2026, 11, 13, 9)
+    x1 = imp.read_upload(SimpleUploadedFile("a.xlsx", _timeoff_xlsx([("Fito Prueba Seis", 1, d6, d6, "Approved", None)])))
+    r1 = imp.validate_files([("a.xlsx", x1)], series)[0]["result"]
+    tb1, created = imp.create_batch(r1, x1, series, people["ana"])
+    imp.process_chunk(tb1)
+    again, created2 = imp.create_batch(r1, x1, series, people["ana"])
+    assert created and not created2 and again.pk == tb1.pk
+    assert imp.validate_files([("a.xlsx", x1)], series)[0]["already"] is True
+    x2 = imp.read_upload(SimpleUploadedFile("b.xlsx", _timeoff_xlsx([
+        ("Fito Prueba Seis", 2, d6, d13, "Approved", None)])))
+    tb2, _ = imp.create_batch(imp.validate_files([("b.xlsx", x2)], series)[0]["result"], x2, series, people["ana"])
+    imp.process_chunk(tb2)
+    tb2.refresh_from_db()
+    assert tb2.stats["duplicate"] == 1 and tb2.stats["justified"] == 1
+    assert JustificationItem.objects.filter(user=people["fito"], reason="TIME_OFF").count() == 2
+
+
+def test_baja_without_date_keeps_history_and_matrix_shows_it(client, series, nov_period, people):
+    """Una baja sin fecha no borra su historial al recalcular, y la matriz la muestra con su etiqueta."""
+    text = attendance_md([("06/11/2026", "10:00–10:50", "0:50", n, "10:00", "10:50", "0:50")
+                          for n in ("Ana Prueba Uno", "Beto Prueba Dos", "Carla Prueba Tres", "Dario Prueba Cuatro")])
+    batch, _ = imp.create_batch(parse_attendance(text), text, series, people["ana"])
+    _run(batch)
+    beto = people["beto"]
+    beto.is_active = False
+    beto.save(update_fields=["is_active"])
+    session = MeetingSession.objects.get(date=DAY_DATE)
+    engine.recompute_session(session)
+    assert SessionOutcome.objects.filter(user=beto, session=session).exists()
+    client.force_login(_as("tali.t@arena-analytics.com", "talento", role="TALENTO"))
+    page = client.get(reverse("arena_impact:matrix"), {"period": nov_period.pk}).content.decode()
+    assert "Beto Prueba Dos" in page and "Baja" in page

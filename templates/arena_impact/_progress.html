@@ -9,7 +9,7 @@
     {% if state.stats.errors %}<ul class="text-error list-disc ml-5">{% for e in state.stats.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
     {% if batch.kind == "TIME_OFF" %}
       <p class="text-base-content/75 text-sm mt-1">
-        {{ state.stats.has_written|default:0 }} ya tenían aviso escrito (se respetó). {{ state.stats.no_session|default:0 }} vacación(es) no coincidieron con ninguna junta cargada
+        {{ state.stats.has_written|default:0 }} ya tenían aviso escrito (se respetó). {{ state.stats.duplicate|default:0 }} ya estaban registradas por una carga anterior (no se duplicaron). {{ state.stats.no_session|default:0 }} vacación(es) no coincidieron con ninguna junta cargada
         (si cargas la asistencia después, se aplicarán solas).
         {% if state.stats.unmatched %}No se reconoció a: {{ state.stats.unmatched|join:", " }}. Da de alta a esas personas o confirma su nombre y vuelve a cargar el archivo.{% endif %}
       </p>

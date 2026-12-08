@@ -94,7 +94,7 @@ class OverrideForm(forms.Form):
 
 class NameAssignForm(forms.Form):
     action = forms.ChoiceField(choices=[("assign", "Asignar"), ("external", "Externo")])
-    user = forms.ModelChoiceField(User.objects.filter(is_active=True).order_by("full_name"), required=False,
+    user = forms.ModelChoiceField(User.objects.filter(is_superuser=False).order_by("full_name"), required=False,
                                   label="Colaborador")
 
     def __init__(self, *args, **kwargs):
@@ -128,7 +128,7 @@ class SessionStateForm(forms.Form):
 
 
 class ManualNoticeForm(forms.Form):
-    user = forms.ModelChoiceField(User.objects.filter(is_active=True).order_by("full_name"), label="Persona")
+    user = forms.ModelChoiceField(User.objects.filter(is_superuser=False).order_by("full_name"), label="Persona")
     session = forms.ModelChoiceField(MeetingSession.objects.filter(state__in=["HELD", "PENDING_REVIEW"]), label="Sesión")
     kind = forms.ChoiceField(choices=JustificationItem.Kind.choices, label="Tipo")
     reason = forms.ChoiceField(choices=JustificationItem.Reason.choices, label="Motivo")

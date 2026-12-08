@@ -27,13 +27,13 @@
         <tbody>
           {% for row in matrix.rows %}
             <tr>
-              <td class="sticky left-0 bg-base-100 font-medium whitespace-nowrap">{{ row.user.full_name }}</td>
+              <td class="sticky left-0 bg-base-100 font-medium whitespace-nowrap">{{ row.user.full_name }}{% if not row.user.is_active %} <span class="badge badge-soft badge-error badge-sm" title="Estuvo en la plantilla hasta el {{ row.user.inactive_since|date:'d/m/Y' }}">Baja{% if row.user.inactive_since %} {{ row.user.inactive_since|date:"d/m/Y" }}{% endif %}</span>{% endif %}</td>
               {% for o in row.slots %}
                 <td class="text-center">
                   {% if o %}
                     {% with st=o.effective_state %}
                       <button type="button" class="btn btn-ghost btn-sm min-w-8 px-1 {% if st == 'PRESENT' %}text-success{% elif st == 'PARTIAL' %}bg-warning/25 text-base-content{% elif st == 'PARTIAL_JUSTIFIED' or st == 'ABSENCE_JUSTIFIED' %}text-info{% elif st == 'ABSENT' %}text-error{% else %}text-base-content/75{% endif %}"
-                              onclick="document.getElementById('cell-drawer-body').innerHTML = '<div class=&quot;flex justify-center py-10&quot;><span class=&quot;loading loading-spinner&quot;></span></div>'; window.dispatchEvent(new CustomEvent('open-cell-drawer'))"
+                              onclick="openCellDrawer()"
                               hx-get="{% url 'arena_impact:cell' row.user.pk o.session_id %}" hx-target="#cell-drawer-body" hx-swap="innerHTML" hx-sync="this:replace"
                               title="{% for k, v in labels.items %}{% if k == st %}{{ v }}{% endif %}{% endfor %}"
                               aria-label="{% for k, v in labels.items %}{% if k == st %}{{ v }}{% endif %}{% endfor %}">

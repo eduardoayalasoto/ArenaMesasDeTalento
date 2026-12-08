@@ -16,12 +16,15 @@
   Abre el chat <b>Justificaciones</b>, pega el <b>Prompt B</b>, que <b>extrae los avisos</b> de quien no asistirá, llegará tarde o saldrá antes, y descarga el segundo archivo .md.
   {% include "help/_prompt_box.html" with title="Prompt B · Justificaciones" label="Prompt B (justificaciones)" text=h.attendance_prompts.justifications %}
 {% end_help_step %}
-{% help_step n=5 icon="upload" title="Súbelos a la plataforma" %}
-  <b>Mesa de Talento → Cargar asistencia</b>: elige o arrastra los archivos. Se revisan solos al elegirlos y, si están bien, pulsas <b>Procesar</b>. Si quieres que las vacaciones justifiquen faltas sin aviso escrito, suma también el .xlsx de <b>Time Off</b> de Odoo: solo cuentan las solicitudes <b>Approved</b> y se cruzan por nombre y fechas. Puedes cerrar la pestaña: lo ya procesado no se pierde.
+{% help_step n=5 icon="calendar-off" title="Descarga el Excel de vacaciones (Odoo)" %}
+  En Odoo abre <b>Time Off</b>, filtra el <b>periodo del semestre</b> que vas a cargar y exporta a <b>Excel (.xlsx)</b> con las columnas <i>Employee, Start Date, End Date y Status</i>. Sirve para justificar con «day off» a quien faltó a la junta <b>sin aviso escrito</b>. Solo cuentan las solicitudes <b>Approved</b>; las que están por aprobar, rechazadas o canceladas se omiten. Se cruza por nombre y fechas; si alguien ya tenía su aviso escrito, se respeta ese aviso.
 {% end_help_step %}
-{% help_step n=6 icon="list-checks" title="Revisa lo dudoso" %}
+{% help_step n=6 icon="upload" title="Súbelos a la plataforma" %}
+  <b>Mesa de Talento → Cargar asistencia</b>: elige o arrastra los archivos. Se revisan solos al elegirlos y, si están bien, pulsas <b>Procesar</b>. Sube <b>todos los archivos juntos</b> (asistencia, justificaciones y, si lo usas, el Excel de vacaciones): la plataforma reconoce cada uno sola. Si cargas dos veces el mismo archivo, o dos archivos que se traslapan, nada se duplica: lo repetido se omite o se actualiza y el reporte te lo avisa. Puedes cerrar la pestaña: lo ya procesado no se pierde.
+{% end_help_step %}
+{% help_step n=7 icon="list-checks" title="Revisa lo dudoso" %}
   En <b>Mesa de Talento → Cargar asistencia → Revisión pendiente</b> confirmas nombres que no se pudieron asignar, avisos de terceros y sesiones fuera de horario. Lo que confirmas se recuerda: no se vuelve a preguntar.
 {% end_help_step %}
-{% help_step n=7 icon="table-properties" title="Consulta la matriz y usa la sugerencia" %}
+{% help_step n=8 icon="table-properties" title="Consulta la matriz y usa la sugerencia" %}
   <b>Mesa de Talento → Matriz de asistencia</b> filtra por periodo, área, equipo y persona. En <b>Impacto Arena</b>, la columna «Asistencia sugerida» trae la calificación de 1 a 4 y el botón <b>Usar</b>. Las reglas y la clave de la IA se ajustan en <b>Administración → Configuración</b>.
 {% end_help_step %}

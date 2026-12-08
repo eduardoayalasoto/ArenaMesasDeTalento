@@ -149,7 +149,7 @@ class UserAdminForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ["full_name", "email", "area", "level", "role", "direct_lead", "is_lead_flag", "is_director_flag",
-                  "is_active"]
+                  "is_active", "inactive_since"]
         labels = {
             "full_name": "Nombre completo",
             "email": "Correo electrónico",
@@ -160,6 +160,7 @@ class UserAdminForm(forms.ModelForm):
             "is_lead_flag": "Lead / Gerente",
             "is_director_flag": "Director",
             "is_active": "Cuenta activa (puede ingresar)",
+            "inactive_since": "Fecha de baja",
         }
         widgets = {
             "full_name": forms.TextInput(attrs={"class": _INPUT, "placeholder": "Nombre y apellidos"}),
@@ -171,6 +172,7 @@ class UserAdminForm(forms.ModelForm):
             "is_lead_flag": forms.CheckboxInput(attrs={"class": "checkbox"}),
             "is_director_flag": forms.CheckboxInput(attrs={"class": "checkbox"}),
             "is_active": forms.CheckboxInput(attrs={"class": "checkbox"}),
+            "inactive_since": forms.DateInput(attrs={"class": _INPUT, "type": "date"}, format="%Y-%m-%d"),
         }
 
     def __init__(self, *args, actor=None, can_assign_profiles=False, **kwargs):
@@ -215,6 +217,14 @@ class UserAdminForm(forms.ModelForm):
 
     def clean_email(self):
         return self.cleaned_data["email"].strip().lower()
+
+    def clean_inactive_since(self):
+        """Activa = sin fecha de baja. Si se da de baja y no se pone fecha, se usa hoy."""
+        from django.utils import timezone
+
+        if self.cleaned_data.get("is_active", True):
+            return None
+        return self.cleaned_data.get("inactive_since") or timezone.localdate()
 
     def clean_is_active(self):
         active = self.cleaned_data["is_active"]
