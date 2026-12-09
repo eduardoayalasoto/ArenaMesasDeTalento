@@ -8,25 +8,42 @@ User = settings.AUTH_USER_MODEL
 
 
 class MeetingSeries(models.Model):
-    """Reunión recurrente (p. ej. «Junta Semanal Arena Analytics»)."""
+    """Reunión del catálogo (spec 013). En la UI se llama «Reunión»: recurrente (días y horario) o evento puntual."""
+
+    class Kind(models.TextChoices):
+        SERIES = "SERIES", "Recurrente"
+        EVENT = "EVENT", "Evento"
 
     name = models.CharField("nombre", max_length=120, unique=True)
+    slug = models.SlugField("clave", max_length=60, unique=True)
+    kind = models.CharField("tipo", max_length=6, choices=Kind.choices, default=Kind.SERIES)
     attendance_chat = models.CharField("chat de la reunión", max_length=160, blank=True)
     justification_chat = models.CharField("chat de justificaciones", max_length=160, blank=True)
-    weekdays = models.JSONField("días", default=list, help_text="0=lunes … 4=viernes")
-    start_time = models.TimeField("hora de inicio")
-    end_time = models.TimeField("hora de fin")
+    weekdays = models.JSONField("días", default=list, blank=True, help_text="0=lunes … 4=viernes")
+    start_time = models.TimeField("hora de inicio", null=True, blank=True)
+    end_time = models.TimeField("hora de fin", null=True, blank=True)
+    event_dates = models.JSONField("fechas del evento", default=list, blank=True, help_text="Fechas ISO (solo eventos)")
+    rules = models.JSONField("reglas propias", default=dict, blank=True)
+    owner = models.ForeignKey(User, verbose_name="responsable de la carga", on_delete=models.SET_NULL,
+                              null=True, blank=True, related_name="+")
     is_active = models.BooleanField("activa", default=True)
 
     class Meta:
-        verbose_name = "serie de reuniones"
-        verbose_name_plural = "series de reuniones"
+        verbose_name = "reunión"
+        verbose_name_plural = "reuniones"
+        ordering = ["name"]
 
     def __str__(self):
         return self.name
 
     @property
+    def is_event(self) -> bool:
+        return self.kind == self.Kind.EVENT
+
+    @property
     def scheduled_minutes(self) -> int:
+        if not self.start_time or not self.end_time:
+            return 0
         return (self.end_time.hour * 60 + self.end_time.minute) - (self.start_time.hour * 60 + self.start_time.minute)
 
 
@@ -299,3 +316,129 @@ class AIConfig(models.Model):
     class Meta:
         verbose_name = "configuración de IA"
         verbose_name_plural = "configuración de IA"
+
+
+# --- Esquema de Impacto Arena por semestre (spec 013) ------------------------------------------
+
+class ImpactScheme(models.Model):
+    """Composición de Impacto Arena de un periodo: qué reuniones pesan y cuánto, por área."""
+
+    class Status(models.TextChoices):
+        DRAFT = "DRAFT", "Borrador"
+        ACTIVE = "ACTIVE", "Vigente"
+        FROZEN = "FROZEN", "Congelado"
+
+    period = models.OneToOneField("catalog.EvaluationPeriod", on_delete=models.CASCADE, related_name="impact_scheme")
+    status = models.CharField(max_length=6, choices=Status.choices, default=Status.DRAFT)
+    note = models.TextField("nota", blank=True)
+    adjust_cap = models.DecimalField("tope del ajuste", max_digits=3, decimal_places=2, default=1)
+    frozen_snapshot = models.JSONField(null=True, blank=True)
+    cloned_from = models.ForeignKey("self", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    updated_at = models.DateTimeField(auto_now=True)
+    history = HistoricalRecords()
+
+    class Meta:
+        verbose_name = "esquema de Impacto Arena"
+        verbose_name_plural = "esquemas de Impacto Arena"
+
+    def __str__(self):
+        return f"Esquema {self.period}"
+
+    @property
+    def is_frozen(self) -> bool:
+        return self.status == self.Status.FROZEN
+
+
+class SchemeWeight(models.Model):
+    """Ponderación (%) de una reunión para un área en un esquema. Por área y esquema, suma 100."""
+
+    scheme = models.ForeignKey(ImpactScheme, on_delete=models.CASCADE, related_name="weights")
+    department = models.ForeignKey("catalog.Department", on_delete=models.CASCADE, related_name="+")
+    meeting = models.ForeignKey(MeetingSeries, on_delete=models.CASCADE, related_name="weights")
+    weight_pct = models.DecimalField("ponderación (%)", max_digits=5, decimal_places=2, default=0)
+    history = HistoricalRecords()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["scheme", "department", "meeting"], name="uniq_scheme_dept_meeting"),
+            models.CheckConstraint(condition=models.Q(weight_pct__gte=0) & models.Q(weight_pct__lte=100),
+                                   name="scheme_weight_0_100"),
+        ]
+
+
+class MeetingScore(models.Model):
+    """Calificación 1–4 de una persona en una reunión durante un periodo (se recalcula)."""
+
+    class Status(models.TextChoices):
+        OK = "OK", "Con calificación"
+        NO_DATA = "NO_DATA", "Sin datos"
+        NOT_APPLICABLE = "NOT_APPLICABLE", "No aplica"
+        LEGACY = "LEGACY", "Histórico"
+
+    period = models.ForeignKey("catalog.EvaluationPeriod", on_delete=models.CASCADE, related_name="+")
+    meeting = models.ForeignKey(MeetingSeries, on_delete=models.CASCADE, related_name="scores")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="meeting_scores")
+    score = models.DecimalField(max_digits=3, decimal_places=2, null=True, blank=True)
+    status = models.CharField(max_length=14, choices=Status.choices, default=Status.OK)
+    faults = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    sessions_counted = models.PositiveIntegerField(default=0)
+    explanation = models.JSONField(default=dict, blank=True)
+    params_version = models.ForeignKey(ImpactParameterSet, on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    computed_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["period", "meeting", "user"], name="uniq_meetingscore")]
+
+
+class ImpactResult(models.Model):
+    """Calificación de Impacto Arena de una persona en un periodo: calculada, ajuste, final y publicada."""
+
+    class Status(models.TextChoices):
+        OK = "OK", "Listo"
+        REVIEW = "REVIEW", "Revisar"
+        NO_DATA = "NO_DATA", "Sin datos"
+        LEGACY = "LEGACY", "Histórico"
+
+    period = models.ForeignKey("catalog.EvaluationPeriod", on_delete=models.CASCADE, related_name="impact_results")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="impact_results")
+    department = models.ForeignKey("catalog.Department", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    calculated = models.DecimalField(max_digits=3, decimal_places=2, null=True, blank=True)
+    final_score = models.DecimalField(max_digits=3, decimal_places=2, null=True, blank=True)
+    published_score = models.DecimalField(max_digits=3, decimal_places=2, null=True, blank=True)
+    published_at = models.DateTimeField(null=True, blank=True)
+    published_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    status = models.CharField(max_length=7, choices=Status.choices, default=Status.OK)
+    review_reasons = models.JSONField(default=list, blank=True)
+    reviewed_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    breakdown = models.JSONField(default=dict, blank=True)
+    computed_at = models.DateTimeField(auto_now=True)
+    history = HistoricalRecords()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["period", "user"], name="uniq_impactresult")]
+        ordering = ["user__full_name"]
+
+    @property
+    def stale(self) -> bool:
+        return self.published_score is not None and self.published_score != self.final_score
+
+
+class ImpactAdjustment(models.Model):
+    """Ajuste manual de Talento (solo se agrega; para deshacer se crea uno que lo revierte)."""
+
+    class Mode(models.TextChoices):
+        DELTA = "DELTA", "Sumar o restar"
+        FIXED = "FIXED", "Valor fijo"
+
+    result = models.ForeignKey(ImpactResult, on_delete=models.CASCADE, related_name="adjustments")
+    mode = models.CharField(max_length=5, choices=Mode.choices)
+    value = models.DecimalField(max_digits=4, decimal_places=2)
+    reason = models.TextField("motivo")
+    actor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+    reverts = models.OneToOneField("self", on_delete=models.PROTECT, null=True, blank=True, related_name="reverted_by")
+
+    class Meta:
+        ordering = ["created_at", "id"]

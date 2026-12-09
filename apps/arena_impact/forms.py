@@ -2,8 +2,11 @@
 
 from django import forms
 from django.contrib.auth import get_user_model
+from django.urls import reverse
 
-from apps.arena_impact.models import JustificationItem, MeetingSession, SessionOutcome
+from django.db.models import Case, IntegerField, Value, When
+
+from apps.arena_impact.models import JustificationItem, MeetingSeries, MeetingSession, SessionOutcome
 from apps.catalog.models import Department, EvaluationPeriod, Project
 from apps.core.forms import field_classes
 from apps.core.services import arena_attendance_params as ap
@@ -43,11 +46,20 @@ class MultipleFileField(forms.FileField):
 
 
 class UploadForm(forms.Form):
+    reunion = forms.ModelChoiceField(MeetingSeries.objects.none(), label="Reunión", required=True,
+                                     error_messages={"required": "Elige la reunión a la que pertenecen los archivos."})
     files = MultipleFileField(label="Archivos (.md de Claude y .xlsx de vacaciones)")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["files"].widget.attrs.update({"accept": ".md,text/markdown,.xlsx", "multiple": True})
+        self.fields["reunion"].queryset = MeetingSeries.objects.filter(is_active=True).order_by("name")
+        self.fields["reunion"].empty_label = "Elige la reunión…"
+        self.fields["reunion"].widget.attrs.update({
+            "x-model": "r", "hx-get": reverse("arena_impact:meeting_prompts"), "hx-target": "#meeting-prompts",
+            "hx-trigger": "change", "hx-sync": "this:replace", "hx-swap": "innerHTML",
+        })
+        self.fields["files"].widget.attrs.update({"accept": ".md,text/markdown,.xlsx", "multiple": True,
+                                                  ":disabled": "!r"})
         _style(self)
 
     def clean_files(self):
@@ -58,6 +70,7 @@ class UploadForm(forms.Form):
 
 
 class MatrixFilterForm(forms.Form):
+    reunion = forms.ModelChoiceField(MeetingSeries.objects.none(), required=False, label="Reunión")
     period = forms.ModelChoiceField(EvaluationPeriod.objects.all(), required=False, label="Periodo")
     department = forms.ModelChoiceField(Department.objects.all(), required=False, label="Área")
     project = forms.ModelChoiceField(Project.objects.filter(is_active=True), required=False, label="Equipo (proyecto)")
@@ -68,6 +81,9 @@ class MatrixFilterForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["reunion"].queryset = MeetingSeries.objects.order_by(
+            Case(When(slug="junta-semanal", then=Value(0)), default=Value(1), output_field=IntegerField()), "-is_active", "name")
+        self.fields["reunion"].empty_label = None
         self.fields["department"].empty_label = "Todas las áreas"
         self.fields["project"].empty_label = "Todos los equipos"
         self.fields["period"].empty_label = "Periodo"
@@ -307,3 +323,237 @@ class ParametersForm(forms.Form):
             values["bands"] = [[0.0, 1.0], *[[c / 100, float(score)] for c, score in zip(cuts, (2, 3, 4), strict=True)]]
         values["reasons"] = {k: {"justifies": bool(d.get(f"reason_{k}")), "cap": None} for k, _ in REASONS}
         return values
+
+
+# --- Catálogo de reuniones y eventos (spec 013) ---------------------------------------------------
+
+WEEKDAY_CHOICES = [(0, "Lunes"), (1, "Martes"), (2, "Miércoles"), (3, "Jueves"), (4, "Viernes"), (5, "Sábado"), (6, "Domingo")]
+
+
+def parse_event_dates(text: str) -> list[str]:
+    """Fechas de un evento: una por línea o separadas por coma, en DD/MM/AAAA o AAAA-MM-DD. Devuelve ISO ordenadas."""
+    from datetime import date
+
+    out = set()
+    for raw in (text or "").replace(";", ",").replace("\n", ",").split(","):
+        raw = raw.strip()
+        if not raw:
+            continue
+        try:
+            if "/" in raw:
+                d, m, y = (int(x) for x in raw.split("/"))
+                out.add(date(y, m, d).isoformat())
+            else:
+                out.add(date.fromisoformat(raw).isoformat())
+        except (ValueError, TypeError) as exc:
+            raise forms.ValidationError(f"«{raw}» no es una fecha válida (usa DD/MM/AAAA).") from exc
+    return sorted(out)
+
+
+def parse_fault_bands(text: str):
+    """«0=4, 1=3, 2=2, +=1» -> [[0, 4], [1, 3], [2, 2], [None, 1]] (`+` = sin tope). Vacío = heredar."""
+    text = (text or "").strip()
+    if not text:
+        return None
+    bands = []
+    for part in text.replace(";", ",").split(","):
+        if "=" not in part:
+            raise forms.ValidationError("Cada banda se escribe «faltas=calificación», por ejemplo 0=4, 1=3, +=1.")
+        cap, score = (x.strip() for x in part.split("=", 1))
+        try:
+            bands.append([None if cap in ("+", "más", "mas") else float(cap) if "." in cap else int(cap), float(score)])
+        except ValueError as exc:
+            raise forms.ValidationError("Las faltas y la calificación de cada banda deben ser números.") from exc
+    errors = ap.fault_band_errors(bands)
+    if errors:
+        raise forms.ValidationError(errors[0])
+    return bands
+
+
+def format_fault_bands(bands) -> str:
+    return ", ".join(("+" if cap is None else f"{cap:g}") + f"={score:g}" for cap, score in bands)
+
+
+class MeetingForm(forms.ModelForm):
+    """Alta y edición de una reunión (recurrente o evento). Lo que se deja vacío hereda las reglas globales."""
+
+    weekdays = forms.MultipleChoiceField(choices=WEEKDAY_CHOICES, required=False, label="Días de la reunión",
+                                         widget=forms.CheckboxSelectMultiple)
+    event_dates_text = forms.CharField(required=False, label="Fechas del evento", widget=forms.Textarea(attrs={"rows": 2}),
+                                       help_text="Una o varias fechas (DD/MM/AAAA), separadas por coma.")
+    present_threshold_pct = forms.IntegerField(required=False, min_value=0, max_value=100,
+                                               label="Permanencia para contar asistencia (%)",
+                                               help_text="Vacío = la regla global de Configuración.")
+    absent_threshold_pct = forms.IntegerField(required=False, min_value=0, max_value=100,
+                                              label="Por debajo de esto es falta (%)")
+    min_session_min = forms.IntegerField(required=False, min_value=0, label="Duración mínima de la sesión (min)")
+    min_attendees = forms.IntegerField(required=False, min_value=0, label="Asistentes mínimos para que cuente")
+    fault_bands_text = forms.CharField(required=False, label="Bandas de calificación por faltas",
+                                       help_text="Formato faltas=calificación: «0=4, 1=3, 2=2, +=1». + = sin tope.")
+    confirm_reclassify = forms.BooleanField(required=False, label="Entiendo que se reclasificarán las sesiones ya cargadas")
+
+    class Meta:
+        model = MeetingSeries
+        fields = ["name", "kind", "attendance_chat", "justification_chat", "start_time", "end_time", "owner"]
+        labels = {"name": "Nombre", "kind": "Tipo", "attendance_chat": "Chat de la reunión (Teams)",
+                  "justification_chat": "Chat de justificaciones", "start_time": "Hora de inicio",
+                  "end_time": "Hora de fin", "owner": "Responsable de la carga"}
+        widgets = {"start_time": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
+                   "end_time": forms.TimeInput(attrs={"type": "time"}, format="%H:%M")}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["owner"].queryset = User.objects.filter(is_active=True, is_superuser=False).order_by("full_name")
+        self.fields["owner"].empty_label = "Sin responsable"
+        self.fields["owner"].help_text = "Informativo: quién suele correr los prompts. Cargar sigue siendo de Talento."
+        inst = self.instance
+        if inst.pk:
+            self.initial["weekdays"] = [str(d) for d in inst.weekdays or []]
+            self.initial["event_dates_text"] = ", ".join(inst.event_dates or [])
+            rules = inst.rules or {}
+            for key in ("present_threshold_pct", "absent_threshold_pct", "min_session_min", "min_attendees"):
+                if key in rules:
+                    self.initial[key] = rules[key]
+            if rules.get("fault_bands"):
+                self.initial["fault_bands_text"] = format_fault_bands(rules["fault_bands"])
+        _style(self)
+        self.fields["weekdays"].widget.attrs.pop("class", None)
+        self.fields["kind"].widget.attrs["x-model"] = "kind"
+        self.fields["confirm_reclassify"].widget.attrs["class"] = "checkbox"
+        self._old_schedule = self._schedule_of(inst) if inst.pk else None
+
+    @staticmethod
+    def _schedule_of(m):
+        return (m.kind, tuple(m.weekdays or []), m.start_time, m.end_time, tuple(m.event_dates or []))
+
+    def clean_name(self):
+        name = (self.cleaned_data["name"] or "").strip()
+        clash = MeetingSeries.objects.filter(name__iexact=name).exclude(pk=self.instance.pk)
+        if clash.exists():
+            raise forms.ValidationError("Ya existe una reunión con ese nombre.")
+        return name
+
+    def clean_event_dates_text(self):
+        return parse_event_dates(self.cleaned_data.get("event_dates_text", ""))
+
+    def clean_fault_bands_text(self):
+        return parse_fault_bands(self.cleaned_data.get("fault_bands_text", ""))
+
+    def clean(self):
+        data = super().clean()
+        if self.errors:
+            return data
+        kind = data["kind"]
+        if kind == MeetingSeries.Kind.SERIES:
+            days = sorted(int(d) for d in data.get("weekdays") or [])
+            if not days:
+                self.add_error("weekdays", "Elige al menos un día de la semana.")
+            if not data.get("start_time") or not data.get("end_time"):
+                self.add_error("start_time", "Indica la hora de inicio y la de fin.")
+            elif data["end_time"] <= data["start_time"]:
+                self.add_error("end_time", "La hora de fin debe ser posterior a la de inicio.")
+            data["weekdays"], data["event_dates_text"] = days, []
+        else:
+            if not data.get("event_dates_text"):
+                self.add_error("event_dates_text", "Indica al menos una fecha del evento.")
+            data["weekdays"] = []
+        rules = {k: data[k] for k in ("present_threshold_pct", "absent_threshold_pct", "min_session_min", "min_attendees")
+                 if data.get(k) is not None}
+        if data.get("fault_bands_text"):
+            rules["fault_bands"] = data["fault_bands_text"]
+        merged = dict(ap.current()[0])
+        merged.update(rules)
+        try:
+            ap.validate(merged)
+        except forms.ValidationError as exc:
+            for msg in exc.messages:
+                self.add_error(None, msg)
+        data["_rules"] = rules
+        if self.instance.pk and not self.errors:
+            new = (kind, tuple(data.get("weekdays") or []), data.get("start_time"), data.get("end_time"),
+                   tuple(data.get("event_dates_text") or []))
+            if new != self._old_schedule and self.instance.sessions.exists() and not data.get("confirm_reclassify"):
+                n = self.instance.sessions.count()
+                self.add_error("confirm_reclassify",
+                               f"Cambiar el horario o las fechas reclasifica {n} sesión(es) ya cargada(s) y recalcula "
+                               "las calificaciones. Marca esta casilla para confirmar.")
+        return data
+
+    def save(self, commit=True):
+        from apps.core.services import arena_impact_meetings as svc
+
+        obj = super().save(commit=False)
+        d = self.cleaned_data
+        obj.weekdays = d["weekdays"] if obj.kind == MeetingSeries.Kind.SERIES else []
+        obj.event_dates = d["event_dates_text"] if obj.kind == MeetingSeries.Kind.EVENT else []
+        obj.rules = d["_rules"]
+        if obj.kind == MeetingSeries.Kind.EVENT:
+            obj.start_time = obj.end_time = None
+        if not obj.slug:
+            obj.slug = svc.unique_slug(obj.name)
+        if commit:
+            obj.save()
+        return obj
+
+    @property
+    def schedule_changed(self) -> bool:
+        return self.instance.pk is not None and self._old_schedule is not None and \
+            self._schedule_of(self.instance) != self._old_schedule
+
+
+# --- Esquema (matriz de ponderación) y calificaciones (spec 013) -----------------------------------
+
+class SchemeForm(forms.Form):
+    """Una celda por (área, reunión): `w_<área>_<reunión>`. La suma de cada fila (100 %) se valida en el servicio."""
+
+    note = forms.CharField(required=False, max_length=300, label="Nota del esquema")
+    confirm = forms.BooleanField(required=False)
+
+    def __init__(self, *args, departments, meetings, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.departments, self.meetings = departments, meetings
+        for d in departments:
+            for m in meetings:
+                self.fields[f"w_{d.id}_{m.id}"] = forms.DecimalField(
+                    required=False, min_value=0, max_value=100, decimal_places=2, max_digits=5,
+                    label=f"Ponderación de {m.name} en {d.name}",
+                    error_messages={"invalid": "Escribe un número.", "min_value": "No puede ser negativa.",
+                                    "max_value": "No puede pasar de 100.", "max_decimal_places": "Máximo dos decimales."})
+
+    def values(self) -> dict:
+        from decimal import Decimal
+
+        out = {}
+        for d in self.departments:
+            for m in self.meetings:
+                v = self.cleaned_data.get(f"w_{d.id}_{m.id}")
+                out[(d.id, m.id)] = (v if v is not None else Decimal("0")).quantize(Decimal("0.01"))
+        return out
+
+
+class AdjustForm(forms.Form):
+    mode = forms.ChoiceField(choices=[("DELTA", "Sumar o restar"), ("FIXED", "Valor fijo")], label="Tipo de ajuste")
+    value = forms.DecimalField(max_digits=4, decimal_places=2, label="Valor",
+                               help_text="Sumar o restar: por ejemplo -0.5 o 0.25. Valor fijo: de 1 a 4.")
+    reason = forms.CharField(widget=forms.Textarea(attrs={"rows": 3}), label="Motivo del ajuste")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["value"].widget.attrs.update({"step": "0.01", "inputmode": "decimal"})
+        _style(self)
+
+    def clean_reason(self):
+        reason = (self.cleaned_data["reason"] or "").strip()
+        if not reason:
+            raise forms.ValidationError("El motivo es obligatorio.")
+        return reason
+
+
+class PublishForm(forms.Form):
+    include_review = forms.BooleanField(required=False, label="Incluir también a quienes están en «Revisar»")
+    reason = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 2}),
+                             label="Motivo (obligatorio si el periodo está cerrado)")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _style(self)

@@ -54,13 +54,13 @@ def test_talento_pages_and_upload_flow(client, series, nov_period, people):
     for name, kw in PAGES:
         assert client.get(reverse(name, kwargs=kw)).status_code == 200, name
     up = SimpleUploadedFile("asistencia.md", _attendance().encode("utf-8"))
-    r = client.post(reverse("arena_impact:validate"), {"files": [up]})
+    r = client.post(reverse("arena_impact:validate"), {"files": [up], "reunion": series.pk})
     assert r.status_code == 200 and "2 sesión(es)" in r.content.decode()
     up2 = SimpleUploadedFile("asistencia.md", _attendance().encode("utf-8"))
-    r = client.post(reverse("arena_impact:create_batch"), {"files": [up2]})
+    r = client.post(reverse("arena_impact:create_batch"), {"files": [up2], "reunion": series.pk})
     assert r.status_code == 200 and "Procesando" in r.content.decode()
     bad = SimpleUploadedFile("x.txt", b"hola")
-    assert "no es un archivo .md" in client.post(reverse("arena_impact:validate"), {"files": [bad]}).content.decode()
+    assert "no es un archivo .md" in client.post(reverse("arena_impact:validate"), {"files": [bad], "reunion": series.pk}).content.decode()
 
 
 def test_matrix_filters_override_and_csv(client, series, nov_period, people, team):

@@ -43,9 +43,11 @@ class Row:
     cells: dict = field(default_factory=dict)      # session_id -> outcome
     slots: list = field(default_factory=list)      # outcome o None, alineado con las sesiones
     rate: Decimal | None = None
-    score: Decimal | None = None
+    faults: Decimal | None = None                  # Σ(1 − crédito) de las sesiones que cuentan
+    score: Decimal | None = None                   # calificación de ESTA reunión según sus bandas de faltas
     counted: int = 0
     small_sample: bool = False
+    not_applicable: bool = False                   # el área de la persona pondera 0 % esta reunión
 
 
 @dataclass
@@ -56,13 +58,38 @@ class Matrix:
     pending: dict
     params: object
     gaps: list = field(default_factory=list)
+    meeting: object = None
+
+
+def default_meeting():
+    """Reunión que se muestra si no se elige una: la Junta Semanal (o la primera recurrente activa)."""
+    from apps.arena_impact.models import MeetingSeries
+
+    qs = MeetingSeries.objects.filter(is_active=True)
+    return qs.filter(slug="junta-semanal").first() or qs.order_by("kind", "id").first()
+
+
+def _not_applicable_departments(period, meeting) -> set:
+    """Áreas con esquema en el periodo que ponderan 0 % esta reunión (sin esquema nada es «No aplica»)."""
+    from apps.arena_impact.models import ImpactScheme
+
+    scheme = ImpactScheme.objects.filter(period=period).first() if period else None
+    if scheme is None or meeting is None:
+        return set()
+    rows: dict[int, dict] = {}
+    for w in scheme.weights.all():
+        rows.setdefault(w.department_id, {})[w.meeting_id] = w.weight_pct
+    return {d for d, ws in rows.items() if ws.get(meeting.id, 0) <= 0 and any(v > 0 for v in ws.values())}
 
 
 def _users(params, *, department_id=None, project_id=None, q="", period=None, with_outcomes=()):
     from apps.catalog.models import ProjectMembership
     from apps.core.services.arena_attendance_matching import normalize
 
-    users = engine.expected_users(params, period.start_date if period else None)
+    from apps.core.services import arena_impact_scheme
+
+    # quien ingresó a mitad del periodo también aparece: se usa el fin del periodo, no el inicio
+    users = arena_impact_scheme._people(period) if period else engine.expected_users(params)
     if with_outcomes:   # personas de baja con historial en este periodo: se muestran con su etiqueta
         from django.contrib.auth import get_user_model
 
@@ -86,12 +113,14 @@ def _users(params, *, department_id=None, project_id=None, q="", period=None, wi
     return users
 
 
-def build(*, period, department_id=None, project_id=None, q="", state="", reason="") -> Matrix:
+def build(*, period, meeting=None, department_id=None, project_id=None, q="", state="", reason="") -> Matrix:
     from apps.arena_impact.models import AttendanceRecord, MeetingSession, SessionOutcome
 
-    params, _row = ap.current()
-    sessions = list(MeetingSession.objects.filter(period=period, state="HELD").order_by("date", "reported_start")
-                    .select_related("series")) if period else []
+    meeting = meeting or default_meeting()
+    params, _row = ap.for_meeting(meeting, period.end_date if period else None)
+    na_departments = _not_applicable_departments(period, meeting)
+    sessions = list(MeetingSession.objects.filter(period=period, state="HELD", series=meeting)
+                    .order_by("date", "reported_start").select_related("series")) if period and meeting else []
     with_outcomes = (SessionOutcome.objects.filter(session__in=sessions).values_list("user_id", flat=True).distinct()
                      if sessions else ())
     users = _users(params, department_id=department_id, project_id=project_id, q=q, period=period,
@@ -103,8 +132,9 @@ def build(*, period, department_id=None, project_id=None, q="", state="", reason
             outcomes[(o.user_id, o.session_id)] = o
     rows = []
     for u in users:
-        row = Row(user=u)
+        row = Row(user=u, not_applicable=bool(u.area_id and u.area.department_id in na_departments))
         total = Decimal(0)
+        faults = Decimal(0)
         for s in sessions:
             o = outcomes.get((u.id, s.id))
             if o is None:
@@ -113,12 +143,13 @@ def build(*, period, department_id=None, project_id=None, q="", state="", reason
             credit, counts = engine.credit_counts(o.effective_state, params)
             if counts:
                 total += credit
+                faults += Decimal(1) - credit
                 row.counted += 1
         row.slots = [row.cells.get(s.id) for s in sessions]
         if row.counted:
             row.rate = (total / row.counted).quantize(Decimal("0.0001"))
-            row.score = engine.score_from_rate(row.rate, params)
-            row.small_sample = row.counted < int(params.min_sessions)
+            row.faults = faults.quantize(Decimal("0.01"))
+            row.score = ap.score_from_faults(faults, params.fault_bands)
         if state and not any(c.effective_state == state for c in row.cells.values()):
             continue
         if reason and not any(c.item_id and c.item.reason == reason for c in row.cells.values()):
@@ -130,7 +161,7 @@ def build(*, period, department_id=None, project_id=None, q="", state="", reason
         "sessions": MeetingSession.objects.filter(period=period, state="PENDING_REVIEW").count() if period else 0,
         "notices": _pending_notices(period),
     }
-    return Matrix(period=period, sessions=sessions, rows=rows, pending=pending, params=params)
+    return Matrix(period=period, sessions=sessions, rows=rows, pending=pending, params=params, meeting=meeting)
 
 
 def _pending_notices(period) -> int:
@@ -151,13 +182,13 @@ def to_csv(matrix: Matrix) -> str:
     buf.write("﻿")
     w = csv.writer(buf, delimiter=",")
     w.writerow(["Persona", "Área"] + [s.date.strftime("%d/%m/%Y") for s in matrix.sessions]
-               + ["Sesiones contadas", "Tasa", "Score sugerido"])
+               + ["Sesiones contadas", "Faltas", "Calificación de la reunión"])
     for r in matrix.rows:
         dept = r.user.area.department.name if r.user.area_id and r.user.area.department_id else ""
         w.writerow([r.user.full_name, dept]
                    + [STATE_LABELS.get(r.cells[s.id].effective_state, "") if s.id in r.cells else "" for s in matrix.sessions]
-                   + [r.counted, f"{r.rate:.2%}" if r.rate is not None else "sin datos",
-                      r.score if r.score is not None else ""])
+                   + [r.counted, r.faults if r.faults is not None else "sin datos",
+                      "No aplica" if r.not_applicable else (r.score if r.score is not None else "")])
     return buf.getvalue()
 
 
@@ -168,7 +199,12 @@ def set_override(session, user, state: str, reason: str, actor):
     """Ajuste manual con motivo; sobrevive a los recálculos. Estado vacío = quitar el ajuste."""
     from apps.arena_impact.models import SessionOutcome
 
-    params, row = ap.current(session.date)
+    from apps.access import services as access
+    from apps.core.services import arena_impact_scheme
+
+    if session.period_id and session.period.status == "CERRADO" and not access.has(actor, "period.closed.correct"):
+        raise arena_impact_scheme.SchemeError("El periodo está cerrado; corregir una celda requiere el permiso de corrección.")
+    params, row = ap.for_meeting(session.series, session.date)
     outcome, _ = SessionOutcome.objects.get_or_create(
         session=session, user=user,
         defaults=dict(state="ABSENT", counts=True, params_version=row),
@@ -181,6 +217,7 @@ def set_override(session, user, state: str, reason: str, actor):
     outcome.save()
     if session.period_id:
         engine.compute_attendance_score(user.id, session.period, params, row)
+        arena_impact_scheme.recompute(session.period, user_ids=[user.id])
     return outcome
 
 

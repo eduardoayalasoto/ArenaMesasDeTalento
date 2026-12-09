@@ -1,0 +1,17 @@
+{% comment %}
+Prompts de Teams de la reunión elegida (spec 013). Props: meeting, attendance_prompt, justifications_prompt.
+Quien ejecuta el prompt es responsable de correrlo en el chat correcto; el archivo trae «Reunión» y «Clave» y la plataforma
+bloquea la carga si no coincide con la reunión elegida.
+{% endcomment %}
+{% load callout_tags %}
+{% if meeting %}
+  <section class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-5">
+    <h3 class="font-semibold flex items-center gap-2"><i data-lucide="sparkles" class="w-5 h-5 text-primary" aria-hidden="true"></i>
+      Prompts de «{{ meeting.name }}» <span class="badge badge-soft">clave {{ meeting.slug }}</span></h3>
+    <p class="text-base-content/75 mt-1">Pégalos en Claude con el chat de la reunión abierto en Teams. Ejecútalo solo en el chat
+      <b class="text-base-content">«{{ meeting.attendance_chat|default:meeting.name }}»</b> (justificaciones:
+      <b class="text-base-content">«{{ meeting.justification_chat|default:meeting.name }}»</b>).</p>
+    {% include "help/_prompt_box.html" with title="Asistencia · "|add:meeting.name label="Prompt de asistencia de "|add:meeting.name text=attendance_prompt %}
+    {% include "help/_prompt_box.html" with title="Justificaciones · "|add:meeting.name label="Prompt de justificaciones de "|add:meeting.name text=justifications_prompt %}
+  </section>
+{% endif %}

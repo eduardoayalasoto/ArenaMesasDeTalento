@@ -21,11 +21,17 @@
           <tr>
             <th class="sticky left-0 bg-base-200 z-10">Persona</th>
             {% for s in matrix.sessions %}<th class="text-center whitespace-nowrap">{{ s.date|date:"d/m" }}</th>{% endfor %}
-            <th class="text-right">Sesiones</th><th class="text-right">Tasa</th><th class="text-right">Calificación sugerida</th>
+            <th class="text-right">Sesiones</th><th class="text-right">Faltas</th><th class="text-right">Calificación</th>
           </tr>
         </thead>
         <tbody>
           {% for row in matrix.rows %}
+            {% if row.not_applicable %}
+            <tr class="text-base-content/75">
+              <td class="sticky left-0 bg-base-100 font-medium whitespace-nowrap">{{ row.user.full_name }}</td>
+              <td colspan="{{ matrix.sessions|length|add:3 }}"><span class="inline-flex items-center gap-1"><i data-lucide="minus" class="w-3 h-3" aria-hidden="true"></i> No aplica: el área de esta persona pondera 0 % esta reunión.</span></td>
+            </tr>
+            {% else %}
             <tr>
               <td class="sticky left-0 bg-base-100 font-medium whitespace-nowrap">{{ row.user.full_name }}{% if not row.user.is_active %} <span class="badge badge-soft badge-error badge-sm" title="Estuvo en la plantilla hasta el {{ row.user.inactive_since|date:'d/m/Y' }}">Baja{% if row.user.inactive_since %} {{ row.user.inactive_since|date:"d/m/Y" }}{% endif %}</span>{% endif %}</td>
               {% for o in row.slots %}
@@ -44,12 +50,13 @@
                 </td>
               {% endfor %}
               <td class="text-right">{{ row.counted }}</td>
-              <td class="text-right">{% if row.rate is not None %}{% widthratio row.rate 1 100 %} %{% else %}<span class="text-base-content/50">sin datos</span>{% endif %}</td>
+              <td class="text-right">{% if row.faults is not None %}{{ row.faults }}{% else %}<span class="text-base-content/75">sin datos</span>{% endif %}</td>
               <td class="text-right font-semibold">
                 {% if row.score is not None %}{{ row.score }}
                 {% else %}—{% endif %}
               </td>
             </tr>
+            {% endif %}
           {% empty %}
             <tr><td colspan="{{ matrix.sessions|length|add:4 }}" class="text-base-content/75">Ninguna persona coincide con los filtros.</td></tr>
           {% endfor %}

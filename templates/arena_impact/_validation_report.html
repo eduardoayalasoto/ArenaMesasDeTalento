@@ -4,6 +4,7 @@
     <ul class="list-disc ml-5">{% for e in form_errors %}<li>{{ e }}</li>{% endfor %}</ul>
   {% endcallout %}
 {% endif %}
+{% if meeting and report %}<p class="text-base-content/75 mb-2">Reunión: <b class="text-base-content">{{ meeting.name }}</b> <span class="text-base-content/75">({{ meeting.slug }})</span></p>{% endif %}
 {% for r in report %}
   <div class="border border-base-300 rounded-xl p-4 mb-3">
     <div class="flex flex-wrap items-center gap-2 mb-2">

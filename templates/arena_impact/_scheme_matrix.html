@@ -1,0 +1,122 @@
+{% load callout_tags %}
+{% comment %}
+Matriz de ponderación. Estado LOCAL con Alpine (la suma por fila en vivo y el aviso de cambios sin guardar); el guardado
+y la vista previa van por htmx. El servidor revalida todo: la suma en pantalla es solo ayuda.
+{% endcomment %}
+<div id="scheme-matrix">
+  {% if readonly %}
+    {% callout "info" icon="lock" cls="mb-4" %}Este periodo está cerrado: el esquema se conserva tal como se calculó y no se puede editar.{% endcallout %}
+  {% endif %}
+  {% if any_inactive_weighted %}
+    {% callout "warning" cls="mb-4" %}Hay reuniones inactivas con ponderación. Ponlas en 0 % para poder desactivarlas del todo.{% endcallout %}
+  {% endif %}
+  {% if confirm_counts %}
+    {% callout "warning" cls="mb-4" %}
+      <div class="flex flex-wrap items-center gap-3">
+        <span>Este periodo ya tiene {{ confirm_counts.results }} calificación(es) calculada(s){% if confirm_counts.published %}, {{ confirm_counts.published }} ya publicada(s){% endif %}. Guardar el esquema las recalcula; lo publicado no cambia hasta que vuelvas a publicar.</span>
+      </div>
+    {% endcallout %}
+  {% endif %}
+
+  <form id="scheme-form" method="post" hx-post="{% url 'arena_impact:scheme_save' %}" hx-target="#scheme-matrix" hx-swap="outerHTML"
+        hx-indicator="#scheme-spinner" hx-disabled-elt="find button[type=submit]"
+        x-data="{ v: JSON.parse($el.dataset.init), deptIds: JSON.parse($el.dataset.depts), dirty: false,
+                  total(d) { return Object.keys(this.v).filter(k => k.startsWith(d + '_')).reduce((a, k) => a + (Number(this.v[k]) || 0), 0) },
+                  ok(d) { return Math.abs(this.total(d) - 100) < 0.005 },
+                  bad() { return this.deptIds.some(d => !this.ok(d)) } }"
+        data-init="{{ init_json }}" data-depts="{{ dept_ids }}"
+        @beforeunload.window="if (dirty) { $event.preventDefault(); $event.returnValue = '' }">
+    {% csrf_token %}
+    <input type="hidden" name="period" value="{{ period.pk }}">
+
+    <div class="bg-base-100 border border-base-300 rounded-2xl shadow-sm overflow-x-auto">
+      <table class="table table-sm">
+        <caption class="sr-only">Ponderación de cada reunión por área; cada fila suma 100 %</caption>
+        <thead class="bg-base-200/50">
+          <tr>
+            <th scope="col" class="sticky left-0 bg-base-200 z-10 min-w-40">Área</th>
+            {% for m in meetings %}
+              <th scope="col" class="text-center min-w-28">
+                <span class="inline-flex items-center gap-1 max-w-36 truncate align-bottom" title="{{ m.name }}{% if not m.is_active %} (inactiva){% endif %}">
+                  <i data-lucide="{% if m.is_event %}calendar-check{% else %}repeat{% endif %}" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i>
+                  <span class="truncate">{{ m.name }}</span>
+                </span>
+                {% if not m.is_active %}<span class="badge badge-soft badge-sm">Inactiva</span>{% endif %}
+              </th>
+            {% endfor %}
+            <th scope="col" class="text-right sticky right-0 bg-base-200 z-10 min-w-32">Suma</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              <th scope="row" class="sticky left-0 bg-base-100 font-medium whitespace-nowrap">{{ r.department.name }}</th>
+              {% for m, val in r.values %}
+                <td class="text-center">
+                  <input type="number" name="w_{{ r.department.id }}_{{ m.id }}" min="0" max="100" step="0.01" inputmode="decimal"
+                         class="input input-sm w-24 text-right" value="{{ val|stringformat:'.2f' }}"
+                         x-model.number="v['{{ r.department.id }}_{{ m.id }}']" @input="dirty = true"
+                         aria-label="Ponderación de {{ m.name }} en {{ r.department.name }}"
+                         {% if readonly %}disabled{% endif %}>
+                </td>
+              {% endfor %}
+              <td class="text-right sticky right-0 bg-base-100">
+                <span class="inline-flex items-center justify-end gap-1 whitespace-nowrap font-semibold" aria-live="polite"
+                      :class="ok('{{ r.department.id }}') ? 'text-success' : 'text-error'">
+                  <i :data-lucide="ok('{{ r.department.id }}') ? 'circle-check' : 'triangle-alert'" class="w-4 h-4" aria-hidden="true"></i>
+                  <span x-text="total('{{ r.department.id }}').toFixed(2) + ' %'">{{ r.total|stringformat:'.2f' }} %</span>
+                  <span class="sr-only" x-text="ok('{{ r.department.id }}') ? 'cierra en 100 por ciento' : 'no cierra en 100 por ciento'"></span>
+                </span>
+              </td>
+            </tr>
+            {% if r.error %}
+              <tr><td colspan="{{ meetings|length|add:2 }}" class="text-error" role="alert"><i data-lucide="triangle-alert" class="w-4 h-4 inline" aria-hidden="true"></i> {{ r.department.name }}: {{ r.error }}</td></tr>
+            {% endif %}
+          {% empty %}
+            <tr><td colspan="{{ meetings|length|add:2 }}">{% include "components/_empty_state.html" with icon="map" message="No hay áreas activas. Crea las áreas en Organización → Áreas." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if form.errors %}
+      <div class="alert alert-error mt-3 text-base" role="alert">{% for field, errs in form.errors.items %}{{ errs|join:" " }} {% endfor %}</div>
+    {% endif %}
+
+    {% if not readonly %}
+    <div class="mt-4 grid gap-4 md:grid-cols-2">
+      <div>
+        <label for="scheme-note" class="fieldset-legend">Nota del esquema (opcional)</label>
+        <input id="scheme-note" type="text" name="note" maxlength="300" class="input w-full" value="{{ scheme.note }}" placeholder="Por qué se arma así este semestre">
+      </div>
+    </div>
+    <div class="mt-4 flex flex-wrap items-center gap-3">
+      {% if confirm_counts %}
+        <button type="submit" name="confirm" value="1" class="btn btn-primary" :disabled="bad()">
+          <i data-lucide="save" class="w-4 h-4" aria-hidden="true"></i> Confirmar y guardar
+        </button>
+      {% else %}
+        <button type="submit" class="btn btn-primary" :disabled="bad()">
+          <i data-lucide="save" class="w-4 h-4" aria-hidden="true"></i> Guardar esquema
+        </button>
+      {% endif %}
+      <button type="button" class="btn btn-ghost" hx-post="{% url 'arena_impact:scheme_preview' %}" hx-include="#scheme-form"
+              hx-target="#scheme-preview" hx-indicator="#scheme-spinner" hx-sync="this:replace">
+        <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i> Vista previa
+      </button>
+      {% if has_previous %}
+      <button type="button" class="btn btn-ghost" hx-post="{% url 'arena_impact:scheme_copy' %}" hx-include="[name=period], [name=csrfmiddlewaretoken]"
+              hx-target="#scheme-matrix" hx-swap="outerHTML" hx-indicator="#scheme-spinner"
+              hx-confirm-disabled="true">
+        <i data-lucide="copy" class="w-4 h-4" aria-hidden="true"></i> Copiar del periodo anterior
+      </button>
+      {% endif %}
+      <span id="scheme-spinner" class="htmx-indicator" aria-hidden="true"><span class="loading loading-spinner loading-sm"></span></span>
+      <p x-show="bad()" x-cloak class="text-error text-base flex items-center gap-1"><i data-lucide="triangle-alert" class="w-4 h-4" aria-hidden="true"></i> Hay áreas que no suman 100 %.</p>
+      <p x-show="dirty && !bad()" x-cloak class="text-base-content/75 text-base">Tienes cambios sin guardar.</p>
+    </div>
+    {% endif %}
+  </form>
+
+  <div id="scheme-preview" class="mt-4" aria-live="polite"></div>
+</div>

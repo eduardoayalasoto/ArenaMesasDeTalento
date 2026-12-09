@@ -428,6 +428,7 @@ def test_pending_activity_counts_zero_when_no_activity(period):
         "own_total": 0, "own_submitted": 0,
         "vd_total": 0, "vd_validated": 0,
         "finals_total": 0, "finals_complete": 0,
+        "arena_unpublished": 0, "arena_review": 0,
     }
 
 

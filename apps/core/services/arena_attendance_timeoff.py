@@ -137,7 +137,7 @@ def apply_leaves(batch, res) -> dict:
     from apps.arena_impact.models import Justification, JustificationItem, MeetingSession
 
     index, names, aliases = matching.load_context()
-    sessions = {s.date: s for s in MeetingSession.objects.filter(series=batch.series, state="HELD")}
+    sessions = list(MeetingSession.objects.filter(state="HELD"))     # las vacaciones aplican a TODAS las reuniones
     stats = {"justified": 0, "duplicate": 0, "has_written": 0, "unmatched": [], "no_session": 0}
     touched = set()
     for leave in res.leaves:
@@ -146,7 +146,7 @@ def apply_leaves(batch, res) -> dict:
             if leave["employee"] not in stats["unmatched"]:
                 stats["unmatched"].append(leave["employee"])
             continue
-        hits = [s for d, s in sessions.items() if leave["start"] <= d <= leave["end"]]
+        hits = [s for s in sessions if leave["start"] <= s.date <= leave["end"]]
         if not hits:
             stats["no_session"] += 1
         for session in hits:
@@ -157,7 +157,7 @@ def apply_leaves(batch, res) -> dict:
             if any(i.status != "REJECTED" for i in every):
                 stats["has_written"] += 1
                 continue
-            row_hash = hashlib.sha256(f"timeoff|{batch.pk}|{match.user_id}|{session.date}".encode()).hexdigest()
+            row_hash = hashlib.sha256(f"timeoff|{batch.pk}|{match.user_id}|{session.date}|{session.pk}".encode()).hexdigest()
             with transaction.atomic():
                 just, _ = Justification.objects.get_or_create(row_hash=row_hash, defaults=dict(
                     batch=batch, session_date=session.date, author_raw="Odoo (Time Off)", covers_raw=leave["employee"],

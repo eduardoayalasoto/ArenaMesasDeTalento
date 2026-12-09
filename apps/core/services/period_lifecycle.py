@@ -63,9 +63,14 @@ def close_and_open_next(period, actor=None):
             "Crea primero ese periodo."
         )
 
+    from apps.core.services import arena_impact_scheme
+
     with transaction.atomic():
+        arena_impact_scheme.recompute(period)      # una última vez, con el periodo aún abierto (spec 013)
+        arena_impact_scheme.freeze(period)
         period.status = EvaluationPeriod.Status.CERRADO
         period.save(update_fields=["status"])
+        arena_impact_scheme.ensure_scheme(next_period, user=actor)   # el siguiente hereda el esquema
         next_period.status = EvaluationPeriod.Status.ABIERTO
         next_period.save(update_fields=["status"])
 
@@ -141,7 +146,12 @@ def pending_activity_counts(period):
     own = OwnershipEvaluation.objects.filter(period=period)
     vd = ValueDeliveryEvaluation.objects.filter(period=period)
     finals = FinalScore.objects.filter(period=period)
+    from apps.arena_impact.models import ImpactResult
+
+    impact = ImpactResult.objects.filter(period=period).exclude(status="LEGACY")
     return {
+        "arena_unpublished": impact.filter(final_score__isnull=False, published_score__isnull=True).count(),
+        "arena_review": impact.filter(status__in=["REVIEW", "NO_DATA"]).count(),
         "own_total": own.count(),
         "own_submitted": own.filter(status=OwnershipEvaluation.Status.ENVIADA).count(),
         "vd_total": vd.count(),

@@ -1,0 +1,94 @@
+{# Cuerpo del drawer de una reunión (htmx): alta y «Ver y editar». Recurrente/evento se alterna con Alpine local. #}
+<div class="grid gap-8 lg:grid-cols-3">
+  <form class="lg:col-span-2" method="post" hx-post="{{ post_url }}" hx-target="#meeting-drawer-body" hx-swap="innerHTML"
+        hx-indicator="#meeting-save-spinner" hx-disabled-elt="find button[type=submit]"
+        x-data="{ kind: '{{ form.kind.value|default:'SERIES' }}' }">
+    {% csrf_token %}
+    <p class="text-base font-medium text-base-content mb-4">{{ title }}{% if obj %} · {{ obj.name }}{% endif %}</p>
+    {% if form.non_field_errors %}
+      <div class="alert alert-error mb-4 text-base" role="alert">{{ form.non_field_errors|join:" " }}</div>
+    {% endif %}
+
+    <div class="grid gap-x-4 md:grid-cols-2">
+      {% include "components/_form_field.html" with field=form.name %}
+      {% include "components/_form_field.html" with field=form.kind %}
+      {% include "components/_form_field.html" with field=form.attendance_chat %}
+      {% include "components/_form_field.html" with field=form.justification_chat %}
+    </div>
+
+    <div x-show="kind === 'SERIES'" class="mt-2">
+      <fieldset class="fieldset mb-3">
+        <legend class="fieldset-legend">{{ form.weekdays.label }}</legend>
+        <div class="flex flex-wrap gap-x-4 gap-y-2">
+          {% for cb in form.weekdays %}
+            <label class="label cursor-pointer gap-2 text-base">{{ cb.tag }} {{ cb.choice_label }}</label>
+          {% endfor %}
+        </div>
+        {% for e in form.weekdays.errors %}<p class="label text-error" role="alert">{{ e }}</p>{% endfor %}
+      </fieldset>
+      <div class="grid gap-x-4 md:grid-cols-2">
+        {% include "components/_form_field.html" with field=form.start_time %}
+        {% include "components/_form_field.html" with field=form.end_time %}
+      </div>
+    </div>
+
+    <div x-show="kind === 'EVENT'" class="mt-2">
+      {% include "components/_form_field.html" with field=form.event_dates_text help=form.event_dates_text.help_text %}
+    </div>
+
+    <h3 class="mt-6 mb-1 text-sm font-semibold uppercase tracking-wide text-base-content/75">Reglas de esta reunión</h3>
+    <p class="text-base text-base-content/75 mb-3">Lo que dejes vacío usa la regla global de Configuración.</p>
+    <div class="grid gap-x-4 md:grid-cols-2">
+      {% include "components/_form_field.html" with field=form.present_threshold_pct help=form.present_threshold_pct.help_text %}
+      {% include "components/_form_field.html" with field=form.absent_threshold_pct %}
+      {% include "components/_form_field.html" with field=form.min_session_min %}
+      {% include "components/_form_field.html" with field=form.min_attendees %}
+    </div>
+    {% include "components/_form_field.html" with field=form.fault_bands_text help=form.fault_bands_text.help_text %}
+    {% include "components/_form_field.html" with field=form.owner help=form.owner.help_text %}
+
+    {% if form.confirm_reclassify.errors %}
+      <div class="mt-3 rounded-xl border border-warning/50 bg-warning/10 p-3">
+        {% include "components/_form_field.html" with field=form.confirm_reclassify %}
+      </div>
+    {% endif %}
+
+    <div class="mt-6 flex items-center gap-3">
+      <button type="submit" class="btn btn-primary">{% if obj %}Guardar cambios{% else %}Crear{% endif %}</button>
+      <button type="button" class="btn btn-ghost" onclick="window.dispatchEvent(new CustomEvent('close-meeting-drawer'))">Cancelar</button>
+      <span id="meeting-save-spinner" class="htmx-indicator" aria-hidden="true"><span class="loading loading-spinner loading-sm"></span></span>
+    </div>
+  </form>
+
+  <aside class="space-y-6">
+    {% if obj %}
+    <section>
+      <h3 class="text-sm font-semibold uppercase tracking-wide text-base-content/75 mb-2">En uso</h3>
+      <ul class="divide-y divide-base-200 border border-base-300 rounded-xl">
+        <li class="px-3 py-2 text-base">Clave del archivo: <b>{{ obj.slug }}</b></li>
+        <li class="px-3 py-2 text-base">{{ counts.sessions }} sesión(es) cargada(s), {{ counts.held }} realizada(s)</li>
+        <li class="px-3 py-2 text-base">{{ counts.scores }} calificación(es) por reunión</li>
+        <li class="px-3 py-2 text-base">{% if weighted %}Pondera en: {{ weighted|join:", " }}{% else %}Sin ponderación en el esquema vigente{% endif %}</li>
+      </ul>
+    </section>
+    <section>
+      <h3 class="text-sm font-semibold uppercase tracking-wide text-base-content/75 mb-2">Historial de cambios</h3>
+      {% if history %}
+        <ul class="space-y-2">
+          {% for h in history %}
+            <li class="text-base">
+              <p class="text-base-content">{{ h.get_action_display }}</p>
+              <p class="text-sm text-base-content/75">{{ h.actor.full_name|default:"Sistema" }} · {{ h.created_at|date:"d M Y H:i" }}</p>
+              {% if h.detail %}<p class="text-sm text-base-content/75">{{ h.detail }}</p>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-base text-base-content/75">Sin movimientos registrados.</p>
+      {% endif %}
+    </section>
+    {% else %}
+    <p class="text-base text-base-content/75">La clave del archivo se genera con el nombre al guardar.</p>
+    {% endif %}
+  </aside>
+</div>

@@ -37,6 +37,10 @@ def tolerance_min(series, params) -> int:
 def in_series(series, day: date, start: time, end: time, params) -> bool:
     """¿La sesión cae en el día y horario de la serie (hora CDMX)? Se permite anticipar el inicio o extender el
     fin hasta la tolerancia; una sesión más corta que lo programado, o que arranca tarde, sigue siendo la junta."""
+    if getattr(series, "kind", "SERIES") == "EVENT":     # evento puntual: vale cualquier horario en sus fechas
+        return day.isoformat() in (series.event_dates or [])
+    if not series.start_time or not series.end_time:     # sin horario configurado nada cae en la serie
+        return False
     if day.weekday() not in (series.weekdays or []):
         return False
     tol = tolerance_min(series, params)
@@ -120,13 +124,13 @@ def notice_valid(item, session, params) -> tuple[bool, dict]:
         return True, flags
     if item.kind == "POSTERIOR":
         return False, {"late_notice": True}
-    sent =item.justification.sent_at
+    sent = item.justification.sent_at
     if sent is None:
         mode = params.missing_sent_at
         if mode == "count_unverified":
             return True, {"unverified_deadline": True}
         return False, {"unverified_deadline": True}
-    start = datetime.combine(session.date, session.series.start_time, tzinfo=_tz())
+    start = datetime.combine(session.date, session.series.start_time or time(0, 0), tzinfo=_tz())
     limit = start.timestamp() + int(params.notice_margin_min) * 60
     if sent.timestamp() <= limit:
         return True, flags
@@ -196,7 +200,7 @@ def recompute_session(session, params=None, params_row=None) -> int:
     from apps.arena_impact.models import SessionOutcome
 
     if params is None:
-        params, params_row = ap.current(session.date)
+        params, params_row = ap.for_meeting(session.series, session.date)
     cells = compute_session_cells(session, params)
     if session.state == "HELD":
         session.save(update_fields=["reference_min"])
@@ -311,6 +315,9 @@ def recompute_scores(period) -> int:
     for uid in ids:
         compute_attendance_score(uid, period, params, row)
         n += 1
+    from apps.core.services import arena_impact_scheme
+
+    arena_impact_scheme.recompute(period)    # spec 013: único disparador del cálculo por reunión y del resultado final
     return n
 
 

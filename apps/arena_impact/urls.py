@@ -7,6 +7,15 @@ from . import views
 app_name = "arena_impact"
 
 urlpatterns = [
+    path("reuniones/", views.meetings, name="meetings"),
+    path("reuniones/nueva/", views.meeting_edit, name="meeting_new"),
+    path("reuniones/<int:pk>/", views.meeting_edit, name="meeting_edit"),
+    path("reuniones/<int:pk>/estado/", views.meeting_toggle, name="meeting_toggle"),
+    path("reuniones/prompts/", views.meeting_prompts, name="meeting_prompts"),
+    path("esquema/", views.scheme, name="scheme"),
+    path("esquema/guardar/", views.scheme_save, name="scheme_save"),
+    path("esquema/vista-previa/", views.scheme_preview, name="scheme_preview"),
+    path("esquema/copiar/", views.scheme_copy, name="scheme_copy"),
     path("asistencia/", views.upload, name="upload"),
     path("asistencia/validar/", views.validate, name="validate"),
     path("asistencia/cargar/", views.create_batch, name="create_batch"),

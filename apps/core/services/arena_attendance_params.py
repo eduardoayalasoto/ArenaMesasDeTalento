@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 from dataclasses import dataclass
 from datetime import date
+from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -30,7 +31,16 @@ DEFAULTS: dict = {
     "min_sessions": 4,
     "min_ai_confidence": 0.80,
     "purge_files_on_close": True,
+    # Spec 013: calificación por reunión a partir de faltas. [[máximo de faltas, calificación], …]; el último máximo es null.
+    "fault_bands": [[0, 4], [1, 3], [2, 2], [None, 1]],
 }
+
+EVENT_FAULT_BANDS = [[0, 4], [None, 1]]
+# Campos que una reunión puede sobrescribir en su `rules` (el tratamiento de justificadas y los motivos son globales).
+RULE_FIELDS = (
+    "present_threshold_pct", "absent_threshold_pct", "partial_credit", "min_session_min", "min_attendees",
+    "series_tolerance_pct", "fault_bands",
+)
 
 CHOICES = {
     "reference": {"max_presence", "session", "scheduled"},
@@ -92,9 +102,35 @@ def validate(values: dict) -> Params:
         rates = [b[0] for b in bands]
         if not bands or rates != sorted(rates) or any(not 1 <= b[1] <= 4 for b in bands):
             errors.append("Las bandas deben estar ordenadas por tasa y con calificaciones de 1 a 4.")
+    errors += fault_band_errors(p["fault_bands"])
     if errors:
         raise ValidationError(list(dict.fromkeys(errors)))
     return p
+
+
+def fault_band_errors(bands) -> list[str]:
+    """Bandas de faltas válidas: máximos crecientes, calificaciones de 1 a 4 y última banda sin tope (null)."""
+    msg = "Las bandas de faltas deben tener máximos crecientes, calificaciones de 1 a 4 y la última sin tope."
+    try:
+        if not bands or bands[-1][0] is not None:
+            return [msg]
+        caps = [float(b[0]) for b in bands[:-1]]
+        if caps != sorted(set(caps)) or any(c < 0 for c in caps):
+            return [msg]
+        if any(not 1 <= float(b[1]) <= 4 for b in bands):
+            return [msg]
+    except (TypeError, ValueError, IndexError):
+        return [msg]
+    return []
+
+
+def score_from_faults(faults, bands) -> Decimal:
+    """Calificación de la primera banda cuyo máximo incluye las faltas (0.5 faltas cae en «hasta 1»)."""
+    f = Decimal(str(faults))
+    for cap, value in bands:
+        if cap is None or f <= Decimal(str(cap)):
+            return Decimal(str(value)).quantize(Decimal("0.01"))
+    return Decimal(str(bands[-1][1])).quantize(Decimal("0.01"))
 
 
 def current_set(on: date | None = None):
@@ -110,6 +146,21 @@ def current_set(on: date | None = None):
 def current(on: date | None = None) -> tuple[Params, object | None]:
     row = current_set(on)
     return (Params(row.values) if row else Params()), row
+
+
+def for_meeting(meeting, on: date | None = None) -> tuple[Params, object | None]:
+    """Parámetros de una reunión: los globales vigentes sobrescritos por sus `rules` (solo los campos permitidos).
+    Un evento puntual toma la mayor permanencia como referencia y bandas de faltas de «todo o nada»."""
+    params, row = current(on)
+    if meeting is None:
+        return params, row
+    if getattr(meeting, "kind", "") == "EVENT":
+        params["reference"] = "max_presence"
+        params["fault_bands"] = copy.deepcopy(EVENT_FAULT_BANDS)
+    for key, value in (meeting.rules or {}).items():
+        if key in RULE_FIELDS:
+            params[key] = value
+    return params, row
 
 
 @transaction.atomic

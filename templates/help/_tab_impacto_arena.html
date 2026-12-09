@@ -1,4 +1,7 @@
 {% load help_tags %}
+{% help_step n=0 icon="calendar-days" title="Elige la reunión" %}
+  En <b>Mesa de Talento → Cargar asistencia</b> elige primero la <b>reunión</b> (Junta Semanal, Be Arena Online, Junta de Ciencia de Datos u otra del catálogo <b>Modelo de evaluación → Reuniones y eventos</b>). La pantalla te muestra los <b>prompts de esa reunión</b>: cada archivo trae su nombre y clave, y la plataforma bloquea la carga si no corresponde a la reunión elegida. Quien ejecuta el prompt es responsable de correrlo en el chat correcto.
+{% end_help_step %}
 {% help_step n=1 icon="globe" title="Abre Teams desde el navegador" %}
   Usa <b>Microsoft Edge o Google Chrome</b> (no la app de escritorio): la extensión de Claude solo ve páginas del navegador. Entra con tu cuenta de Arena y abre el chat de la <b>Junta Semanal Arena Analytics</b>.
   <div class="pt-2">
@@ -26,5 +29,5 @@
   En <b>Mesa de Talento → Cargar asistencia → Revisión pendiente</b> confirmas nombres que no se pudieron asignar, avisos de terceros y sesiones fuera de horario. Lo que confirmas se recuerda: no se vuelve a preguntar.
 {% end_help_step %}
 {% help_step n=8 icon="table-properties" title="Consulta la matriz y usa la sugerencia" %}
-  <b>Mesa de Talento → Matriz de asistencia</b> filtra por periodo, área, equipo y persona. En <b>Impacto Arena</b>, la columna «Asistencia sugerida» trae la calificación de 1 a 4 y el botón <b>Usar</b>. Las reglas y la clave de la IA se ajustan en <b>Administración → Configuración</b>.
+  <b>Mesa de Talento → Matriz de asistencia</b> filtra por periodo, área, equipo y persona. En <b>Impacto Arena</b>, la columna «Asistencia sugerida» trae la calificación de 1 a 4 y el botón <b>Usar</b>. Usa el selector de reunión para ver la matriz de cada una. La ponderación de cada reunión por área se define en <b>Modelo de evaluación → Esquema de Impacto Arena</b> (cada área suma 100 %). Las reglas generales y la clave de la IA se ajustan en <b>Administración → Configuración</b>.
 {% end_help_step %}

@@ -6,7 +6,8 @@ import logging
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from apps.arena_impact import forms as f
@@ -20,12 +21,13 @@ from apps.arena_impact.models import (
 )
 from apps.access.decorators import requires
 from apps.catalog.models import EvaluationPeriod
-from apps.core.http import is_partial_request
+from apps.core.http import hx_done, is_partial_request
 from apps.core.services import arena_attendance_ai_config as ai_cfg
 from apps.core.services import arena_attendance_import as imp
 from apps.core.services import arena_attendance_matrix as mx
 from apps.core.services import arena_attendance_params as ap
 from apps.core.services import arena_attendance_review as rv
+from apps.core.services.arena_impact_scheme import SchemeError
 
 User = get_user_model()
 log = logging.getLogger(__name__)
@@ -34,7 +36,14 @@ VIEW = "arena_attendance.view"
 
 
 def _series():
+    """Reunión recurrente por omisión (Junta Semanal); la carga exige elegir la reunión explícitamente."""
     return MeetingSeries.objects.filter(is_active=True).order_by("id").first()
+
+
+def _selected_meeting(request):
+    """Reunión elegida en `?reunion=<id>` (activa), o None."""
+    raw = request.GET.get("reunion", "")
+    return MeetingSeries.objects.filter(pk=raw, is_active=True).first() if raw.isdigit() else None
 
 
 def _toast(response, message, variant="success", **extra):
@@ -44,16 +53,35 @@ def _toast(response, message, variant="success", **extra):
 
 # --- Carga -------------------------------------------------------------------------------------
 
+def _prompts_context(meeting):
+    from apps.core.services import arena_impact_meetings as meetings_svc
+
+    if meeting is None:
+        return {"meeting": None}
+    return {"meeting": meeting,
+            "attendance_prompt": meetings_svc.render_prompt("ATTENDANCE", meeting),
+            "justifications_prompt": meetings_svc.render_prompt("JUSTIFICATIONS", meeting)}
+
+
 @login_required
 @requires(MANAGE)
 def upload(request):
+    meeting = _selected_meeting(request)
     return render(request, "arena_impact/upload.html", {
         "page_title": "Asistencia y justificaciones",
-        "form": f.UploadForm(),
+        "form": f.UploadForm(initial={"reunion": meeting.pk if meeting else ""}),
         "batches": ImportBatch.objects.select_related("series", "uploaded_by")[:10],
         "ai": ai_cfg.status(),
-        "series": _series(),
+        "meeting": meeting,
+        **_prompts_context(meeting),
     })
+
+
+@login_required
+@requires(MANAGE)
+def meeting_prompts(request):
+    """Prompts de asistencia y justificaciones de la reunión elegida (parcial htmx)."""
+    return render(request, "arena_impact/_prompts_box.html", _prompts_context(_selected_meeting(request)))
 
 
 def _read_all(form):
@@ -66,12 +94,16 @@ def _read_all(form):
 def _validated_report(form):
     """(reporte, mensaje de error): nunca deja subir una excepción cruda a la pantalla."""
     try:
-        return imp.validate_files(_read_all(form), _series()), ""
+        return imp.validate_files(_read_all(form), form.cleaned_data["reunion"]), ""
     except imp.UploadError as exc:
         return None, str(exc)
     except Exception:  # noqa: BLE001 - archivo con formato inesperado: mensaje claro, detalle al log
         log.exception("Validación de archivos de asistencia falló")
         return None, "No se pudo leer alguno de los archivos. Revisa que sean los .md que descargaste de Claude, sin editar."
+
+
+def _upload_errors(form) -> list[str]:
+    return [str(e) for errs in form.errors.values() for e in errs]
 
 
 @login_required
@@ -80,11 +112,12 @@ def _validated_report(form):
 def validate(request):
     form = f.UploadForm(request.POST, request.FILES)
     if not form.is_valid():
-        return render(request, "arena_impact/_validation_report.html", {"form_errors": form.errors["files"]})
+        return render(request, "arena_impact/_validation_report.html", {"form_errors": _upload_errors(form)})
     report, error = _validated_report(form)
     if error:
         return render(request, "arena_impact/_validation_report.html", {"form_errors": [error]})
-    return render(request, "arena_impact/_validation_report.html", {"report": report, "can_load": all(r["result"].ok for r in report)})
+    return render(request, "arena_impact/_validation_report.html", {
+        "report": report, "can_load": all(r["result"].ok for r in report), "meeting": form.cleaned_data["reunion"]})
 
 
 @login_required
@@ -93,7 +126,7 @@ def validate(request):
 def create_batch(request):
     form = f.UploadForm(request.POST, request.FILES)
     if not form.is_valid():
-        return render(request, "arena_impact/_validation_report.html", {"form_errors": form.errors["files"]})
+        return render(request, "arena_impact/_validation_report.html", {"form_errors": _upload_errors(form)})
     report, error = _validated_report(form)
     if error:
         return render(request, "arena_impact/_validation_report.html", {"form_errors": [error]})
@@ -101,7 +134,7 @@ def create_batch(request):
         return render(request, "arena_impact/_validation_report.html", {"report": report, "can_load": False})
     batches = []
     for r in sorted(report, key=lambda r: r["result"].kind != "ATTENDANCE"):  # primero la asistencia
-        batch, created = imp.create_batch(r["result"], r["text"], _series(), request.user)
+        batch, created = imp.create_batch(r["result"], r["text"], form.cleaned_data["reunion"], request.user)
         batches.append({"batch": batch, "created": created, "name": r["name"]})
     return render(request, "arena_impact/_progress_list.html", {"items": batches})
 
@@ -229,7 +262,7 @@ def _matrix_from_request(request):
     data = form.cleaned_data if form.is_bound and form.is_valid() else {}
     period = data.get("period") or _default_period()
     matrix = mx.build(
-        period=period, department_id=data["department"].id if data.get("department") else None,
+        period=period, meeting=data.get("reunion"), department_id=data["department"].id if data.get("department") else None,
         project_id=data["project"].id if data.get("project") else None, q=data.get("q", ""),
         state=data.get("state", ""), reason=data.get("reason", ""),
     )
@@ -281,8 +314,12 @@ def override(request, user_id, session_id):
     form = f.OverrideForm(request.POST)
     if not form.is_valid():
         return _cell_response(request, outcome, form)
-    outcome = mx.set_override(outcome.session, outcome.user, form.cleaned_data["state"], form.cleaned_data["reason"],
-                              request.user)
+    try:
+        outcome = mx.set_override(outcome.session, outcome.user, form.cleaned_data["state"],
+                                  form.cleaned_data["reason"], request.user)
+    except SchemeError as exc:
+        form.add_error("reason", exc.message)
+        return _cell_response(request, outcome, form)
     resp = _cell_response(request, outcome)
     return _toast(resp, "Ajuste guardado.", **{"matrix-changed": True})
 
@@ -401,3 +438,253 @@ def use_suggestion(request, user_id, period_id):
     resp = HttpResponse("")
     resp["HX-Refresh"] = "true"
     return _toast(resp, f"Calificación sugerida aplicada a {user.full_name}.")
+
+
+# --- Catálogo de reuniones y eventos (spec 013) --------------------------------------------------------
+
+MEETINGS = "arena_meetings.manage"
+MEETING_LABELS = {"name": "Nombre", "kind": "Tipo", "attendance_chat": "Chat de la reunión",
+                  "justification_chat": "Chat de justificaciones", "start_time": "Inicio", "end_time": "Fin",
+                  "event_dates": "Fechas", "weekdays": "Días", "rules": "Reglas propias", "is_active": "Activa"}
+WEEKDAY_SHORT = {0: "Lun", 1: "Mar", 2: "Mié", 3: "Jue", 4: "Vie", 5: "Sáb", 6: "Dom"}
+
+
+def _schedule_text(m) -> str:
+    if m.is_event:
+        dates = ", ".join(d[8:10] + "/" + d[5:7] + "/" + d[:4] for d in (m.event_dates or []))
+        return dates or "Sin fechas"
+    days = ", ".join(WEEKDAY_SHORT.get(d, "?") for d in (m.weekdays or []))
+    if not (m.start_time and m.end_time):
+        return "Sin horario"
+    return f"{days} {m.start_time:%H:%M}–{m.end_time:%H:%M}"
+
+
+def _meeting_rows(request):
+    from django.db.models import Count, Q
+
+    q, state = request.GET.get("q", "").strip(), request.GET.get("state", "").strip()
+    qs = MeetingSeries.objects.annotate(n_sessions=Count("sessions")).order_by("-is_active", "name")
+    if state == "activas":
+        qs = qs.filter(is_active=True)
+    elif state == "inactivas":
+        qs = qs.filter(is_active=False)
+    for token in q.split():
+        qs = qs.filter(Q(name__icontains=token) | Q(slug__icontains=token) | Q(attendance_chat__icontains=token))
+    rows = list(qs)
+    for m in rows:
+        m.schedule = _schedule_text(m)
+        m.toggle_confirm_id = f"toggle-meeting-{m.pk}"
+        m.toggle_message = (f"¿Desactivar «{m.name}»? Dejará de aparecer para cargar archivos; su historial se conserva."
+                            if m.is_active else f"¿Activar «{m.name}»?")
+    return rows, q, state
+
+
+@login_required
+@requires(MEETINGS)
+def meetings(request):
+    rows, q, state = _meeting_rows(request)
+    ctx = {"page_title": "Reuniones y eventos", "rows": rows, "q": q, "state": state,
+           "states": (("", "Todas"), ("activas", "Solo activas"), ("inactivas", "Solo inactivas"))}
+    template = "arena_impact/_meeting_rows.html" if is_partial_request(request) else "arena_impact/meetings.html"
+    return render(request, template, ctx)
+
+
+@login_required
+@requires(MEETINGS)
+def meeting_edit(request, pk=None):
+    from apps.core.services import arena_impact_meetings as meetings_svc
+    from apps.core.services import audit
+
+    if not request.headers.get("HX-Request"):
+        return redirect("arena_impact:meetings")
+    obj = get_object_or_404(MeetingSeries, pk=pk) if pk else None
+    form = f.MeetingForm(request.POST or None, instance=obj)
+    if request.method == "POST" and form.is_valid():
+        changed_schedule = form.schedule_changed
+        saved, created, changed = audit.save_form(form, request.user, "Reunión", MEETING_LABELS)
+        moved = 0
+        if changed_schedule or created:
+            moved = imp.reclassify_sessions(saved) if not created else 0
+        msg = (f"Creaste la reunión «{saved.name}»." if created else
+               (f"Actualizaste la reunión «{saved.name}»." if changed else "No hubo cambios que guardar."))
+        if moved:
+            msg += f" {moved} sesión(es) cambiaron de estado con el nuevo horario."
+        resp = hx_done(msg, "success" if changed else "info", refresh="meetings-changed", close="close-meeting-drawer")
+        return resp
+    counts = meetings_svc.session_counts(obj) if obj else {}
+    from apps.core.services.audit import history
+
+    return render(request, "arena_impact/_meeting_drawer_form.html", {
+        "form": form, "obj": obj, "counts": counts,
+        "weighted": meetings_svc.weighted_areas(obj) if obj else [],
+        "post_url": reverse("arena_impact:meeting_edit", args=[obj.pk]) if obj else reverse("arena_impact:meeting_new"),
+        "history": history("Reunión", obj.pk) if obj else (),
+        "title": "Editar reunión" if obj else "Nueva reunión",
+    })
+
+
+@login_required
+@require_POST
+@requires(MEETINGS)
+def meeting_toggle(request, pk):
+    from django.contrib import messages
+
+    from apps.catalog.models import CatalogAuditLog
+
+    from apps.core.services import arena_impact_meetings as meetings_svc
+    from apps.core.services import audit
+
+    meeting = get_object_or_404(MeetingSeries, pk=pk)
+    try:
+        meetings_svc.toggle(meeting)
+    except meetings_svc.MeetingError as exc:
+        messages.error(request, " ".join(exc.messages))
+    else:
+        audit.log(request.user, "Reunión", meeting, CatalogAuditLog.Action.UPDATED, f"Activa: {'Sí' if meeting.is_active else 'No'}")
+        messages.success(request, f"{'Activaste' if meeting.is_active else 'Desactivaste'} la reunión «{meeting.name}».")
+    return redirect("arena_impact:meetings")
+
+
+# --- Esquema de Impacto Arena (matriz de ponderación) --------------------------------------------------
+
+SCHEME = "arena_scheme.manage"
+
+
+def _scheme_period(request):
+    from apps.core.services.period_lifecycle import resolve_requested_period
+
+    return resolve_requested_period(request, fallback=_default_period)
+
+
+def _scheme_for(period):
+    from apps.arena_impact.models import ImpactScheme
+    from apps.core.services import arena_impact_scheme as sch
+
+    scheme = ImpactScheme.objects.filter(period=period).first()
+    if scheme is None and period.status != "CERRADO":
+        scheme = sch.ensure_scheme(period)
+    return scheme
+
+
+def _scheme_context(request, period, scheme, *, form=None, errors=None, posted=None, confirm_counts=None):
+    import json
+
+    from apps.core.services import arena_impact_scheme as sch
+
+    if scheme is None:
+        return {"period": period, "scheme": None, "meetings": [], "rows": [], "readonly": True,
+                "periods": EvaluationPeriod.objects.order_by("-start_date")}
+    meetings, rows = sch.build_matrix(scheme)
+    errors = errors or {}
+    init = {}
+    for r in rows:
+        d = r["department"]
+        if posted is not None:   # tras un error se conserva lo que la persona escribió
+            vals = [posted.get((d.id, m.id), v) for m, v in r["values"]]
+            r["values"] = [(m, x) for (m, _v), x in zip(r["values"], vals, strict=True)]
+            r["total"] = sum(vals)
+            r["ok"] = r["total"] == sch.HUNDRED
+        r["error"] = errors.get(d.id, "")
+        for m, v in r["values"]:
+            init[f"{d.id}_{m.id}"] = float(v)
+    return {
+        "period": period, "scheme": scheme, "meetings": meetings, "rows": rows, "form": form,
+        "readonly": scheme.is_frozen or period.status == "CERRADO",
+        "init_json": json.dumps(init), "dept_ids": [r["department"].id for r in rows],
+        "periods": EvaluationPeriod.objects.order_by("-start_date"), "confirm_counts": confirm_counts,
+        "has_previous": sch.previous_scheme(period) is not None,
+        "any_inactive_weighted": any(not m.is_active for m in meetings),
+    }
+
+
+@login_required
+@requires(SCHEME)
+def scheme(request):
+    period = _scheme_period(request)
+    if period is None:
+        return render(request, "arena_impact/scheme.html", {"page_title": "Esquema de Impacto Arena", "period": None})
+    ctx = _scheme_context(request, period, _scheme_for(period))
+    ctx["page_title"] = "Esquema de Impacto Arena"
+    return render(request, "arena_impact/scheme.html", ctx)
+
+
+def _scheme_post_parts(request):
+    from apps.core.services import arena_impact_scheme as sch
+
+    period = get_object_or_404(EvaluationPeriod, pk=request.POST.get("period") or 0)
+    scheme_obj = _scheme_for(period)
+    depts = sch.departments()
+    meetings = sch.matrix_meetings(scheme_obj) if scheme_obj else []
+    return period, scheme_obj, depts, meetings
+
+
+@login_required
+@require_POST
+@requires(SCHEME)
+def scheme_save(request):
+    from apps.core.services import arena_impact_scheme as sch
+
+    period, scheme_obj, depts, meetings = _scheme_post_parts(request)
+    if scheme_obj is None or scheme_obj.is_frozen or period.status == "CERRADO":
+        resp = HttpResponse("", status=403)
+        resp["HX-Reswap"] = "none"
+        return _toast(resp, "El esquema de un periodo cerrado es de solo lectura.", "error")
+    form = f.SchemeForm(request.POST, departments=depts, meetings=meetings)
+    if not form.is_valid():
+        resp = render(request, "arena_impact/_scheme_matrix.html",
+                      _scheme_context(request, period, scheme_obj, form=form))
+        return _toast(resp, "Revisa los números de la matriz.", "error")
+    values = form.values()
+    errors = sch.validate_values(values, depts, meetings)
+    if errors:
+        resp = render(request, "arena_impact/_scheme_matrix.html",
+                      _scheme_context(request, period, scheme_obj, form=form, errors=errors, posted=values))
+        return _toast(resp, "Cada área debe sumar exactamente 100 %.", "error")
+    counts = sch.affected_counts(period)
+    if counts["results"] and not form.cleaned_data["confirm"]:
+        resp = render(request, "arena_impact/_scheme_matrix.html",
+                      _scheme_context(request, period, scheme_obj, form=form, posted=values, confirm_counts=counts))
+        return resp
+    try:
+        out = sch.save_matrix(scheme_obj, values, user=request.user, note=form.cleaned_data["note"] or None)
+    except sch.SchemeError as exc:
+        resp = HttpResponse("", status=422)
+        resp["HX-Reswap"] = "none"
+        return _toast(resp, " ".join(exc.messages), "error")
+    resp = render(request, "arena_impact/_scheme_matrix.html", _scheme_context(request, period, _scheme_for(period)))
+    return _toast(resp, "Esquema guardado." if out["saved"] else "No hubo cambios que guardar.",
+                  "success" if out["saved"] else "info")
+
+
+@login_required
+@require_POST
+@requires(SCHEME)
+def scheme_preview(request):
+    from apps.core.services import arena_impact_scheme as sch
+
+    period, scheme_obj, depts, meetings = _scheme_post_parts(request)
+    form = f.SchemeForm(request.POST, departments=depts, meetings=meetings)
+    if scheme_obj is None or not form.is_valid():
+        return render(request, "arena_impact/_scheme_preview.html", {"errors": True})
+    values = form.values()
+    return render(request, "arena_impact/_scheme_preview.html", {
+        "rows": sch.preview(scheme_obj, values), "errors": sch.validate_values(values, depts, meetings)})
+
+
+@login_required
+@require_POST
+@requires(SCHEME)
+def scheme_copy(request):
+    from apps.core.services import arena_impact_scheme as sch
+
+    period = get_object_or_404(EvaluationPeriod, pk=request.POST.get("period") or 0)
+    scheme_obj = _scheme_for(period)
+    try:
+        if scheme_obj is None:
+            raise sch.SchemeError("No hay esquema para este periodo.")
+        n = sch.copy_from_previous(scheme_obj, user=request.user)
+    except sch.SchemeError as exc:
+        resp = render(request, "arena_impact/_scheme_matrix.html", _scheme_context(request, period, scheme_obj))
+        return _toast(resp, " ".join(exc.messages), "error")
+    resp = render(request, "arena_impact/_scheme_matrix.html", _scheme_context(request, period, scheme_obj))
+    return _toast(resp, f"Copiaste {n} ponderación(es) del periodo anterior. Revisa y guarda.", "info")

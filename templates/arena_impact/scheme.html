@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load callout_tags %}
+{# Esquema de Impacto Arena del semestre (spec 013): matriz área × reunión, cada fila suma 100 %. #}
+{% block content %}
+  <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+    <div class="max-w-3xl">
+      <h2 class="text-xl font-semibold text-base-content">Esquema de Impacto Arena</h2>
+      <p class="text-base-content/75">Cuánto pesa cada reunión en la calificación de Impacto Arena de cada área en el semestre. Cada fila debe sumar 100 %; 0 % significa que la reunión no aplica a esa área.</p>
+    </div>
+    {% if period %}
+    <form method="get" class="flex items-center gap-2">
+      <label for="scheme-period" class="text-base text-base-content/75">Periodo</label>
+      <select id="scheme-period" name="periodo" class="select select-sm" onchange="this.form.requestSubmit()">
+        {% for p in periods %}<option value="{{ p.pk }}" {% if p.pk == period.pk %}selected{% endif %}>{{ p.name }} · {{ p.get_status_display }}</option>{% endfor %}
+      </select>
+    </form>
+    {% endif %}
+  </div>
+
+  {% if not period %}
+    {% include "components/_empty_state.html" with icon="calendar" message="No hay periodos. Crea un periodo para armar su esquema." %}
+  {% elif not scheme %}
+    {% include "components/_empty_state.html" with icon="lock" message="Este periodo cerrado no tiene un esquema registrado." %}
+  {% else %}
+    {% include "arena_impact/_scheme_matrix.html" %}
+  {% endif %}
+{% endblock %}

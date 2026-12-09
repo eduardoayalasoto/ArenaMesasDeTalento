@@ -57,10 +57,11 @@ def validate_files(texts: list[tuple[str, str]], series) -> list[dict]:
     report = []
     for name, text in texts:
         res = detect_and_parse(text)
+        _check_meeting_key(res, series)
         already = ImportBatch.objects.filter(series=series, kind=res.kind, sha256=res.sha256).exists() if res.kind else False
         warnings = list(res.warnings)
         for d, start, end, dur in res.sessions:
-            if not engine.in_series(series, d, start, end, ap.current(d)[0]):
+            if not engine.in_series(series, d, start, end, ap.for_meeting(series, d)[0]):
                 warnings.append(
                     f"La sesión del {d:%d/%m/%Y} {start:%H:%M} queda fuera de la serie (no contará salvo que la reclasifiques)."
                 )
@@ -70,6 +71,39 @@ def validate_files(texts: list[tuple[str, str]], series) -> list[dict]:
             warnings.append(f"El chat del archivo («{res.chat}») no coincide con el de la serie.")
         report.append({"name": name, "result": res, "already": already, "warnings": warnings, "text": text})
     return report
+
+
+def _check_meeting_key(res, series) -> None:
+    """El encabezado del archivo debe nombrar la reunión elegida (spec 013). Sin clave: aviso y se asigna a la elegida.
+    Las vacaciones de Odoo no son de una reunión: aplican a todas."""
+    from apps.arena_impact.models import MeetingSeries
+
+    if res.kind not in ("ATTENDANCE", "JUSTIFICATIONS") or res.errors:
+        return
+    key = (res.header.get("clave") or "").strip().lower()
+    if not key:
+        res.warnings.append("El archivo no trae «Clave» de reunión (es de la versión anterior del prompt): "
+                            f"se asigna a «{series.name}».")
+        return
+    if key != series.slug:
+        other = MeetingSeries.objects.filter(slug=key).first()
+        theirs = other.name if other else (res.header.get("reunión") or key)
+        res.errors.append((1, f"Este archivo es de la reunión «{theirs}»; elegiste «{series.name}». "
+                              "No se guardó nada: elige la reunión correcta."))
+        return
+    if res.chat and series.attendance_chat and res.kind == "ATTENDANCE" and \
+            matching.normalize(res.chat) != matching.normalize(series.attendance_chat):
+        pass  # el aviso de chat distinto ya lo agrega validate_files
+
+
+def scoped_hash(series, digest: str) -> str:
+    """Huella del aviso con la reunión: el mismo aviso en dos reuniones el mismo día no se deduplica entre ellas.
+    La reunión histórica (`junta-semanal`) conserva sus huellas anteriores."""
+    import hashlib
+
+    if series.slug == "junta-semanal":
+        return digest
+    return hashlib.sha256(f"{series.slug}|{digest}".encode()).hexdigest()
 
 
 def _overlap_notes(res, series) -> list[str]:
@@ -85,7 +119,7 @@ def _overlap_notes(res, series) -> list[str]:
             notes.append(f"{n} de sus {len(keys)} sesión(es) ya estaban cargadas: se actualizan sin duplicarse "
                          "y se conservan tus asignaciones y decisiones.")
     elif res.kind == "JUSTIFICATIONS" and res.ok:
-        n = Justification.objects.filter(row_hash__in=[r.row_hash for r in res.justifications]).count()
+        n = Justification.objects.filter(row_hash__in=[scoped_hash(series, r.row_hash) for r in res.justifications]).count()
         if n:
             notes.append(f"{n} de sus {len(res.justifications)} aviso(s) ya estaban cargados: se omiten, no se duplican.")
     elif res.kind == "TIME_OFF" and res.ok:
@@ -166,7 +200,7 @@ def _finish(batch):
         ai.relink_items(batch.series)
         for s in MeetingSession.objects.filter(source_batch=batch, state="HELD"):
             engine.recompute_session(s)
-        _reapply_timeoff(batch.series)
+        _reapply_timeoff()
     periods = {s.period for s in MeetingSession.objects.filter(source_batch=batch).select_related("period") if s.period}
     if batch.kind == "JUSTIFICATIONS":
         periods |= {j.period for j in _justification_sessions(batch)}
@@ -186,12 +220,12 @@ def _timeoff_chunk(batch, res) -> bool:
     return True
 
 
-def _reapply_timeoff(series):
-    """Si las vacaciones se cargaron antes que la asistencia, se aplican a las sesiones nuevas."""
+def _reapply_timeoff():
+    """Si las vacaciones se cargaron antes que la asistencia, se aplican a las sesiones nuevas de TODAS las reuniones."""
     from apps.arena_impact.models import ImportBatch
     from apps.core.services import arena_attendance_timeoff as timeoff
 
-    for tb in ImportBatch.objects.filter(series=series, kind="TIME_OFF").exclude(content=""):
+    for tb in ImportBatch.objects.filter(kind="TIME_OFF").exclude(content=""):
         timeoff.apply_leaves(tb, detect_and_parse(tb.content))
 
 
@@ -207,7 +241,7 @@ def _justification_sessions(batch):
 def _attendance_chunk(batch, res: ParseResult) -> bool:
     from apps.arena_impact.models import AttendanceRecord, MeetingSession
 
-    params, row = ap.current()
+    params, row = ap.for_meeting(batch.series)
     sessions = res.sessions
     chunk = sessions[batch.cursor: batch.cursor + SESSIONS_PER_CHUNK]
     index, names, aliases = matching.load_context()
@@ -297,7 +331,7 @@ def reclassify_sessions(series) -> int:
     y los parámetros vigentes. No toca las que una persona ya decidió (Realizada o Cancelada por revisión)."""
     from apps.arena_impact.models import MeetingSession
 
-    params, _row = ap.current()
+    params, _row = ap.for_meeting(series)
     every = list(series.sessions.annotate(n=Count("records")))
     sessions = [x for x in every if x.state in ("OUT_OF_SERIES", "PENDING_REVIEW")
                 or (x.state == "CANCELLED" and x.notes == NOISE_NOTE)]
@@ -346,11 +380,11 @@ def _justifications_chunk(batch, res: ParseResult, interpreter) -> bool:
     rows = res.justifications
     chunk = rows[batch.cursor: batch.cursor + AI_ROWS_PER_CHUNK]
     params, row = ap.current()
-    # 1) persistir las filas del archivo (idempotente por row_hash)
+    # 1) persistir las filas del archivo (idempotente por huella, que incluye la reunión)
     objs = []
     for r in chunk:
         obj, _ = Justification.objects.get_or_create(
-            row_hash=r.row_hash,
+            row_hash=scoped_hash(batch.series, r.row_hash),
             defaults=dict(batch=batch, session_date=r.day, sent_at=r.sent_at, author_raw=r.author,
                           covers_raw=r.covers, team_raw=r.team, client_raw=r.client, kind_raw=r.kind_raw,
                           reason_raw=r.reason_raw, original_text=r.original),
@@ -375,7 +409,7 @@ def retry_pending(batch, interpreter=None) -> dict:
 
     params, _ = ap.current()
     res = detect_and_parse(batch.content)
-    by_hash = {r.row_hash: r for r in res.justifications}
+    by_hash = {scoped_hash(batch.series, r.row_hash): r for r in res.justifications}
     todo = [(by_hash[j.row_hash], j) for j in Justification.objects.filter(
         batch=batch, ai_status__in=["PENDING", "FAILED"]) if j.row_hash in by_hash]
     if todo:
