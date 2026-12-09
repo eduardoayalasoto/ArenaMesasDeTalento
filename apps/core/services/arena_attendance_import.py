@@ -66,9 +66,6 @@ def validate_files(texts: list[tuple[str, str]], series) -> list[dict]:
                     f"La sesión del {d:%d/%m/%Y} {start:%H:%M} queda fuera de la serie (no contará salvo que la reclasifiques)."
                 )
         warnings += _overlap_notes(res, series)
-        if res.chat and series.attendance_chat and res.kind == "ATTENDANCE" and \
-                matching.normalize(res.chat) != matching.normalize(series.attendance_chat):
-            warnings.append(f"El chat del archivo («{res.chat}») no coincide con el de la serie.")
         report.append({"name": name, "result": res, "already": already, "warnings": warnings, "text": text})
     return report
 
@@ -91,9 +88,12 @@ def _check_meeting_key(res, series) -> None:
         res.errors.append((1, f"Este archivo es de la reunión «{theirs}»; elegiste «{series.name}». "
                               "No se guardó nada: elige la reunión correcta."))
         return
-    if res.chat and series.attendance_chat and res.kind == "ATTENDANCE" and \
-            matching.normalize(res.chat) != matching.normalize(series.attendance_chat):
-        pass  # el aviso de chat distinto ya lo agrega validate_files
+
+
+def _period_for_day(day):
+    from apps.core.services.arena_attendance_engine import period_for
+
+    return period_for(day)
 
 
 def scoped_hash(series, digest: str) -> str:
@@ -137,8 +137,12 @@ def create_batch(res: ParseResult, text: str, series, user):
         return existing, False
     header = {k: (v.isoformat() if hasattr(v, "isoformat") else v) for k, v in res.header.items()}
     header.update(chat=res.chat, notes=res.notes)
+    from apps.core.services.arena_attendance_engine import period_for
+
+    days = ([s[0] for s in res.sessions] if res.kind == "ATTENDANCE"
+            else [j.day for j in res.justifications] if res.kind == "JUSTIFICATIONS" else [])
     batch = ImportBatch.objects.create(
-        series=series, kind=res.kind, sha256=res.sha256, content=text, header=header, uploaded_by=user,
+        period=period_for(min(days)) if days else None, series=series, kind=res.kind, sha256=res.sha256, content=text, header=header, uploaded_by=user,
         status="VALIDATED",
         stats={"warnings": res.warnings,
                "total": len(res.sessions) if res.kind == "ATTENDANCE" else (
@@ -385,7 +389,7 @@ def _justifications_chunk(batch, res: ParseResult, interpreter) -> bool:
     for r in chunk:
         obj, _ = Justification.objects.get_or_create(
             row_hash=scoped_hash(batch.series, r.row_hash),
-            defaults=dict(batch=batch, session_date=r.day, sent_at=r.sent_at, author_raw=r.author,
+            defaults=dict(batch=batch, period=batch.period or _period_for_day(r.day), session_date=r.day, sent_at=r.sent_at, author_raw=r.author,
                           covers_raw=r.covers, team_raw=r.team, client_raw=r.client, kind_raw=r.kind_raw,
                           reason_raw=r.reason_raw, original_text=r.original),
         )

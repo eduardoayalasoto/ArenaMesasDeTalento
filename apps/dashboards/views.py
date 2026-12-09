@@ -479,15 +479,20 @@ def current_scenario_board(request):
     from apps.evaluations.models import TalentSessionNote
 
     User = get_user_model()
-    period = _open_period()
-    ctx = {"page_title": "Escenario Actual", "period": period}
+    period = _resolve_period(request)
+    read_only = bool(period) and period.status != EvaluationPeriod.Status.ABIERTO
+    ctx = {"page_title": "Escenario Actual", "period": period, "read_only": read_only,
+           "periods": EvaluationPeriod.objects.order_by("-start_date")}
     if not period:
         return render(request, "dashboards/current_scenario_board.html", ctx)
 
-    users = (
-        access.users_in_scope(request.user, "current_scenario.view").filter(is_active=True, is_superuser=False)
-        .select_related("area", "level").order_by("full_name")
-    )
+    scoped = access.users_in_scope(request.user, "current_scenario.view").filter(is_superuser=False)
+    if read_only:
+        # Foto del periodo: quien tenía escenario entonces, aunque hoy esté inactivo.
+        scoped = scoped.filter(Q(is_active=True) | Q(talent_notes__period=period)).distinct()
+    else:
+        scoped = scoped.filter(is_active=True)
+    users = scoped.select_related("area", "level").order_by("full_name")
     scenario_by_user = dict(
         TalentSessionNote.objects.filter(period=period, user__in=users)
         .values_list("user_id", "scenario_actual_id")
@@ -515,7 +520,7 @@ def current_scenario_board(request):
         "columns": columns,
         "critical_option": critical_option,
         "critical_cards": critical_cards,
-        "can_move": access.has(request.user, "current_scenario.move", Scope.AREA),
+        "can_move": not read_only and access.has(request.user, "current_scenario.move", Scope.AREA),
     })
     return render(request, "dashboards/current_scenario_board.html", ctx)
 

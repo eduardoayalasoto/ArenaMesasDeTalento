@@ -14,7 +14,7 @@
       </a>
       {% if can_adjust and period %}
         {% url 'arena_impact:scores_publish' as publish_url %}
-        <button type="button" class="btn btn-primary btn-sm gap-2" hx-get="{{ publish_url }}?period={{ period.pk }}"
+        <button type="button" class="btn btn-primary btn-sm gap-2" hx-get="{{ publish_url }}" hx-include="#filter-form [name=period]"
                 hx-target="#publish-modal-body" hx-swap="innerHTML" hx-on::before-request="window.dispatchEvent(new CustomEvent('open-publish-modal'))">
           <i data-lucide="send" class="w-4 h-4" aria-hidden="true"></i> Publicar a Impacto Arena
         </button>

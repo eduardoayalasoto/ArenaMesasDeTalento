@@ -86,7 +86,8 @@ class MatrixFilterForm(forms.Form):
         self.fields["reunion"].empty_label = None
         self.fields["department"].empty_label = "Todas las áreas"
         self.fields["project"].empty_label = "Todos los equipos"
-        self.fields["period"].empty_label = "Periodo"
+        self.fields["period"].empty_label = None
+        self.fields["period"].queryset = EvaluationPeriod.objects.order_by("-start_date")
         self.fields["q"].widget.attrs["placeholder"] = "Buscar persona…"
         for field in self.fields.values():
             field.widget.attrs["aria-label"] = field.label
@@ -196,6 +197,11 @@ class AIConfigForm(forms.Form):
         if key and not key.startswith("sk-ant-"):
             raise forms.ValidationError("La clave de Anthropic empieza con «sk-ant-». Revisa que pegaste la completa.")
         return key
+
+
+# Campos que ya no se capturan en «Configuración»: viven en el CRUD de Sesiones (una sola fuente de verdad).
+SESSIONS_OWNED_FIELDS = ("present_threshold_pct", "absent_threshold_pct", "min_session_min", "min_attendees",
+                         "series_start", "series_end", "series_tolerance_pct")
 
 
 class ParametersForm(forms.Form):
@@ -388,24 +394,24 @@ class MeetingForm(forms.ModelForm):
                                               label="Por debajo de esto es falta (%)")
     min_session_min = forms.IntegerField(required=False, min_value=0, label="Duración mínima de la sesión (min)")
     min_attendees = forms.IntegerField(required=False, min_value=0, label="Asistentes mínimos para que cuente")
-    fault_bands_text = forms.CharField(required=False, label="Bandas de calificación por faltas",
-                                       help_text="Formato faltas=calificación: «0=4, 1=3, 2=2, +=1». + = sin tope.")
+    faults_4 = forms.DecimalField(required=False, min_value=0, decimal_places=1, label="Calificación 4: hasta (faltas injustificadas)",
+                                  help_text="Máximo de faltas injustificadas para obtener 4. Admite medias faltas (0.5).")
+    faults_3 = forms.DecimalField(required=False, min_value=0, decimal_places=1, label="Calificación 3: hasta (faltas injustificadas)",
+                                  help_text="Máximo de faltas injustificadas para obtener 3. Debe ser mayor que el de la calificación 4.")
+    faults_2 = forms.DecimalField(required=False, min_value=0, decimal_places=1, label="Calificación 2: hasta (faltas injustificadas)",
+                                  help_text="Máximo de faltas injustificadas para obtener 2. Más que esto es calificación 1.")
     confirm_reclassify = forms.BooleanField(required=False, label="Entiendo que se reclasificarán las sesiones ya cargadas")
 
     class Meta:
         model = MeetingSeries
-        fields = ["name", "kind", "attendance_chat", "justification_chat", "start_time", "end_time", "owner"]
-        labels = {"name": "Nombre", "kind": "Tipo", "attendance_chat": "Chat de la reunión (Teams)",
-                  "justification_chat": "Chat de justificaciones", "start_time": "Hora de inicio",
-                  "end_time": "Hora de fin", "owner": "Responsable de la carga"}
+        fields = ["name", "kind", "start_time", "end_time"]
+        labels = {"name": "Nombre", "kind": "Tipo", "start_time": "Hora de inicio",
+                  "end_time": "Hora de fin"}
         widgets = {"start_time": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
                    "end_time": forms.TimeInput(attrs={"type": "time"}, format="%H:%M")}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["owner"].queryset = User.objects.filter(is_active=True, is_superuser=False).order_by("full_name")
-        self.fields["owner"].empty_label = "Sin responsable"
-        self.fields["owner"].help_text = "Informativo: quién suele correr los prompts. Cargar sigue siendo de Talento."
         inst = self.instance
         if inst.pk:
             self.initial["weekdays"] = [str(d) for d in inst.weekdays or []]
@@ -414,8 +420,11 @@ class MeetingForm(forms.ModelForm):
             for key in ("present_threshold_pct", "absent_threshold_pct", "min_session_min", "min_attendees"):
                 if key in rules:
                     self.initial[key] = rules[key]
-            if rules.get("fault_bands"):
-                self.initial["fault_bands_text"] = format_fault_bands(rules["fault_bands"])
+        bands = (inst.rules or {}).get("fault_bands") or ap.current()[0]["fault_bands"]
+        by_score = {int(b[1]): b[0] for b in bands if b[0] is not None}
+        for score in (4, 3, 2):
+            if score in by_score:
+                self.initial[f"faults_{score}"] = by_score[score]
         _style(self)
         self.fields["weekdays"].widget.attrs.pop("class", None)
         self.fields["kind"].widget.attrs["x-model"] = "kind"
@@ -435,9 +444,6 @@ class MeetingForm(forms.ModelForm):
 
     def clean_event_dates_text(self):
         return parse_event_dates(self.cleaned_data.get("event_dates_text", ""))
-
-    def clean_fault_bands_text(self):
-        return parse_fault_bands(self.cleaned_data.get("fault_bands_text", ""))
 
     def clean(self):
         data = super().clean()
@@ -459,8 +465,16 @@ class MeetingForm(forms.ModelForm):
             data["weekdays"] = []
         rules = {k: data[k] for k in ("present_threshold_pct", "absent_threshold_pct", "min_session_min", "min_attendees")
                  if data.get(k) is not None}
-        if data.get("fault_bands_text"):
-            rules["fault_bands"] = data["fault_bands_text"]
+        caps = [data.get("faults_4"), data.get("faults_3"), data.get("faults_2")]
+        if kind == MeetingSeries.Kind.SERIES and any(c is not None for c in caps):
+            if any(c is None for c in caps):
+                self.add_error("faults_2", "Completa las tres calificaciones (4, 3 y 2) o déjalas todas vacías.")
+            else:
+                bands = [[float(caps[0]), 4], [float(caps[1]), 3], [float(caps[2]), 2], [None, 1]]
+                if bands[:3] != sorted(bands[:3]) or len({b[0] for b in bands[:3]}) < 3:
+                    self.add_error("faults_3", "Cada calificación menor admite más faltas que la anterior: 4 < 3 < 2.")
+                elif [[b[0], b[1]] for b in bands] != [[c, sc] for c, sc in ap.current()[0]["fault_bands"]]:
+                    rules["fault_bands"] = [[int(c) if c == int(c) else c, sc] if c is not None else [None, sc] for c, sc in bands]
         merged = dict(ap.current()[0])
         merged.update(rules)
         try:
@@ -569,7 +583,8 @@ class ScoresFilterForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["period"].empty_label = "Periodo"
+        self.fields["period"].empty_label = None
+        self.fields["period"].queryset = EvaluationPeriod.objects.order_by("-start_date")
         self.fields["department"].empty_label = "Todas las áreas"
         self.fields["q"].widget.attrs["placeholder"] = "Buscar persona…"
         _style(self)

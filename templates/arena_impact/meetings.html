@@ -4,16 +4,16 @@
 {% block content %}
   <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
     <div class="max-w-3xl">
-      <h2 class="text-xl font-semibold text-base-content">Reuniones y eventos</h2>
-      <p class="text-base-content/75">Catálogo de las reuniones que miden Impacto Arena: recurrentes (días y horario fijos) o eventos puntuales (fechas). Cada una tiene su horario, sus reglas de asistencia y sus bandas de calificación.</p>
+      <h2 class="text-xl font-semibold text-base-content">Sesiones</h2>
+      <p class="text-base-content/75">Catálogo de las sesiones que miden Impacto Arena: recurrentes (días y horario fijos) o eventos puntuales (fechas). Cada una tiene su horario, sus reglas de asistencia y sus bandas de calificación; aquí es el único lugar donde se configuran.</p>
     </div>
     {% url 'arena_impact:meeting_new' as new_url %}
-    {% include "components/_create_button.html" with label="Nueva reunión" hx_get=new_url hx_target="#meeting-drawer-body" hx_swap="innerHTML" extra_attrs='hx-on::before-request="window.openMeetingDrawer()"' %}
+    {% include "components/_create_button.html" with label="Nueva sesión" hx_get=new_url hx_target="#meeting-drawer-body" hx_swap="innerHTML" extra_attrs='hx-on::before-request="window.openMeetingDrawer()"' %}
   </div>
 
   {% url 'arena_impact:meetings' as list_url %}
   {% filter_bar url=list_url target="#meeting-results" cols=3 clear_url=clear_url %}
-    {% include "components/_search_input.html" with name="q" value=q placeholder="Buscar reunión…" %}
+    {% include "components/_search_input.html" with name="q" value=q placeholder="Buscar sesión…" %}
     {% include "components/_select_filter.html" with name="state" all_label="Todos los estados" options=state_options selected=state %}
   {% endfilter_bar %}
 
@@ -22,7 +22,7 @@
 
   {% include "arena_impact/_meeting_rows.html" %}
 
-  {% include "components/_drawer.html" with id="meeting-drawer" title="Reunión" open_event="open-meeting-drawer" close_event="close-meeting-drawer" body_id="meeting-drawer-body" %}
+  {% include "components/_drawer.html" with id="meeting-drawer" title="Sesión" open_event="open-meeting-drawer" close_event="close-meeting-drawer" body_id="meeting-drawer-body" %}
 {% endblock %}
 
 {% block extra_scripts %}

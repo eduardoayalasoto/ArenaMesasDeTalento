@@ -101,16 +101,17 @@ def test_parameters_versioning_preview_and_ai_key_is_encrypted(client, series, n
         **{f"reason_{k}": "on" for k in params["reasons"]},
         "purge_files_on_close": "on", "note": "prueba",
     }
-    # umbrales inválidos -> no guarda
-    bad = client.post(reverse("app_settings"), {**form, "absent_threshold_pct": 90})
-    assert bad.status_code == 200 and "menor que el de presente" in bad.content.decode()
+    # los umbrales ya no se editan aquí (viven en Sesiones): un POST que los traiga se ignora
+    ignored = client.post(reverse("app_settings"), {**form, "present_threshold_pct": 10, "absent_threshold_pct": 90, "note": "x"})
+    assert ignored.status_code == 302 and ap.current()[0].present == params.present
+    params, row = ap.current()
     # vista previa con referencia por sesión
     prev = client.post(reverse("app_settings_preview"), {**form, "reference": "session"})
     assert "cambiarían" in prev.content.decode()
-    ok = client.post(reverse("app_settings"), {**form, "present_threshold_pct": 60})
+    ok = client.post(reverse("app_settings"), {**form, "partial_credit": 0.25})
     assert ok.status_code == 302
     new_params, new_row = ap.current()
-    assert new_row.version == row.version + 1 and new_params.present == 60
+    assert new_row.version == row.version + 1 and new_params["partial_credit"] == 0.25
     # la IA se guarda sola (htmx): la clave nunca queda en claro y solo se muestra su terminación
     from apps.arena_impact.models import AIConfig
 
@@ -321,15 +322,10 @@ def test_schedule_params_reclassify_sessions_and_noise_is_ignored(client, series
     _run(batch)
     assert MeetingSession.objects.filter(state="OUT_OF_SERIES").count() == 3
     assert not rv.pending_sessions().exists()                     # fuera de serie ya no es «pendiente»
-    client.force_login(_as("tali.t@arena-analytics.com", "talento", role="TALENTO"))
-    params, _row = ap.current()
-    form = {
-        **{k: v for k, v in params.items() if not isinstance(v, (dict, list, bool))},
-        "excluded_user_ids": params["excluded_user_ids"], "band_2_pct": 50, "band_3_pct": 75, "band_4_pct": 90,
-        **{f"reason_{k}": "on" for k in params["reasons"]}, "purge_files_on_close": "on", "note": "horario",
-        "series_weekdays": ["0", "4"], "series_start": "11:30", "series_end": "12:30", "series_tolerance_pct": 10,
-    }
-    assert client.post(reverse("app_settings"), form).status_code == 302
+    # el horario ya no se edita en «Configuración» sino en Sesiones: mismo servicio que usa ese CRUD
+    assert imp.update_series_schedule(series, [0, 4], time(11, 30), time(12, 30))
+    imp.reclassify_sessions(series)
+    ap.recompute_open_periods(actor=None)
     series.refresh_from_db()
     assert series.weekdays == [0, 4] and series.start_time == time(11, 30)
     states = {s.date: s.state for s in MeetingSession.objects.all()}
@@ -337,179 +333,3 @@ def test_schedule_params_reclassify_sessions_and_noise_is_ignored(client, series
     assert states[date(2026, 11, 9)] == "CANCELLED" and states[date(2026, 11, 16)] == "CANCELLED"   # ruido, sin revisión
     assert MeetingSession.objects.get(date=date(2026, 11, 9)).notes == NOISE_NOTE
     assert SessionOutcome.objects.filter(session__date=date(2026, 11, 2)).exists()
-    # el horario invertido se rechaza
-    bad = client.post(reverse("app_settings"), {**form, "series_end": "11:00"})
-    assert bad.status_code == 200 and "posterior" in bad.content.decode()
-
-
-def _timeoff_xlsx(rows):
-    import io
-
-    import openpyxl
-
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.append(["Employee", "Duration (Days)", "Start Date", "End Date", "Status", "Description"])
-    for r in rows:
-        ws.append(list(r))
-    buf = io.BytesIO()
-    wb.save(buf)
-    return buf.getvalue()
-
-
-def test_timeoff_excel_justifies_only_approved_and_respects_written_notice(series, nov_period, people):
-    """Odoo Time Off: solo «Approved» justifica con day off; lo que ya tiene aviso escrito se respeta."""
-    from datetime import datetime
-
-    from apps.core.services import arena_attendance_timeoff as to
-
-    present = ("Ana Prueba Uno", "Beto Prueba Dos", "Carla Prueba Tres", "Dario Prueba Cuatro")
-    text = attendance_md([("06/11/2026", "10:00–10:50", "0:50", n, "10:00", "10:50", "0:50") for n in present])
-    batch, _ = imp.create_batch(parse_attendance(text), text, series, people["ana"])
-    _run(batch)
-    held = MeetingSession.objects.get(date=DAY_DATE)
-    d = datetime(2026, 11, 6, 9)
-    xlsx = _timeoff_xlsx([
-        ("Elena Prueba Cinco ", 1, d, d, "Approved", "Vacaciones"),     # falta, aprobada -> se justifica (nombre con espacio)
-        ("Fito Prueba Seis", 1, d, d, "Refused", None),                  # rechazada -> se omite
-        ("Dario Prueba Cuatro", 1, d, d, "To Approve", None),            # por aprobar -> se omite
-        ("Persona Desconocida", 1, d, d, "Approved", None),
-    ])
-    up = SimpleUploadedFile("Time Off.xlsx", xlsx)
-    text = imp.read_upload(up)
-    assert to.is_timeoff_text(text)
-    report = imp.validate_files([("Time Off.xlsx", text)], series)
-    res = report[0]["result"]
-    assert res.ok and res.kind == "TIME_OFF" and len(res.leaves) == 2 and any("omitieron" in w for w in report[0]["warnings"])
-    tb, created = imp.create_batch(res, text, series, people["ana"])
-    imp.process_chunk(tb)
-    tb.refresh_from_db()
-    assert tb.status == "DONE" and tb.stats["justified"] == 1 and tb.stats["unmatched"] == ["Persona Desconocida"]
-    item = held.items.get(user=people["elena"])
-    assert item.status == "ACCEPTED" and item.reason == "TIME_OFF"
-    assert not held.items.filter(user__in=[people["fito"], people["dario"]]).exists()
-    # repetir no duplica
-    tb.status = "VALIDATED"
-    imp.process_chunk(tb)
-    assert held.items.filter(user=people["elena"]).count() == 1
-    # un .xlsx sin las columnas de Odoo se rechaza con mensaje claro
-    import io
-
-    import openpyxl
-
-    wb = openpyxl.Workbook()
-    wb.active.append(["Nombre", "Otra"])
-    buf = io.BytesIO()
-    wb.save(buf)
-    bad = SimpleUploadedFile("x.xlsx", buf.getvalue())
-    with pytest.raises(imp.UploadError):
-        imp.read_upload(bad)
-
-
-def test_baja_keeps_history_and_stops_expecting_after_date(series, nov_period, people):
-    """Baja con fecha: antes de esa fecha cuenta (y su asistencia se asigna sola); después ya no se le espera."""
-    from apps.core.services import arena_attendance_matching as matching
-
-    ana, beto = people["ana"], people["beto"]
-    beto.is_active, beto.inactive_since = False, date(2026, 11, 10)
-    beto.save(update_fields=["is_active", "inactive_since"])
-    params, _ = ap.current()
-    assert beto in engine.expected_users(params, date(2026, 11, 6))          # estaba aún en la plantilla
-    assert beto not in engine.expected_users(params, date(2026, 11, 13))     # ya en baja
-    assert beto not in engine.expected_users(params)
-    # su nombre en un reporte se reconoce solo, sin ir a «Revisión pendiente»
-    index, names, aliases = matching.load_context()
-    assert matching.match_person("Beto Prueba Dos", index, names, aliases).user_id == beto.pk
-    text = attendance_md([("06/11/2026", "10:00–10:50", "0:50", n, "10:00", "10:50", "0:50")
-                          for n in ("Ana Prueba Uno", "Beto Prueba Dos", "Carla Prueba Tres", "Dario Prueba Cuatro")]
-                         + [("13/11/2026", "10:00–10:50", "0:50", n, "10:00", "10:50", "0:50")
-                            for n in ("Ana Prueba Uno", "Carla Prueba Tres", "Dario Prueba Cuatro")], sessions=2)
-    batch, _ = imp.create_batch(parse_attendance(text), text, series, ana)
-    _run(batch)
-    assert not rv.pending_names().exists()
-    assert SessionOutcome.objects.filter(user=beto, session__date=date(2026, 11, 6)).exists()
-    assert not SessionOutcome.objects.filter(user=beto, session__date=date(2026, 11, 13)).exists()   # sin falta tras la baja
-
-
-def test_duplicates_across_uploads_never_double_count(series, nov_period, people, team):
-    """Mismo Excel dos veces, Excel traslapado, asistencia traslapada y avisos repetidos: cada hecho cuenta una vez."""
-    from datetime import datetime
-
-    from apps.arena_impact.models import AttendanceRecord, Justification, JustificationItem
-    from apps.core.services.arena_attendance_parsers import parse_justifications
-
-    from .conftest import justifications_md
-    from .test_flow import FakeInterpreter
-
-    def row(d):
-        return ("06/11/2026", "10:00–10:50", "0:50", d, "10:00", "10:50", "0:50")
-
-    names = ("Ana Prueba Uno", "Beto Prueba Dos", "Carla Prueba Tres", "Dario Prueba Cuatro")
-    # asistencia: el 2.º archivo repite la sesión del 6/11 y trae otra
-    t1 = attendance_md([row(n) for n in names])
-    b1, _ = imp.create_batch(parse_attendance(t1), t1, series, people["ana"])
-    _run(b1)
-    t2 = attendance_md([row(n) for n in names] + [("13/11/2026", "10:00–10:50", "0:50", n, "10:00", "10:50", "0:50") for n in names], sessions=2)
-    rep = imp.validate_files([("a.md", t2)], series)[0]
-    assert any("ya estaban cargadas" in w for w in rep["warnings"])
-    b2, _ = imp.create_batch(parse_attendance(t2), t2, series, people["ana"])
-    _run(b2)
-    assert MeetingSession.objects.filter(state="HELD").count() == 2
-    assert AttendanceRecord.objects.filter(session__date=date(2026, 11, 6)).count() == 4
-    # justificaciones: la misma fila en dos archivos y repetida dentro del archivo
-    one = ("06/11/2026", "05/11/2026 18:00", "Elena Prueba Cinco", "yo", "—", "No asiste: personal", "no puedo")
-    fake = FakeInterpreter({"Elena Prueba Cinco": {"personas": [("yo", "Elena Prueba Cinco", 1.0)], "motivo": "PERSONAL"}})
-    j1 = justifications_md([one, one])
-    jb1, _ = imp.create_batch(parse_justifications(j1), j1, series, people["ana"])
-    _run(jb1, interpreter=fake)
-    j2 = justifications_md([one, ("13/11/2026", "12/11/2026 18:00", "Elena Prueba Cinco", "yo", "—", "No asiste: personal", "otra vez")])
-    assert any("ya estaban cargados" in w for w in imp.validate_files([("j.md", j2)], series)[0]["warnings"])
-    fake2 = FakeInterpreter({"Elena Prueba Cinco": {"personas": [("yo", "Elena Prueba Cinco", 1.0)], "motivo": "PERSONAL"}})
-    jb2, _ = imp.create_batch(parse_justifications(j2), j2, series, people["ana"])
-    _run(jb2, interpreter=fake2)
-    assert Justification.objects.count() == 2
-    assert JustificationItem.objects.filter(user=people["elena"], session__date=date(2026, 11, 6)).count() == 1
-    # Excel: el mismo archivo dos veces no crea otro lote; uno traslapado no duplica los días ya justificados
-    d6, d13 = datetime(2026, 11, 6, 9), datetime(2026, 11, 13, 9)
-    x1 = imp.read_upload(SimpleUploadedFile("a.xlsx", _timeoff_xlsx([("Fito Prueba Seis", 1, d6, d6, "Approved", None)])))
-    r1 = imp.validate_files([("a.xlsx", x1)], series)[0]["result"]
-    tb1, created = imp.create_batch(r1, x1, series, people["ana"])
-    imp.process_chunk(tb1)
-    again, created2 = imp.create_batch(r1, x1, series, people["ana"])
-    assert created and not created2 and again.pk == tb1.pk
-    assert imp.validate_files([("a.xlsx", x1)], series)[0]["already"] is True
-    x2 = imp.read_upload(SimpleUploadedFile("b.xlsx", _timeoff_xlsx([
-        ("Fito Prueba Seis", 2, d6, d13, "Approved", None)])))
-    tb2, _ = imp.create_batch(imp.validate_files([("b.xlsx", x2)], series)[0]["result"], x2, series, people["ana"])
-    imp.process_chunk(tb2)
-    tb2.refresh_from_db()
-    assert tb2.stats["duplicate"] == 1 and tb2.stats["justified"] == 1
-    assert JustificationItem.objects.filter(user=people["fito"], reason="TIME_OFF").count() == 2
-
-
-def test_baja_without_date_keeps_history_and_matrix_shows_it(client, series, nov_period, people):
-    """Una baja sin fecha no borra su historial al recalcular, y la matriz la muestra con su etiqueta."""
-    text = attendance_md([("06/11/2026", "10:00–10:50", "0:50", n, "10:00", "10:50", "0:50")
-                          for n in ("Ana Prueba Uno", "Beto Prueba Dos", "Carla Prueba Tres", "Dario Prueba Cuatro")])
-    batch, _ = imp.create_batch(parse_attendance(text), text, series, people["ana"])
-    _run(batch)
-    beto = people["beto"]
-    beto.is_active = False
-    beto.save(update_fields=["is_active"])
-    session = MeetingSession.objects.get(date=DAY_DATE)
-    engine.recompute_session(session)
-    assert SessionOutcome.objects.filter(user=beto, session=session).exists()
-    client.force_login(_as("tali.t@arena-analytics.com", "talento", role="TALENTO"))
-    page = client.get(reverse("arena_impact:matrix"), {"period": nov_period.pk}).content.decode()
-    assert "Beto Prueba Dos" in page and "Baja" in page
-
-
-def test_hire_date_stops_expecting_before_joining(series, nov_period, people):
-    """Alguien que ingresa a mitad de semestre no genera faltas antes de su fecha de ingreso."""
-    ana = people["ana"]
-    ana.hire_date = date(2026, 11, 10)
-    ana.save(update_fields=["hire_date"])
-    params, _ = ap.current()
-    assert ana not in engine.expected_users(params, date(2026, 11, 6))
-    assert ana in engine.expected_users(params, date(2026, 11, 13))
-    assert ana in engine.expected_users(params)

@@ -1,0 +1,12 @@
+{% comment %}Persona en una celda de índice -- patrón del índice de Usuarios (referencia): foto 36 px (miniatura) + nombre + línea secundaria.
+Uso: {% include "components/_person_cell.html" with person=row.user sub=row.user.email %}
+Params: person (User), sub (texto secundario opcional), link (URL opcional para el nombre).
+Tamaños: nombre en texto base (font-medium); secundaria en texto base atenuada. Sin tamaños propios.{% endcomment %}
+<div class="flex items-center gap-3 min-w-0">
+  {% include "partials/avatar.html" with subject=person size="w-9 h-9" mini=True %}
+  <div class="min-w-0">
+    {% if link %}<a href="{{ link }}" class="font-medium text-primary hover:underline truncate block">{{ person.full_name }}</a>
+    {% else %}<p class="font-medium text-base-content truncate">{{ person.full_name }}</p>{% endif %}
+    {% if sub %}<p class="text-base-content/60 truncate">{{ sub }}</p>{% endif %}
+  </div>
+</div>

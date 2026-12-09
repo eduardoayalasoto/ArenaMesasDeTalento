@@ -2,10 +2,22 @@
 {% load static %}
 {% block content %}
 
-<div class="mb-6">
-  <h2 class="text-xl font-semibold text-base-content">Escenario Actual</h2>
-  <p class="text-base-content/70">Arrastra a un colaborador entre columnas para actualizar su Escenario Actual.</p>
+{% load callout_tags %}
+<div class="mb-6 flex flex-wrap items-start gap-3">
+  <div>
+    <h2 class="text-xl font-semibold text-base-content">Escenario Actual</h2>
+    <p class="text-base-content/70">{% if read_only %}Así quedó el Escenario Actual de cada colaborador en {{ period.name }}.{% else %}Arrastra a un colaborador entre columnas para actualizar su Escenario Actual.{% endif %}</p>
+  </div>
+  {% if periods %}
+  <form method="get" class="ml-auto flex items-center gap-2" data-validate novalidate>
+    <label class="text-base text-base-content/70" for="periodo-select">Periodo</label>
+    <select id="periodo-select" name="periodo" class="select" onchange="this.form.submit()">
+      {% for p in periods %}<option value="{{ p.pk }}" {% if period and p.pk == period.pk %}selected{% endif %}>{{ p.name }}{% if p.is_closed %} (Cerrado){% elif p.is_open %} (Abierto){% endif %}</option>{% endfor %}
+    </select>
+  </form>
+  {% endif %}
 </div>
+{% if read_only %}{% callout "info" icon="lock" cls="mb-4" %}Periodo {{ period.get_status_display|lower }}: es una foto de solo lectura. Para cambiar escenarios elige el periodo abierto.{% endcallout %}{% endif %}
 
 {% if not period %}
   <div class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-8 text-center text-base-content/50">No hay periodo abierto.</div>
@@ -32,7 +44,7 @@
   <span class="text-base text-base-content/50 ml-auto">Los filtros solo afectan lo que ves; no cambian el escenario de nadie.</span>
 </div>
 
-<div id="scenario-board" data-move-url-template="{% url 'dashboards:current_scenario_move' pk=0 %}"
+<div id="scenario-board" data-move-url-template="{% url 'dashboards:current_scenario_move' pk=0 %}" data-read-only="{{ read_only|yesno:'true,false' }}"
      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
   {% for col in columns %}
   <div class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-3 min-h-[16rem] flex flex-col">
@@ -66,6 +78,7 @@
 
 <script>
   document.addEventListener('DOMContentLoaded', function () {
+    if (document.getElementById('scenario-board').dataset.readOnly === 'true') return;
     const urlTemplate = document.getElementById('scenario-board').dataset.moveUrlTemplate;
     document.querySelectorAll('.scenario-list').forEach(function (el) {
       new Sortable(el, {

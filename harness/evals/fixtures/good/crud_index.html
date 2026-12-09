@@ -3,10 +3,10 @@
 {% block content %}
   <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
     <div class="max-w-3xl">
-      <h2 class="text-xl font-semibold text-base-content">Reuniones y eventos</h2>
+      <h2 class="text-xl font-semibold text-base-content">Sesiones</h2>
       <p class="text-base text-base-content/75">Catálogo de reuniones que miden Impacto Arena.</p>
     </div>
-    {% include "components/_create_button.html" with label="Nueva reunión" hx_get=new_url hx_target="#d-body" hx_swap="innerHTML" %}
+    {% include "components/_create_button.html" with label="Nueva sesión" hx_get=new_url hx_target="#d-body" hx_swap="innerHTML" %}
   </div>
   {% filter_bar url=list_url target="#results" cols=3 %}
     {% include "components/_search_input.html" with name="q" value=q placeholder="Buscar…" %}

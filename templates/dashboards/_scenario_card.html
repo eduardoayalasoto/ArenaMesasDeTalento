@@ -1,6 +1,6 @@
 {% comment %}Tarjeta arrastrable de colaborador para el tablero de Escenario Actual.
 Params: user{% endcomment %}
-<div class="scenario-card flex items-center gap-2 p-2 rounded-lg border border-base-300 bg-base-100 shadow-sm cursor-grab active:cursor-grabbing"
+<div class="scenario-card flex items-center gap-2 p-2 rounded-lg border border-base-300 bg-base-100 shadow-sm {% if not read_only %}cursor-grab active:cursor-grabbing{% endif %}"
      data-user-id="{{ user.pk }}"
      data-area="{{ user.area.code|default:'' }}"
      data-level="{{ user.level.code|default:'' }}">

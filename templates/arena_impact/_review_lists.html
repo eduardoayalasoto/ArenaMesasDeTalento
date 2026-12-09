@@ -41,7 +41,7 @@
         <tbody>
           {% for it in items %}
             <tr>
-              <td class="font-medium">{{ it.user.full_name }}</td>
+              <td>{% include "components/_person_cell.html" with person=it.user sub=it.user.email %}</td>
               <td>{{ it.justification.session_date|date:"d/m/Y" }}</td>
               <td>
                 {{ it.get_kind_display }} · {{ it.get_reason_display }}

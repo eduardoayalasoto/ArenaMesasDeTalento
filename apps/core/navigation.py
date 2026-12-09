@@ -199,7 +199,7 @@ NAV: tuple[NavCategory, ...] = (
                 also_active=("questionnaires:template_edit",)),
         NavItem("Categorías", "catalog:category_admin", "tags", ("catalog.categories.manage", P)),
         NavItem("Bloques de competencia", "questionnaires:block_admin", "blocks", ("questionnaires.manage", P)),
-        NavItem("Reuniones y eventos", "arena_impact:meetings", "calendar-days", ("arena_meetings.manage", P),
+        NavItem("Sesiones", "arena_impact:meetings", "calendar-days", ("arena_meetings.manage", P),
                 also_active=("arena_impact:meeting_new", "arena_impact:meeting_edit")),
         NavItem("Escenarios", "catalog:scenario_admin", "layers", ("scenarios.manage", P),
                 also_active=("catalog:scenario_create", "catalog:scenario_edit")),

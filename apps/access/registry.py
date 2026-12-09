@@ -128,7 +128,7 @@ PERMISSIONS: tuple[PermissionDef, ...] = (
                            "app_settings_preview", "arena_impact:meeting_prompts")),
     PermissionDef("arena_attendance.view", "Impacto Arena", "Impacto Arena: ver matriz de asistencia", "ver",
                   ON_OFF, ("arena_impact:matrix", "arena_impact:cell", "arena_impact:export")),
-    PermissionDef("arena_meetings.manage", "Impacto Arena", "Impacto Arena: catálogo de reuniones y eventos", "administrar",
+    PermissionDef("arena_meetings.manage", "Impacto Arena", "Impacto Arena: catálogo de sesiones", "administrar",
                   ON_OFF, ("arena_impact:meetings", "arena_impact:meeting_new", "arena_impact:meeting_edit",
                            "arena_impact:meeting_toggle", "arena_impact:meeting_delete")),
     PermissionDef("arena_scheme.manage", "Impacto Arena", "Impacto Arena: esquema (matriz de ponderación)", "administrar",

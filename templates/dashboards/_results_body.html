@@ -16,7 +16,7 @@
       {% if final.is_complete %}
         <p class="text-base text-primary-100 uppercase tracking-wide">Calificación final</p>
         <p class="text-6xl font-bold leading-none my-1 tabular-nums">{{ final.final_score }}</p>
-        <span class="badge bg-white/15 text-white px-3 py-1 text-base mt-1">{{ final.band }}</span>
+        <span class="badge bg-white/15 text-white px-3 py-1 mt-1">{{ final.band }}</span>
       {% else %}
         <p class="text-base text-primary-100 uppercase tracking-wide">Calificación final</p>
         <p class="text-2xl font-semibold my-2">En proceso</p>
@@ -192,9 +192,9 @@
     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
       <h3 class="font-semibold text-base-content">Retroalimentación · Mesa de Talento ({{ period.name }})</h3>
       {% if feedback_session.feedback_agreed %}
-        <span class="badge bg-success/10 text-success text-base">Acordada el {{ feedback_session.feedback_agreed_at|date:"d/m/Y" }}</span>
+        <span class="badge bg-success/10 text-success">Acordada el {{ feedback_session.feedback_agreed_at|date:"d/m/Y" }}</span>
       {% else %}
-        <span class="badge bg-warning/10 text-warning text-base">Pendiente de cerrar</span>
+        <span class="badge bg-warning/10 text-warning">Pendiente de cerrar</span>
       {% endif %}
     </div>
     <div class="grid gap-5 sm:grid-cols-2">

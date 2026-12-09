@@ -28,12 +28,12 @@
           {% for row in matrix.rows %}
             {% if row.not_applicable %}
             <tr class="text-base-content/75">
-              <td class="sticky left-0 bg-base-100 font-medium whitespace-nowrap">{{ row.user.full_name }}</td>
+              <td class="sticky left-0 bg-base-100 whitespace-nowrap">{% include "components/_person_cell.html" with person=row.user %}</td>
               <td colspan="{{ matrix.sessions|length|add:3 }}"><span class="inline-flex items-center gap-1"><i data-lucide="minus" class="w-3 h-3" aria-hidden="true"></i> No aplica: el área de esta persona pondera 0 % esta reunión.</span></td>
             </tr>
             {% else %}
             <tr>
-              <td class="sticky left-0 bg-base-100 font-medium whitespace-nowrap">{{ row.user.full_name }}{% if not row.user.is_active %} <span class="badge badge-soft badge-error badge-sm" title="Estuvo en la plantilla hasta el {{ row.user.inactive_since|date:'d/m/Y' }}">Baja{% if row.user.inactive_since %} {{ row.user.inactive_since|date:"d/m/Y" }}{% endif %}</span>{% endif %}</td>
+              <td class="sticky left-0 bg-base-100 whitespace-nowrap">{% include "components/_person_cell.html" with person=row.user %}{% if not row.user.is_active %} <span class="badge badge-soft badge-error badge-sm" title="Estuvo en la plantilla hasta el {{ row.user.inactive_since|date:'d/m/Y' }}">Baja{% if row.user.inactive_since %} {{ row.user.inactive_since|date:"d/m/Y" }}{% endif %}</span>{% endif %}</td>
               {% for o in row.slots %}
                 <td class="text-center">
                   {% if o %}

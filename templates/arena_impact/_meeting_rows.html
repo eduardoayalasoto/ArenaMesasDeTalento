@@ -9,7 +9,6 @@
           <th class="px-4 py-3 font-medium">Días o fechas y horario</th>
           <th class="px-4 py-3 font-medium hidden lg:table-cell">Permanencia · falta</th>
           <th class="px-4 py-3 font-medium hidden xl:table-cell">Bandas (faltas=calif.)</th>
-          <th class="px-4 py-3 font-medium hidden lg:table-cell">Responsable</th>
           <th class="px-4 py-3 font-medium text-right">Sesiones</th>
           <th class="px-4 py-3 font-medium">Estado</th>
           <th class="px-4 py-3 font-medium text-right">Acciones</th>
@@ -29,7 +28,6 @@
             <td class="px-4 py-2.5 text-base-content/75">{{ m.schedule }}</td>
             <td class="px-4 py-2.5 hidden lg:table-cell text-base-content/75 whitespace-nowrap">{{ m.present_pct }} % · {{ m.absent_pct }} %{% if m.custom_rules %} <span class="badge badge-soft badge-sm">Propias</span>{% endif %}</td>
             <td class="px-4 py-2.5 hidden xl:table-cell text-base-content/75 whitespace-nowrap">{{ m.bands_text }}</td>
-            <td class="px-4 py-2.5 hidden lg:table-cell text-base-content/75">{{ m.owner.full_name|default:"—" }}</td>
             <td class="px-4 py-2.5 text-right tabular-nums">{{ m.n_sessions }}</td>
             <td class="px-4 py-2.5 whitespace-nowrap">
               {% if m.is_active %}<span class="badge badge-soft badge-success whitespace-nowrap">Activa</span>{% else %}<span class="badge badge-soft whitespace-nowrap">Inactiva</span>{% endif %}

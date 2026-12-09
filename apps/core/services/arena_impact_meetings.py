@@ -74,7 +74,7 @@ def render_prompt(kind: str, meeting) -> str:
     la reunión. Parte del prompt vigente: solo cambia el encabezado del archivo y la indicación del chat."""
     attendance = kind == "ATTENDANCE"
     text = prompt_texts.ATTENDANCE_PROMPT if attendance else prompt_texts.JUSTIFICATIONS_PROMPT
-    chat = (meeting.attendance_chat if attendance else meeting.justification_chat) or meeting.name
+    chat = meeting.name
     title = "# Asistencia · <Nombre del chat>" if attendance else "# Justificaciones · <Nombre del chat>"
     header = f"  {title}\n"
     if header not in text:

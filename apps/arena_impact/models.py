@@ -8,7 +8,7 @@ User = settings.AUTH_USER_MODEL
 
 
 class MeetingSeries(models.Model):
-    """Reunión del catálogo (spec 013). En la UI se llama «Reunión»: recurrente (días y horario) o evento puntual."""
+    """Sesión del catálogo (spec 013). En la UI se llama «Sesión»: recurrente (días y horario) o evento puntual."""
 
     class Kind(models.TextChoices):
         SERIES = "SERIES", "Recurrente"
@@ -17,15 +17,11 @@ class MeetingSeries(models.Model):
     name = models.CharField("nombre", max_length=120, unique=True)
     slug = models.SlugField("clave", max_length=60, unique=True)
     kind = models.CharField("tipo", max_length=6, choices=Kind.choices, default=Kind.SERIES)
-    attendance_chat = models.CharField("chat de la reunión", max_length=160, blank=True)
-    justification_chat = models.CharField("chat de justificaciones", max_length=160, blank=True)
     weekdays = models.JSONField("días", default=list, blank=True, help_text="0=lunes … 4=viernes")
     start_time = models.TimeField("hora de inicio", null=True, blank=True)
     end_time = models.TimeField("hora de fin", null=True, blank=True)
     event_dates = models.JSONField("fechas del evento", default=list, blank=True, help_text="Fechas ISO (solo eventos)")
     rules = models.JSONField("reglas propias", default=dict, blank=True)
-    owner = models.ForeignKey(User, verbose_name="responsable de la carga", on_delete=models.SET_NULL,
-                              null=True, blank=True, related_name="+")
     is_active = models.BooleanField("activa", default=True)
 
     class Meta:
@@ -61,6 +57,8 @@ class ImportBatch(models.Model):
         FAILED = "FAILED", "Con error"
 
     series = models.ForeignKey(MeetingSeries, on_delete=models.PROTECT, related_name="batches")
+    period = models.ForeignKey("catalog.EvaluationPeriod", on_delete=models.PROTECT, null=True, blank=True,
+                               related_name="+", verbose_name="periodo")
     kind = models.CharField(max_length=14, choices=Kind.choices)
     sha256 = models.CharField(max_length=64)
     content = models.TextField(blank=True)
@@ -169,6 +167,8 @@ class Justification(models.Model):
         MANUAL = "MANUAL", "Captura manual"
 
     batch = models.ForeignKey(ImportBatch, on_delete=models.CASCADE, related_name="justifications", null=True)
+    period = models.ForeignKey("catalog.EvaluationPeriod", on_delete=models.PROTECT, null=True, blank=True,
+                               related_name="+", verbose_name="periodo")
     row_hash = models.CharField(max_length=64, unique=True)
     session_date = models.DateField()
     sent_at = models.DateTimeField(null=True, blank=True)

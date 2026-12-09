@@ -121,7 +121,7 @@ def add_manual_notice(*, user, session, kind: str, reason: str, actor, note: str
 
     digest = hashlib.sha256(f"manual|{user.pk}|{session.pk}|{kind}|{timezone.now().isoformat()}".encode()).hexdigest()
     j = Justification.objects.create(
-        batch=None, row_hash=digest, session_date=session.date, author_raw=actor.full_name, author_user=actor,
+        batch=None, period=session.period, row_hash=digest, session_date=session.date, author_raw=actor.full_name, author_user=actor,
         covers_raw=user.full_name, kind_raw=kind, reason_raw=reason, ai_status="MANUAL", original_text=note,
     )
     item = JustificationItem.objects.create(

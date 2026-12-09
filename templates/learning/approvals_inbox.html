@@ -78,7 +78,7 @@
             <tbody class="divide-y divide-base-200">
               {% for row in others %}{% with r=row.req %}
                 <tr class="hover:bg-base-200/50">
-                  <td class="px-4 py-2.5"><p class="font-medium text-base-content">{{ r.user.full_name }}</p><p class="text-base text-base-content/60">{{ r.user.area.full_name|default:"Sin área" }}{% if r.user.level %} · {{ r.user|puesto }}{% endif %}</p></td>
+                  <td class="px-4 py-2.5">{% include "components/_person_cell.html" with person=r.user sub=r.user.area.full_name %}</td>
                   <td class="px-4 py-2.5"><a href="{% url 'learning:request_detail' r.pk %}" class="text-primary hover:underline">{{ r.name }}</a><p class="text-base text-base-content/60">{% if r.estimated_cost is not None %}${{ r.estimated_cost|floatformat:"0g" }} {{ r.currency }}{% else %}Sin costo{% endif %}</p></td>
                   <td class="px-4 py-2.5">{% include "learning/_badge.html" with tone=r.status_tone label=r.status_display %}{% if r.missing_lead %} <span class="badge bg-base-200 text-base-content/70">Sin Lead</span>{% endif %}</td>
                   <td class="px-4 py-2.5 text-base text-base-content/70">{% for u in row.approvers %}{{ u.full_name }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="text-error">Sin aprobador</span>{% endfor %}</td>

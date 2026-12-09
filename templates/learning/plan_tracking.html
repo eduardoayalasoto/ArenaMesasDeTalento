@@ -32,7 +32,7 @@
       <tbody>
         {% for r in data.rows %}
           <tr>
-            <td class="font-medium">{{ r.person.full_name }}</td>
+            <td>{% include "components/_person_cell.html" with person=r.person %}</td>
             <td class="text-base-content/70">{{ r.person.area.full_name|default:"—" }}</td>
             <td class="text-right tabular-nums">{{ r.counts.PENDIENTE }}</td>
             <td class="text-right tabular-nums">{{ r.counts.EN_CURSO }}</td>

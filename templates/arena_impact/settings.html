@@ -29,50 +29,16 @@
     {# ---------------- Impacto Arena: asistencia ---------------- #}
     <div class="pt-2">
       <h3 class="text-lg font-semibold flex items-center gap-2"><i data-lucide="calendar-check" class="w-5 h-5" aria-hidden="true"></i> Impacto Arena: asistencia</h3>
-      <p class="text-base-content/75">Reglas con las que se califica la asistencia a la Junta Semanal.
+      <p class="text-base-content/75">Reglas generales de asistencia. El horario, los umbrales de presente y falta, la permanencia mínima, los asistentes mínimos y las bandas de cada sesión se configuran solo en Sesiones.
         Cada cambio crea una versión nueva{% if row %} (vigente: <b>v{{ row.version }}</b>){% endif %}; los periodos cerrados no se recalculan.</p>
     </div>
 
     <section class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-5">
-      <h4 class="font-semibold mb-3 flex items-center gap-2"><i data-lucide="calendar-clock" class="w-4 h-4" aria-hidden="true"></i> Cuándo es la junta</h4>
-      {% callout "info" icon="globe" cls="mb-4" %}Todas las horas son de <b>Ciudad de México (GMT-6)</b>, aunque alguien conecte desde otra zona. Una sesión que cae fuera de estos días y horario no cuenta como la junta.{% endcallout %}
-      <fieldset class="mb-3">
-        <legend class="fieldset-legend flex items-center gap-1.5">{{ form.series_weekdays.label }}<span class="text-error">&nbsp;*</span>
-          {% include "arena_impact/_info_tip.html" with tip=form.series_weekdays.help_text %}
-        </legend>
-        <div class="flex flex-wrap gap-2">
-          {% for opt in form.series_weekdays %}
-            <label class="flex items-center gap-2 cursor-pointer rounded-lg border border-base-300 px-3 py-1.5 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
-              <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" name="{{ opt.data.name }}" value="{{ opt.data.value }}" {% if opt.data.selected %}checked{% endif %}>
-              <span>{{ opt.choice_label }}</span>
-            </label>
-          {% endfor %}
-        </div>
-        {% if form.series_weekdays.errors %}<p class="label text-error">{{ form.series_weekdays.errors|join:", " }}</p>{% endif %}
-      </fieldset>
+      <h4 class="font-semibold mb-3 flex items-center gap-2"><i data-lucide="user-check" class="w-4 h-4" aria-hidden="true"></i> Cómo se cuenta un parcial</h4>
       <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-4">
-        {% include "arena_impact/_param_field.html" with field=form.series_start %}
-        {% include "arena_impact/_param_field.html" with field=form.series_end %}
-        {% include "arena_impact/_param_field.html" with field=form.series_tolerance_pct %}
-      </div>
-    </section>
-
-    <section class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-5">
-      <h4 class="font-semibold mb-3 flex items-center gap-2"><i data-lucide="user-check" class="w-4 h-4" aria-hidden="true"></i> Cuándo cuenta como presente</h4>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-4">
-        {% include "arena_impact/_param_field.html" with field=form.present_threshold_pct %}
-        {% include "arena_impact/_param_field.html" with field=form.absent_threshold_pct %}
         {% include "arena_impact/_param_field.html" with field=form.partial_credit %}
         {% include "arena_impact/_param_field.html" with field=form.reference %}
         {% include "arena_impact/_param_field.html" with field=form.justified_treatment %}
-      </div>
-    </section>
-
-    <section class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-5">
-      <h4 class="font-semibold mb-3 flex items-center gap-2"><i data-lucide="calendar-search" class="w-4 h-4" aria-hidden="true"></i> Qué sesiones se revisan a mano</h4>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-4">
-        {% include "arena_impact/_param_field.html" with field=form.min_session_min %}
-        {% include "arena_impact/_param_field.html" with field=form.min_attendees %}
       </div>
     </section>
 

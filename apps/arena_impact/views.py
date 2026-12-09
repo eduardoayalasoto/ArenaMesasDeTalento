@@ -258,8 +258,18 @@ def _default_period():
     return EvaluationPeriod.objects.filter(status="ABIERTO").first() or EvaluationPeriod.objects.order_by("-start_date").first()
 
 
+def _filters_with_period(request):
+    """GET del filtro con el periodo siempre elegido (el vigente por defecto): el selector nunca queda en blanco."""
+    data = request.GET.copy()
+    if not data.get("period"):
+        default = _default_period()
+        if default is not None:
+            data["period"] = str(default.pk)
+    return data
+
+
 def _matrix_from_request(request):
-    form = f.MatrixFilterForm(request.GET or None)
+    form = f.MatrixFilterForm(_filters_with_period(request))
     data = form.cleaned_data if form.is_bound and form.is_valid() else {}
     period = data.get("period") or _default_period()
     matrix = mx.build(
@@ -353,7 +363,16 @@ def settings_page(request):
     params, row = ap.current()
     series = _series()
     if request.method == "POST":
-        form = f.ParametersForm(request.POST)
+        # Horario, umbrales, permanencia y asistentes mínimos ya no se editan aquí (viven en Sesiones): se conserva su valor.
+        kept = f.ParametersForm.initial_from(params, series)
+        data = request.POST.copy()
+        for key in f.SESSIONS_OWNED_FIELDS:
+            if kept.get(key) is not None:
+                data[key] = kept[key]
+        data.setlist("series_weekdays", [str(d) for d in (kept.get("series_weekdays") or [0, 1, 2, 3, 4])])
+        data.setdefault("series_start", "10:00")
+        data.setdefault("series_end", "11:00")
+        form = f.ParametersForm(data)
         if form.is_valid():
             values = form.to_values(dict(params))
             d = form.cleaned_data
@@ -425,8 +444,7 @@ def settings_preview(request):
 # --- Catálogo de reuniones y eventos (spec 013) --------------------------------------------------------
 
 MEETINGS = "arena_meetings.manage"
-MEETING_LABELS = {"name": "Nombre", "kind": "Tipo", "attendance_chat": "Chat de la reunión",
-                  "justification_chat": "Chat de justificaciones", "start_time": "Inicio", "end_time": "Fin",
+MEETING_LABELS = {"name": "Nombre", "kind": "Tipo", "start_time": "Inicio", "end_time": "Fin",
                   "event_dates": "Fechas", "weekdays": "Días", "rules": "Reglas propias", "is_active": "Activa"}
 WEEKDAY_SHORT = {0: "Lun", 1: "Mar", 2: "Mié", 3: "Jue", 4: "Vie", 5: "Sáb", 6: "Dom"}
 
@@ -451,8 +469,8 @@ def _meeting_rows(request):
     elif state == "inactivas":
         qs = qs.filter(is_active=False)
     for token in q.split():
-        qs = qs.filter(Q(name__icontains=token) | Q(slug__icontains=token) | Q(attendance_chat__icontains=token))
-    rows = list(qs.select_related("owner"))
+        qs = qs.filter(Q(name__icontains=token) | Q(slug__icontains=token))
+    rows = list(qs)
     from apps.arena_impact.models import SchemeWeight
 
     weighted = set(SchemeWeight.objects.filter(weight_pct__gt=0, scheme__status__in=("DRAFT", "ACTIVE"))
@@ -477,7 +495,7 @@ def _meeting_rows(request):
 @requires(MEETINGS)
 def meetings(request):
     rows, q, state = _meeting_rows(request)
-    ctx = {"page_title": "Reuniones y eventos", "rows": rows, "q": q, "state": state,
+    ctx = {"page_title": "Sesiones", "rows": rows, "q": q, "state": state,
            "state_options": (("activas", "Solo activas"), ("inactivas", "Solo inactivas")),
            "clear_url": reverse("arena_impact:meetings") if (q or state) else ""}
     template = "arena_impact/_meeting_rows.html" if is_partial_request(request) else "arena_impact/meetings.html"
@@ -514,7 +532,7 @@ def meeting_edit(request, pk=None):
         "weighted": meetings_svc.weighted_areas(obj) if obj else [],
         "post_url": reverse("arena_impact:meeting_edit", args=[obj.pk]) if obj else reverse("arena_impact:meeting_new"),
         "history": history("Reunión", obj.pk) if obj else (),
-        "title": "Editar reunión" if obj else "Nueva reunión",
+        "title": "Editar sesión" if obj else "Nueva sesión",
     })
 
 
@@ -758,7 +776,7 @@ def _scores_query(request):
 
     from apps.arena_impact.models import ImpactResult
 
-    form = f.ScoresFilterForm(request.GET or None)
+    form = f.ScoresFilterForm(_filters_with_period(request))
     data = form.cleaned_data if form.is_bound and form.is_valid() else {}
     period = data.get("period") or _default_period()
     qs = ImpactResult.objects.filter(period=period).select_related("user", "department").order_by("user__full_name")

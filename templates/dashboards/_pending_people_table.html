@@ -31,7 +31,7 @@ por total descendente.
               <tr class="hover:bg-base-200/50 transition align-top">
                 <td class="px-3 py-3">
                   <a href="{% url 'dashboards:talent_person' pk=row.user.pk %}" class="flex items-center gap-3 group">
-                    {% include "partials/avatar.html" with subject=row.user size="w-10 h-10" icon="w-5 h-5" %}
+                    {% include "partials/avatar.html" with subject=row.user size="w-9 h-9" mini=True %}
                     <div class="min-w-0">
                       <p class="font-medium text-base-content truncate group-hover:underline">{{ row.user.full_name }}</p>
                       <p class="text-base text-base-content/60 truncate">{{ row.user.area.full_name|default:"Sin área" }} · {{ row.user|puesto|default:"Sin nivel" }}</p>

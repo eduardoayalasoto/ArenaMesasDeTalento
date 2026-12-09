@@ -22,7 +22,7 @@
       <tbody class="divide-y divide-base-200">
         {% for r in rows %}
           <tr class="hover:bg-base-200/50 transition-colors">
-            <td class="px-4 py-2.5 font-medium text-base-content">{{ r.user.full_name }}</td>
+            <td class="px-4 py-2.5">{% include "components/_person_cell.html" with person=r.user sub=r.user.email %}</td>
             <td class="px-4 py-2.5 hidden md:table-cell text-base-content/75">{{ r.department.name|default:"—" }}</td>
             <td class="px-4 py-2.5 text-right">{{ r.calculated|default_if_none:"—" }}</td>
             <td class="px-4 py-2.5 text-right">{% if r.delta %}{% if r.delta > 0 %}+{% endif %}{{ r.delta }}{% else %}—{% endif %}</td>

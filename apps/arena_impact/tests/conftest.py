@@ -21,8 +21,8 @@ def make_user(full_name: str, **kw):
 def series(db):
     s, _ = MeetingSeries.objects.get_or_create(
         name="Junta Semanal Arena Analytics",
-        defaults=dict(attendance_chat="Junta Semanal Arena Analytics", justification_chat="Justificaciones",
-                      weekdays=[4], start_time=time(10, 0), end_time=time(11, 0)),
+        defaults=dict(
+            weekdays=[4], start_time=time(10, 0), end_time=time(11, 0)),
     )
     if not ImpactParameterSet.objects.exists():
         ImpactParameterSet.objects.create(version=1, values=dict(ap.DEFAULTS), effective_from=date(2026, 1, 1))

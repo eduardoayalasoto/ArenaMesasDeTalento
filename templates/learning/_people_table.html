@@ -15,11 +15,7 @@
           <tr class="hover:bg-base-200/50 transition-colors">
             <td class="px-4 py-2.5">
               <div class="flex items-center gap-3">
-                {% if p.photo_mime %}
-                  <img src="{% url 'accounts:user_photo' p.pk %}?mini=1" alt="Foto de {{ p.full_name }}" class="w-9 h-9 rounded-full object-cover ring-1 ring-base-300 shrink-0" loading="lazy">
-                {% else %}
-                  {% include "components/_avatar.html" with name=p.full_name size=36 %}
-                {% endif %}
+                {% include "partials/avatar.html" with subject=p size="w-9 h-9" mini=True %}
                 <span class="font-medium text-base-content">{{ p.full_name }}</span>
               </div>
             </td>

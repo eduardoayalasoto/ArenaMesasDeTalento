@@ -160,7 +160,7 @@ def apply_leaves(batch, res) -> dict:
             row_hash = hashlib.sha256(f"timeoff|{batch.pk}|{match.user_id}|{session.date}|{session.pk}".encode()).hexdigest()
             with transaction.atomic():
                 just, _ = Justification.objects.get_or_create(row_hash=row_hash, defaults=dict(
-                    batch=batch, session_date=session.date, author_raw="Odoo (Time Off)", covers_raw=leave["employee"],
+                    batch=batch, period=session.period, session_date=session.date, author_raw="Odoo (Time Off)", covers_raw=leave["employee"],
                     reason_raw="Day off aprobado", original_text=leave["description"], ai_status="DONE"))
                 JustificationItem.objects.get_or_create(justification=just, user_id=match.user_id, session=session, defaults=dict(
                     kind="NO_ATTEND", reason="TIME_OFF", via="SELF", confidence=1, status="ACCEPTED", source="RULE",

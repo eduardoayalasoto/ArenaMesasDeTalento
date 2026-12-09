@@ -73,7 +73,7 @@ def test_frozen_scheme_is_read_only(series, nov_period, depts):
 def test_meeting_form_creates_event_and_blocks_toggle_with_weight(series, depts, nov_period, client):
     client.force_login(_as("tali.t@arena-analytics.com", "talento", role="TALENTO"))
     r = client.post(reverse("arena_impact:meeting_new"), {
-        "name": "Be Arena Prueba", "kind": "EVENT", "event_dates_text": "12/11/2026", "attendance_chat": "Be Arena"},
+        "name": "Be Arena Prueba", "kind": "EVENT", "event_dates_text": "12/11/2026"},
         HTTP_HX_REQUEST="true")
     assert r.status_code == 200
     m = MeetingSeries.objects.get(name="Be Arena Prueba")

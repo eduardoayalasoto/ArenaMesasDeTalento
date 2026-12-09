@@ -158,10 +158,10 @@
      revisar aquí primero antes de tocar templates sueltos. `--text-xs`
      (10px, subtítulos/texto descriptivo/badges) no cambia a propósito
      -- el usuario pidió consistencia salvo en esos casos. */
-  --text-xs: 0.625rem;        /* 10px */
-  --text-xs--line-height: 0.875rem;
-  --text-sm: 0.625rem;        /* 10px */
-  --text-sm--line-height: 1rem;
+  --text-xs: 0.6875rem;       /* 11px (2026-12-09: piso de legibilidad; solo captions) */
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;       /* 13px = text-base: UN solo tamaño de texto de UI (pedido 2026-12-09) */
+  --text-sm--line-height: 1.25rem;
   --text-base: 0.8125rem;     /* 13px (2026-12-08: -1 punto a pedido) */
   --text-base--line-height: 1.25rem;
   --text-lg: 0.9375rem;       /* 15px */
@@ -284,6 +284,9 @@
      excepción que cada plantilla deba declarar. */
   body {
     font-family: var(--font-sans);
+    /* Tamaño de texto ÚNICO = el de los callouts (13px). Todo lo que no declara `text-*` lo hereda. */
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
@@ -291,6 +294,18 @@
 }
 
 @layer utilities {
+  /* Un solo tamaño de texto: los componentes daisyUI fijan su propio font-size (legend .75rem, input .875rem, etc.);
+     aquí se alinean TODOS al texto base (13px, el de los callouts). Los encabezados conservan su escala h1/h2/h3. */
+  :is(.input, .select, .textarea, .file-input, .fieldset-legend, .fieldset .label, .label, .btn, .table, .menu, .tab, .dropdown-content, .tooltip, .toggle-label) {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+  /* Badges: UN paso menos que el texto base (11px), todos los tamaños daisyUI (badge-sm/md/lg) por igual. */
+  .badge, .badge-xs, .badge-sm, .badge-md, .badge-lg {
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+
   /* Índices: jamás scroll horizontal. Las celdas parten por palabras (nunca dentro de una palabra o un periodo: esos llevan
      `whitespace-nowrap`), el encabezado también, y la tabla ocupa su contenedor. Ver DESIGN_SYSTEM.md §6 «Tablas e índices». */
   .table { width: 100%; }
