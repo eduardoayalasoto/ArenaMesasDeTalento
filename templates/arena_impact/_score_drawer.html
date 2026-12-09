@@ -1,0 +1,74 @@
+{# Cuerpo del drawer de una calificación: desglose por reunión, ajustes (bitácora) y formulario de ajuste. #}
+<div class="grid gap-8 lg:grid-cols-3">
+  <div class="lg:col-span-2 space-y-6">
+    <div>
+      <p class="text-base font-medium text-base-content">{{ r.user.full_name }} · {{ r.department.name|default:"Sin área" }} · {{ r.period.name }}</p>
+      <div class="mt-3 grid gap-3 sm:grid-cols-3">
+        <div class="rounded-xl border border-base-300 p-3"><p class="text-sm text-base-content/75">Calculada</p><p class="text-xl font-semibold">{{ r.calculated|default_if_none:"—" }}</p></div>
+        <div class="rounded-xl border border-base-300 p-3"><p class="text-sm text-base-content/75">Final (con ajustes)</p><p class="text-xl font-semibold">{{ r.final_score|default_if_none:"—" }}</p></div>
+        <div class="rounded-xl border border-base-300 p-3"><p class="text-sm text-base-content/75">Publicada</p><p class="text-xl font-semibold">{{ r.published_score|default_if_none:"—" }}</p></div>
+      </div>
+    </div>
+
+    {% if reasons %}
+      <div class="rounded-xl border border-warning/50 bg-warning/10 p-3">
+        <p class="font-medium flex items-center gap-2"><i data-lucide="triangle-alert" class="w-4 h-4" aria-hidden="true"></i> Para revisar</p>
+        <ul class="list-disc ml-5 mt-1 text-base">{% for x in reasons %}<li>{{ x }}</li>{% endfor %}</ul>
+        {% if can_adjust and r.status != "OK" %}
+          <button type="button" class="btn btn-sm btn-outline mt-3" hx-post="{% url 'arena_impact:score_reviewed' r.pk %}" hx-target="#score-drawer-body" hx-swap="innerHTML">
+            <i data-lucide="check" class="w-4 h-4" aria-hidden="true"></i> Marcar como revisada
+          </button>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div>
+      <h3 class="text-sm font-semibold uppercase tracking-wide text-base-content/75 mb-2">Por reunión</h3>
+      <div class="overflow-x-auto border border-base-300 rounded-xl">
+        <table class="table table-sm">
+          <thead><tr><th>Reunión</th><th class="text-right">Ponderación</th><th class="text-right">Faltas</th><th class="text-right">Calificación</th></tr></thead>
+          <tbody>
+            {% for b in meetings %}
+              <tr>
+                <td>{{ b.meeting }}</td>
+                <td class="text-right">{{ b.weight|floatformat:"-2" }} %</td>
+                <td class="text-right">{% if b.faults is not None %}{{ b.faults|floatformat:"-2" }}{% else %}—{% endif %}</td>
+                <td class="text-right font-medium">{% if b.score is not None %}{{ b.score|floatformat:2 }}{% else %}Sin datos{% endif %}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-base-content/75">Esta persona no tiene reuniones con ponderación en el esquema.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% if can_adjust %}
+    <form method="post" hx-post="{% url 'arena_impact:score_adjust' r.pk %}" hx-target="#score-drawer-body" hx-swap="innerHTML"
+          hx-disabled-elt="find button[type=submit]" class="rounded-2xl border border-base-300 p-4">
+      {% csrf_token %}
+      <h3 class="text-sm font-semibold uppercase tracking-wide text-base-content/75 mb-3">Ajuste de Talento</h3>
+      {% if form.non_field_errors %}<div class="alert alert-error mb-3 text-base" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+      <div class="grid gap-x-4 sm:grid-cols-2">
+        {% include "components/_form_field.html" with field=form.mode %}
+        {% include "components/_form_field.html" with field=form.value help=form.value.help_text %}
+      </div>
+      {% include "components/_form_field.html" with field=form.reason %}
+      <button type="submit" class="btn btn-primary">Guardar ajuste</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <aside>
+    <h3 class="text-sm font-semibold uppercase tracking-wide text-base-content/75 mb-2">Ajustes registrados</h3>
+    {% for a in adjustments %}
+      <div class="mb-3 text-base">
+        <p class="text-base-content">{% if a.reverts_id %}Revirtió un ajuste{% elif a.mode == "FIXED" %}Valor fijo {{ a.value }}{% else %}{% if a.value > 0 %}+{% endif %}{{ a.value }}{% endif %}</p>
+        <p class="text-sm text-base-content/75">{{ a.actor.full_name|default:"—" }} · {{ a.created_at|date:"d M Y H:i" }}</p>
+        <p class="text-sm text-base-content/75">{{ a.reason }}</p>
+      </div>
+    {% empty %}
+      <p class="text-base text-base-content/75">Sin ajustes. La final es igual a la calculada.</p>
+    {% endfor %}
+  </aside>
+</div>

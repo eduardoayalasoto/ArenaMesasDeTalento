@@ -1,0 +1,8 @@
+{% comment %}
+Select de filtro estándar (área, persona, año, estado, tipo…). Props: name, all_label («Todas las áreas»), options (lista
+de (valor, texto)), selected (valor actual, como texto). Sin viñetas ni padding extra; ancho completo de su celda.
+{% endcomment %}
+<select name="{{ name }}" class="select w-full" aria-label="{{ all_label }}">
+  <option value="">{{ all_label }}</option>
+  {% for value, text in options %}<option value="{{ value }}" {% if selected|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>{{ text }}</option>{% endfor %}
+</select>

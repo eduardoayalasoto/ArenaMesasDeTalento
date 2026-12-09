@@ -1,0 +1,10 @@
+{% comment %}
+Búsqueda estándar (personas, cursos, lo que sea): patrón daisyUI `label.input` con la lupa DENTRO de la caja, así el texto
+empieza en el mismo punto que en los `select` vecinos. Nunca `relative` + `pl-9` a mano.
+Props: name (default "q"), value, placeholder (default "Buscar…"), label (aria; default = placeholder).
+{% endcomment %}
+<label class="input w-full">
+  <i data-lucide="search" class="w-4 h-4 shrink-0 text-base-content/60" aria-hidden="true"></i>
+  <input type="search" name="{{ name|default:'q' }}" value="{{ value|default:'' }}" class="grow" autocomplete="off"
+         placeholder="{{ placeholder|default:'Buscar…' }}" aria-label="{{ label|default:placeholder|default:'Buscar' }}">
+</label>

@@ -114,3 +114,35 @@ def test_scheme_page_and_backfill_command(series, nov_period, depts, client, cap
     call_command("impact_scheme_backfill", period=nov_period.name)
     assert "SIMULACIÓN" in capsys.readouterr().out
     assert ImpactScheme.objects.filter(period=nov_period).count() == 1  # la simulación no deja nada nuevo de más
+
+
+def test_scores_vertical_list_adjust_publish(series, nov_period, depts, client):
+    """Junta Semanal de punta a punta: calificaciones -> ajuste con tope -> publicación al pilar."""
+    from apps.arena_impact.models import ImpactResult
+    from apps.core.services import arena_attendance_engine as engine
+    from apps.evaluations.models import ArenaImpactScore
+
+    from .conftest import make_user
+
+    talento = _as("tali.t@arena-analytics.com", "talento", role="TALENTO")
+    client.force_login(talento)
+    person = make_user("Ana Prueba Uno")
+    person.area = None
+    scheme = _scheme(nov_period)
+    engine.recompute_scores(nov_period)
+    res = ImpactResult.objects.filter(period=nov_period, user=person).first() or ImpactResult.objects.create(
+        period=nov_period, user=person, department=depts[0], calculated=D("3.00"), final_score=D("3.00"), status="OK")
+    res.calculated, res.final_score, res.status = D("2.00"), D("2.00"), "OK"
+    res.save()
+    assert client.get(reverse("arena_impact:scores") + f"?period={nov_period.pk}").status_code == 200
+    assert client.get(reverse("arena_impact:score_detail", args=[res.pk])).status_code == 200
+    bad = client.post(reverse("arena_impact:score_adjust", args=[res.pk]), {"mode": "DELTA", "value": "1.5", "reason": "x"})
+    assert "no puede superar" in bad.content.decode()
+    ok = client.post(reverse("arena_impact:score_adjust", args=[res.pk]), {"mode": "DELTA", "value": "0.5", "reason": "Liderazgo"})
+    res.refresh_from_db()
+    assert res.final_score == D("2.50") and ok.status_code == 200
+    r = client.post(reverse("arena_impact:scores_publish"), {"period": nov_period.pk})
+    assert r.status_code == 200
+    assert ArenaImpactScore.objects.get(user=person, period=nov_period).score == D("2.50")
+    assert client.get(reverse("arena_impact:scores_publish") + f"?period={nov_period.pk}").status_code == 200
+    assert client.get(reverse("arena_impact:scores_export") + f"?period={nov_period.pk}").status_code == 200

@@ -8,22 +8,21 @@
   <a class="tab" href="{% url 'learning:plan_tracking' %}">Planes personales</a>
 </nav>
 {% endif %}
-<div class="flex flex-wrap items-end justify-between gap-3 mb-5">
-  <form method="get" class="flex flex-wrap items-end gap-2">
-    <select name="area" class="select w-full w-auto" aria-label="Área"><option value="">Todas las áreas</option>{% for a in areas %}<option value="{{ a.pk }}" {% if f.area == a.pk|stringformat:"s" %}selected{% endif %}>{{ a.name }}</option>{% endfor %}</select>
-    <select name="persona" class="select w-full w-auto" aria-label="Persona"><option value="">Todas las personas</option>{% for p in people %}<option value="{{ p.pk }}" {% if f.persona == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.full_name }}</option>{% endfor %}</select>
-    <select name="anio" class="select w-full w-auto" aria-label="Año"><option value="">Todos los años</option>{% for y in years %}<option value="{{ y }}" {% if f.anio == y|stringformat:"s" %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>
-    <select name="estado" class="select w-full w-auto" aria-label="Estado"><option value="">Todos los estados</option>{% for v, l in statuses %}<option value="{{ v }}" {% if f.estado == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
-    <button type="submit" class="btn btn-outline btn-primary">Filtrar</button>
-    {% if f %}<a href="{% url 'learning:tracking' %}" class="btn btn-ghost">Limpiar</a>{% endif %}
-  </form>
-  <div class="flex flex-wrap gap-2">
-    {% if can_historic %}<a href="{% url 'learning:historic_create' %}" class="btn btn-ghost"><i data-lucide="history" class="w-4 h-4"></i> Carga histórica</a>{% endif %}
-    {% if can_settings %}<a href="{% url 'learning:settings_edit' %}" class="btn btn-ghost"><i data-lucide="settings" class="w-4 h-4"></i> Instrucciones fiscales</a>{% endif %}
-    <a href="{% url 'learning:tracking_export' %}?{{ export_query }}" class="btn btn-outline btn-primary"><i data-lucide="download" class="w-4 h-4"></i> Exportar Excel</a>
-  </div>
+{% load filter_tags %}
+{% url 'learning:tracking' as list_url %}
+<div class="flex flex-wrap items-center justify-end gap-2 mb-3">
+  {% if can_historic %}<a href="{% url 'learning:historic_create' %}" class="btn btn-ghost btn-sm"><i data-lucide="history" class="w-4 h-4" aria-hidden="true"></i> Carga histórica</a>{% endif %}
+  {% if can_settings %}<a href="{% url 'learning:settings_edit' %}" class="btn btn-ghost btn-sm"><i data-lucide="settings" class="w-4 h-4" aria-hidden="true"></i> Instrucciones fiscales</a>{% endif %}
+  <a href="{% url 'learning:tracking_export' %}?{{ export_query }}" class="btn btn-outline btn-primary btn-sm"><i data-lucide="download" class="w-4 h-4" aria-hidden="true"></i> Exportar Excel</a>
 </div>
+{% filter_bar url=list_url target="#tracking-results" clear_url=clear_url %}
+  {% include "components/_select_filter.html" with name="area" all_label="Todas las áreas" options=area_options selected=f.area %}
+  {% include "components/_select_filter.html" with name="persona" all_label="Todas las personas" options=people_options selected=f.persona %}
+  {% include "components/_select_filter.html" with name="anio" all_label="Todos los años" options=year_options selected=f.anio %}
+  {% include "components/_select_filter.html" with name="estado" all_label="Todos los estados" options=statuses selected=f.estado %}
+{% endfilter_bar %}
 
+<div id="tracking-results">
 <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
   <div class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-4"><p class="text-base text-base-content/60">Atascadas (&gt; 5 días hábiles)</p><p class="text-2xl font-semibold {% if data.stale_count %}text-warning{% else %}text-base-content{% endif %}">{{ data.stale_count }}</p></div>
   <div class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-4"><p class="text-base text-base-content/60">Vencidos sin evidencia (&gt; 30 días)</p><p class="text-2xl font-semibold {% if data.overdue_count %}text-error{% else %}text-base-content{% endif %}">{{ data.overdue_count }}</p></div>
@@ -73,5 +72,6 @@
       </tbody>
     </table>
   </div>
+</div>
 </div>
 {% endblock %}

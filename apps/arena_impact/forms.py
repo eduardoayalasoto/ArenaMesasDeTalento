@@ -557,3 +557,19 @@ class PublishForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         _style(self)
+
+
+class ScoresFilterForm(forms.Form):
+    period = forms.ModelChoiceField(EvaluationPeriod.objects.all(), required=False, label="Periodo")
+    department = forms.ModelChoiceField(Department.objects.all(), required=False, label="Área")
+    state = forms.ChoiceField(required=False, label="Estado", choices=[
+        ("", "Todos los estados"), ("OK", "Listo"), ("REVIEW", "Revisar"), ("NO_DATA", "Sin datos"),
+        ("LEGACY", "Histórico"), ("pending", "Sin publicar o desactualizada")])
+    q = forms.CharField(required=False, label="Persona")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["period"].empty_label = "Periodo"
+        self.fields["department"].empty_label = "Todas las áreas"
+        self.fields["q"].widget.attrs["placeholder"] = "Buscar persona…"
+        _style(self)

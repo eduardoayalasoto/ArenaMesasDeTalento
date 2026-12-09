@@ -179,6 +179,8 @@ NAV: tuple[NavCategory, ...] = (
         NavItem("Avance del periodo", "dashboards:period_progress", "chart-column", ("period_progress.view", P),
                 group="Comité"),
         NavItem("Impacto Arena", "evaluations:arena_impact", "star", ("arena_impact.edit", P), group="Comité"),
+        NavItem("Calificaciones de Impacto Arena", "arena_impact:scores", "list-ordered", ("arena_scores.view", P),
+                group="Asistencia"),
         NavItem("Matriz de asistencia", "arena_impact:matrix", "table-properties", ("arena_attendance.view", P),
                 group="Asistencia"),
         NavItem("Cargar asistencia", "arena_impact:upload", "upload", ("arena_attendance.manage", P),

@@ -137,11 +137,9 @@ PERMISSIONS: tuple[PermissionDef, ...] = (
                   ON_OFF, ("arena_impact:scheme", "arena_impact:scheme_save", "arena_impact:scheme_preview",
                            "arena_impact:scheme_copy")),
     PermissionDef("arena_scores.view", "Impacto Arena", "Impacto Arena: ver calificaciones", "ver",
-                  ON_OFF, ("arena_impact:scores", "arena_impact:scores_export", "arena_impact:score_detail"),
-                  status="pending", help="Segundo incremento (spec 013 US4)."),
+                  ON_OFF, ("arena_impact:scores", "arena_impact:scores_export", "arena_impact:score_detail")),
     PermissionDef("arena_scores.adjust", "Impacto Arena", "Impacto Arena: ajustar, marcar revisado y publicar", "administrar",
-                  ON_OFF, ("arena_impact:score_adjust", "arena_impact:score_reviewed", "arena_impact:scores_publish"),
-                  status="pending", help="Segundo incremento (spec 013 US4)."),
+                  ON_OFF, ("arena_impact:score_adjust", "arena_impact:score_reviewed", "arena_impact:scores_publish")),
     # --- Mesa de Talento y retroalimentación -------------------------------------------
     PermissionDef("feedback.view", "Mesa de Talento", "Retroalimentación: lista y detalle", "ver",
                   (N, A, T), ("dashboards:feedback_session_list", "dashboards:feedback_session_detail"),

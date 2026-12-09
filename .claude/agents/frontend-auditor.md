@@ -61,6 +61,11 @@ siempre que un cambio de UI nuevo o tocado:
   Eliminar (`trash-2` rojo) son solo ícono, del mismo tamaño, con tooltip (`components/_row_action.html`
   y `_confirm.html`); ningún botón de fila lleva texto. Todo botón que crea es «+ Nuevo/Nueva …» con
   `components/_create_button.html`. Sin `confirm()` nativo.
+- **Listas, filtros y campos (NO CUMPLE si falla, 2026-12-08):** toda lista con filtros usa `{% filter_bar %}` + `_search_input` +
+  `_select_filter` + `_pagination` (htmx GET en vivo; sin botón «Filtrar», sin POST de paginación). Personas/registros en **tabla**
+  con foto y `_row_action` (cards = NO CUMPLE). Acciones de página `btn-sm` a la derecha, un solo primario. `flex-wrap` + `min-w`/`flex-1`,
+  `w-auto` en selects, `relative`+`pl-9` en buscadores = NO CUMPLE. Verifica a 1280 y 768 px que todos los controles alineen en la
+  misma cuadrícula y mismo alto, y que el texto empiece en el mismo punto (`getBoundingClientRect`, `scrollWidth` vs `clientWidth`).
 - Todo campo de un `Form` nuevo usa `components/_form_field.html` (patrón
   `fieldset`/`fieldset-legend`/`label` de daisyUI) en vez de `<label>`/`<input>` sueltos.
 - El widget de cada campo es un widget **nativo** de Django estilizado vía

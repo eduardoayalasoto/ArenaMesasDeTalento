@@ -688,3 +688,157 @@ def scheme_copy(request):
         return _toast(resp, " ".join(exc.messages), "error")
     resp = render(request, "arena_impact/_scheme_matrix.html", _scheme_context(request, period, scheme_obj))
     return _toast(resp, f"Copiaste {n} ponderación(es) del periodo anterior. Revisa y guarda.", "info")
+
+
+# --- Calificaciones de Impacto Arena (listado maestro) -------------------------------------------------
+
+SCORES_VIEW, SCORES_ADJUST = "arena_scores.view", "arena_scores.adjust"
+REASON_LABELS = {"sin_datos": "Sin datos en el periodo", "sin_esquema": "El área no tiene ponderación en el esquema",
+                 "sin_area": "La persona no tiene área", "baja": "Persona dada de baja", "cambio_de_area": "Cambió de área"}
+
+
+def _can(user, key):
+    from apps.access import services as access
+
+    return access.has(user, key)
+
+
+def _scores_query(request):
+    from django.db.models import F, Q
+
+    from apps.arena_impact.models import ImpactResult
+
+    form = f.ScoresFilterForm(request.GET or None)
+    data = form.cleaned_data if form.is_bound and form.is_valid() else {}
+    period = data.get("period") or _default_period()
+    qs = ImpactResult.objects.filter(period=period).select_related("user", "department").order_by("user__full_name")
+    if data.get("department"):
+        qs = qs.filter(department=data["department"])
+    state = data.get("state")
+    if state == "pending":
+        qs = (qs.exclude(status="LEGACY").filter(final_score__isnull=False)
+              .filter(Q(published_score__isnull=True) | ~Q(published_score=F("final_score"))))
+    elif state:
+        qs = qs.filter(status=state)
+    for token in (data.get("q") or "").split():
+        qs = qs.filter(Q(user__full_name__icontains=token) | Q(user__email__icontains=token))
+    return form, period, qs
+
+
+@login_required
+@requires(SCORES_VIEW)
+def scores(request):
+    from django.db.models import Count
+
+    from apps.arena_impact.models import ImpactResult
+
+    form, period, qs = _scores_query(request)
+    rows = list(qs)
+    for r in rows:
+        r.delta = (r.final_score - r.calculated) if (r.final_score is not None and r.calculated is not None) else None
+    summary = dict(ImpactResult.objects.filter(period=period).values_list("status").annotate(n=Count("id")))
+    ctx = {"page_title": "Calificaciones de Impacto Arena", "form": form, "period": period, "rows": rows,
+           "summary": summary, "query": request.GET.urlencode(),
+           "can_adjust": _can(request.user, SCORES_ADJUST),
+           "readonly": period is not None and period.status == "CERRADO"}
+    template = "arena_impact/_scores_table.html" if is_partial_request(request) else "arena_impact/scores.html"
+    return render(request, template, ctx)
+
+
+def _detail_context(request, result, form=None):
+    reasons = [REASON_LABELS.get(r, r) for r in result.review_reasons or []]
+    return {"r": result, "meetings": result.breakdown.get("meetings", []), "reasons": reasons,
+            "adjustments": result.adjustments.select_related("actor"), "form": form or f.AdjustForm(),
+            "can_adjust": _can(request.user, SCORES_ADJUST) and result.status != "LEGACY"}
+
+
+def _result_or_404(pk):
+    from apps.arena_impact.models import ImpactResult
+
+    return get_object_or_404(ImpactResult.objects.select_related("user", "department", "period"), pk=pk)
+
+
+@login_required
+@requires(SCORES_VIEW)
+def score_detail(request, pk):
+    return render(request, "arena_impact/_score_drawer.html", _detail_context(request, _result_or_404(pk)))
+
+
+@login_required
+@require_POST
+@requires(SCORES_ADJUST)
+def score_adjust(request, pk):
+    from apps.core.services import arena_impact_scheme as sch
+
+    result = _result_or_404(pk)
+    form = f.AdjustForm(request.POST)
+    if form.is_valid():
+        try:
+            sch.add_adjustment(result, mode=form.cleaned_data["mode"], value=form.cleaned_data["value"],
+                               reason=form.cleaned_data["reason"], actor=request.user)
+        except sch.SchemeError as exc:
+            form.add_error(None, " ".join(exc.messages))
+        else:
+            result = _result_or_404(pk)
+            resp = render(request, "arena_impact/_score_drawer.html", _detail_context(request, result))
+            return _toast(resp, "Ajuste guardado.", "success", **{"scores-changed": True})
+    return render(request, "arena_impact/_score_drawer.html", _detail_context(request, result, form))
+
+
+@login_required
+@require_POST
+@requires(SCORES_ADJUST)
+def score_reviewed(request, pk):
+    from apps.core.services import arena_impact_scheme as sch
+
+    result = _result_or_404(pk)
+    sch.mark_reviewed(result, actor=request.user)
+    resp = render(request, "arena_impact/_score_drawer.html", _detail_context(request, _result_or_404(pk)))
+    return _toast(resp, "Marcada como revisada.", "success", **{"scores-changed": True})
+
+
+@login_required
+@requires(SCORES_ADJUST)
+def scores_publish(request):
+    from apps.core.services import arena_impact_scheme as sch
+
+    period = get_object_or_404(EvaluationPeriod, pk=request.GET.get("period") or request.POST.get("period") or 0)
+    form = f.PublishForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            out = sch.publish(period, actor=request.user, include_review=form.cleaned_data["include_review"],
+                              reason=form.cleaned_data["reason"])
+        except sch.SchemeError as exc:
+            form.add_error(None, " ".join(exc.messages))
+        else:
+            msg = f"Publicaste {out['published']} calificación(es)"
+            if out["skipped"]:
+                msg += f"; {out['skipped']} quedaron en «Revisar» sin publicar"
+            if out["failed"]:
+                msg += f"; {len(out['failed'])} fallaron"
+            resp = HttpResponse("")
+            resp["HX-Reswap"] = "none"
+            return _toast(resp, msg + ".", "warning" if out["failed"] else "success",
+                          **{"scores-changed": True, "close-publish-modal": True})
+    rows = sch.publish_preview(period)
+    return render(request, "arena_impact/_publish_modal_body.html", {
+        "period": period, "rows": rows, "form": form,
+        "n_review": sum(1 for x in rows if x["needs_review"]), "n_ready": sum(1 for x in rows if not x["needs_review"])})
+
+
+@login_required
+@requires(SCORES_VIEW)
+def scores_export(request):
+    import csv
+    import io
+
+    _form, period, qs = _scores_query(request)
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["Persona", "Área", "Calculada", "Final", "Publicada", "Estado", "Motivos de revisión"])
+    for r in qs:
+        w.writerow([r.user.full_name, r.department.name if r.department else "", r.calculated or "", r.final_score or "",
+                    r.published_score or "", r.get_status_display(), "; ".join(REASON_LABELS.get(x, x) for x in r.review_reasons)])
+    resp = HttpResponse("﻿" + buf.getvalue(), content_type="text/csv; charset=utf-8")
+    resp["Content-Disposition"] = f'attachment; filename="impacto_arena_{period.name if period else "periodo"}.csv"'
+    return resp

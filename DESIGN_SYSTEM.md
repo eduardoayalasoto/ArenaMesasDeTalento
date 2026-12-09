@@ -105,6 +105,34 @@ fase 2: `_button`, `_icon_button`, `_form_field`, `_modal`, `_confirm`, `_table`
 `_breadcrumb`, `_empty_state`, `_toast_container`, `_spinner`, `_avatar`, más `_tabs`, `_stat`,
 `_page_header`, `_filters`, `_star_rating`). Antes de escribir markup, busca el componente.
 
+**Barras de filtros y encabezados con controles (regla dura, 2026-12-08)**: los `select`/`input` de una
+barra de filtros o encabezado **nunca** van en `flex-wrap` con `min-w-*`/`flex-1` (se encimaban y cortaban
+el texto con la flecha). Usa una **cuadrícula** (`grid gap-3 sm:grid-cols-2 lg:grid-cols-4`, con
+`[&_select]:w-full [&_input]:w-full`) y que **cada control llene el ancho de su celda**. Distribuye de forma
+balanceada: las filas deben quedar completas (la suma de `col-span` es múltiplo de las columnas; nada de
+una última fila con un solo campo suelto) y el control de texto largo (p. ej. nombre de reunión) toma
+`col-span-2`. Un `select` debe mostrar completo su valor más largo: si no cabe, amplía su celda. Antes de
+dar por buena una pantalla con filtros, mídela en el navegador a 1280 y a 768 px de ancho y confirma que
+ningún texto queda cortado por la flecha ni los controles se traslapan.
+
+### Estándar de listas, filtros y campos (regla dura, 2026-12-08)
+Antes de escribir CUALQUIER lista, filtro o campo, usa estos componentes; inventar markup propio = NO CUMPLE.
+
+| Necesidad | Componente (único permitido) |
+|---|---|
+| Barra de filtros de una lista | `{% filter_bar url=… target="#id" %}…{% endfilter_bar %}` (`{% load filter_tags %}`): cuadrícula 4 col (3 con `cols=3`), controles a ancho completo de su celda, filtrado EN VIVO por htmx GET (`hx-get` + `hx-select` + `hx-push-url`), **sin botón «Filtrar»** y sin POST. «Limpiar filtros» solo si hay filtros activos (`clear_url`). |
+| Buscar personas, cursos o cualquier texto | `components/_search_input.html` (daisyUI `label.input` con la lupa DENTRO de la caja). Nunca `relative` + `pl-9` ni `absolute` a mano: el texto debe empezar en el mismo punto que en los `select` vecinos. Placeholder «Buscar persona…» / «Buscar curso…». |
+| Filtrar por área, estado, año, tipo, persona | `components/_select_filter.html` (`name`, `all_label` «Todas las áreas», `options` como (valor, texto), `selected`). Sin viñetas, sin padding extra, `w-full` en su celda; nunca `w-auto` ni `w-full w-auto`. |
+| Lista de personas / registros | **Tabla** (`table`, encabezado `bg-base-200/50`, filas `hover`), columna «Persona» con foto (`img` 36 px redonda o `_avatar.html`) + nombre, columna final «Acciones» con `_row_action.html` (solo ícono con tooltip). **Prohibido** tarjetas/cards para listar personas o registros; las cards son solo para catálogos de contenido (cursos) y KPIs. |
+| Paginación | `components/_pagination.html`: htmx GET (`hx-get` + `hx-select` + `hx-push-url`), sin POST ni recarga completa; muestra «Página X de Y · N en total». |
+| Acciones de página (exportar, historial, ajustes) | Botones `btn-sm` alineados a la derecha sobre la barra de filtros: máximo 1 primario por pantalla (`_create_button.html` para «+ Nuevo …»), el resto `btn-ghost`/`btn-outline`. Nunca mezclar tamaños ni dejar botones sueltos a la izquierda. |
+| Alternar vistas (Solicitudes / Planes) | `tabs` (`tabs-box` solo si son 2-3 y de nivel inferior) alineados con el contenido, nunca flotando solos. |
+
+Reglas generales de campo: todo `select`/`input` de filtro ocupa el ancho de su celda; el texto del control empieza igual en todos;
+las etiquetas visibles solo en formularios (`_form_field.html`), en filtros se usa `aria-label`; sin íconos decorativos
+dentro de `select`. Las pantallas nuevas con filtros se verifican a 1280 y 768 px (ningún texto cortado ni controles
+traslapados, todos los controles con el mismo alto y alineados a la misma cuadrícula).
+
 **Callouts / avisos en línea (2026-11-02)**: todo aviso lleva **ícono Lucide según su tono** y se
 escribe con el tag `{% load callout_tags %}{% callout "tono" [title=…] [icon=…] [cls=…] %}…{% endcallout %}`
 (markup único en `components/_callout.html`; `partials/info_panel.html` delega en él). Íconos por

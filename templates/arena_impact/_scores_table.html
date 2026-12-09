@@ -1,0 +1,53 @@
+{% load callout_tags %}
+<div id="scores-table">
+  {% if readonly %}{% callout "info" icon="lock" cls="mb-3" %}Periodo cerrado: ajustar o publicar requiere el permiso de corrección y un motivo.{% endcallout %}{% endif %}
+  <p class="text-base-content/75 mb-2">
+    {{ rows|length }} persona(s) ·
+    {{ summary.OK|default:0 }} listas · {{ summary.REVIEW|default:0 }} por revisar · {{ summary.NO_DATA|default:0 }} sin datos
+  </p>
+  <div class="bg-base-100 border border-base-300 rounded-2xl shadow-sm overflow-x-auto">
+    <table class="table">
+      <thead class="bg-base-200/50 text-base-content/75 text-left">
+        <tr>
+          <th class="px-4 py-3 font-medium">Persona</th>
+          <th class="px-4 py-3 font-medium hidden md:table-cell">Área</th>
+          <th class="px-4 py-3 font-medium text-right">Calculada</th>
+          <th class="px-4 py-3 font-medium text-right">Ajuste</th>
+          <th class="px-4 py-3 font-medium text-right">Final</th>
+          <th class="px-4 py-3 font-medium text-right">Publicada</th>
+          <th class="px-4 py-3 font-medium">Estado</th>
+          <th class="px-4 py-3 font-medium text-right">Acciones</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-base-200">
+        {% for r in rows %}
+          <tr class="hover:bg-base-200/50 transition-colors">
+            <td class="px-4 py-2.5 font-medium text-base-content">{{ r.user.full_name }}</td>
+            <td class="px-4 py-2.5 hidden md:table-cell text-base-content/75">{{ r.department.name|default:"—" }}</td>
+            <td class="px-4 py-2.5 text-right">{{ r.calculated|default_if_none:"—" }}</td>
+            <td class="px-4 py-2.5 text-right">{% if r.delta %}{% if r.delta > 0 %}+{% endif %}{{ r.delta }}{% else %}—{% endif %}</td>
+            <td class="px-4 py-2.5 text-right font-semibold">{{ r.final_score|default_if_none:"—" }}</td>
+            <td class="px-4 py-2.5 text-right">
+              {{ r.published_score|default_if_none:"—" }}
+              {% if r.stale %}<span class="badge badge-soft badge-warning whitespace-nowrap">Desactualizada</span>{% endif %}
+            </td>
+            <td class="px-4 py-2.5 whitespace-nowrap">
+              {% if r.status == "OK" %}<span class="badge badge-soft badge-success whitespace-nowrap">Listo</span>
+              {% elif r.status == "REVIEW" %}<span class="badge badge-soft badge-warning whitespace-nowrap">Revisar</span>
+              {% elif r.status == "LEGACY" %}<span class="badge badge-soft whitespace-nowrap">Histórico</span>
+              {% else %}<span class="badge badge-soft whitespace-nowrap">Sin datos</span>{% endif %}
+            </td>
+            <td class="px-4 py-2.5">
+              <div class="flex items-center justify-end">
+                {% url 'arena_impact:score_detail' r.pk as detail_url %}
+                {% include "components/_row_action.html" with kind="edit" label="Ver y editar" hx_get=detail_url hx_target="#score-drawer-body" hx_swap="innerHTML" extra_attrs='hx-on::before-request="window.openScoreDrawer()"' %}
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8">{% include "components/_empty_state.html" with icon="search-x" message="No hay calificaciones con estos filtros. Si el periodo es nuevo, carga la asistencia y define el esquema." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

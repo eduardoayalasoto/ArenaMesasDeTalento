@@ -611,7 +611,10 @@ def catalog_list(request):
     return render(request, "learning/catalog_list.html", _base_ctx(
         request, "catalog", page_title="Catálogo · Arena Learn", courses=courses, f=f,
         plan_areas=flow.course_plan_areas(courses),
-        areas=Area.objects.filter(is_active=True), kinds=CourseKind.choices, focuses=Focus.choices,
+        area_options=[(a.pk, a.name) for a in Area.objects.filter(is_active=True)],
+        kinds=CourseKind.choices, focuses=Focus.choices,
+        clear_url=reverse("learning:catalog_list") if (f or tag_ids) else "",
+        create_url=reverse("learning:catalog_create"),
         tag_chips=_tag_chips(request, Tag.objects.filter(is_active=True, courses__isnull=False).distinct(), tag_ids),
         filtered=bool(f or tag_ids), show_archived=show_archived,
         can_manage_tags=access.has(request.user, "learn.tags.manage"),
@@ -724,9 +727,12 @@ def people_list(request):
     if area:
         people = people.filter(area_id=area)
     page = Paginator(people, 30).get_page(request.GET.get("page"))
+    from urllib.parse import urlencode
+
     return render(request, "learning/people_list.html", _base_ctx(
         request, "people", page_title="Personas · Arena Learn", page=page, q=q, area=area,
-        areas=Area.objects.filter(is_active=True),
+        qs=urlencode({k: v for k, v in (("q", q), ("area", area)) if v}),
+        area_options=[(a.pk, a.name) for a in Area.objects.filter(is_active=True)],
     ))
 
 
@@ -787,8 +793,10 @@ def tracking(request):
     data = flow.dashboard_rows(filters)
     return render(request, "learning/tracking.html", _base_ctx(
         request, "tracking", page_title="Seguimiento · Arena Learn", data=data, f=raw,
-        areas=Area.objects.filter(is_active=True),
-        people=User.objects.filter(course_requests__isnull=False).distinct().order_by("full_name"),
+        area_options=[(a.pk, a.name) for a in Area.objects.filter(is_active=True)],
+        people_options=[(u.pk, u.full_name) for u in User.objects.filter(course_requests__isnull=False).distinct().order_by("full_name")],
+        year_options=[(y, y) for y in range(datetime.now().year, datetime.now().year - 4, -1)],
+        clear_url=reverse("learning:tracking") if raw else "",
         statuses=[s for s in CourseRequest.Status.choices if s[0] != CourseRequest.Status.BORRADOR],
         years=range(datetime.now().year, datetime.now().year - 4, -1),
         export_query=request.GET.urlencode(),

@@ -82,6 +82,9 @@ CUMPLE/NO CUMPLE), `django-backend-engineer.md` (backend); skills `daisyui`, `de
 - **Categorías de pregunta** = solo las 4 familias de la matriz (Persona, Proyecto, Cliente, Metodología y técnica) +
   «General»; `consolidate_categories` reclasifica por el título de la competencia. **Ponderación de pilares**: el catálogo
   siempre se edita; `FinalScore` guarda la ponderación aplicada y los periodos cerrados la conservan.
+- **Listas, filtros y campos (regla dura):** `{% filter_bar %}` + `_search_input` + `_select_filter` + `_pagination` (htmx GET en vivo,
+  sin botón «Filtrar» ni POST); listas de personas/registros = **tabla** con foto, nunca cards; acciones de página `btn-sm` a la
+  derecha, un solo primario. Detalle en `DESIGN_SYSTEM.md` §6 «Estándar de listas, filtros y campos». Mide a 1280 y 768 px.
 - **Seguridad HTTP:** `SecurityHeadersMiddleware` (CSP, Permissions-Policy, CORP) + HSTS 2 años, Referrer-Policy y
   X-Frame-Options en `settings`; la CSP conserva `unsafe-inline/unsafe-eval` por Alpine y `on*`/`hx-on` (para A+ estricta: build CSP de
   Alpine y nonces). **Editor de cuestionarios:** en modo automático (`ownership_weights.is_automatic`) editar preguntas recalcula el

@@ -1,0 +1,22 @@
+{% comment %}
+Paginación estándar por htmx GET (sin POST ni recarga completa; la URL se actualiza con hx-push-url).
+Props: page (Page de Django), url (ruta base), qs (querystring SIN `page`, p. ej. "q=luz&area=3"), target ("#id" del contenedor
+que se reemplaza), label (aria). El contenedor `target` debe ser el mismo que usa la barra de filtros.
+{% endcomment %}
+{% if page.has_other_pages %}
+  <nav class="mt-4 flex items-center justify-between gap-3" aria-label="{{ label|default:'Paginación' }}">
+    <p class="text-base text-base-content/75">Página {{ page.number }} de {{ page.paginator.num_pages }} · {{ page.paginator.count }} en total</p>
+    <div class="join">
+      {% if page.has_previous %}
+        <button type="button" class="btn btn-sm join-item" aria-label="Página anterior"
+                hx-get="{{ url }}?{% if qs %}{{ qs }}&{% endif %}page={{ page.previous_page_number }}" hx-target="{{ target }}" hx-select="{{ target }}" hx-swap="outerHTML" hx-push-url="true">
+          <i data-lucide="chevron-left" class="w-4 h-4" aria-hidden="true"></i></button>
+      {% else %}<button type="button" class="btn btn-sm join-item" disabled aria-label="Página anterior"><i data-lucide="chevron-left" class="w-4 h-4" aria-hidden="true"></i></button>{% endif %}
+      {% if page.has_next %}
+        <button type="button" class="btn btn-sm join-item" aria-label="Página siguiente"
+                hx-get="{{ url }}?{% if qs %}{{ qs }}&{% endif %}page={{ page.next_page_number }}" hx-target="{{ target }}" hx-select="{{ target }}" hx-swap="outerHTML" hx-push-url="true">
+          <i data-lucide="chevron-right" class="w-4 h-4" aria-hidden="true"></i></button>
+      {% else %}<button type="button" class="btn btn-sm join-item" disabled aria-label="Página siguiente"><i data-lucide="chevron-right" class="w-4 h-4" aria-hidden="true"></i></button>{% endif %}
+    </div>
+  </nav>
+{% endif %}

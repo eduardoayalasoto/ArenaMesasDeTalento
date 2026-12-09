@@ -1,0 +1,12 @@
+{% comment %}
+Barra de filtros estándar (ver apps/core/templatetags/filter_tags.py). NO se usa directo: `{% filter_bar %}`.
+Reglas (DESIGN_SYSTEM.md §6): cuadrícula, controles a ancho completo de su celda, filtrado en vivo por htmx GET
+(sin botón «Filtrar»), `hx-push-url` para URL compartible, texto del control alineado igual en todos (sin padding extra).
+{% endcomment %}
+<form id="filter-form" method="get" action="{{ url }}" class="relative bg-base-100 border border-base-300 rounded-2xl shadow-sm p-4 mb-4 grid gap-3 sm:grid-cols-2 {% if cols == 3 %}lg:grid-cols-3{% else %}lg:grid-cols-4{% endif %} [&_select]:w-full [&_label.input]:w-full [&_input]:min-w-0"
+      hx-get="{{ url }}" hx-target="{{ target }}" hx-select="{{ target }}" hx-swap="outerHTML" hx-push-url="true" hx-sync="this:replace"
+      hx-trigger="change, input delay:350ms from:input[type=search]" hx-indicator="#filter-spinner">
+  {{ body }}
+  <span id="filter-spinner" class="htmx-indicator absolute right-3 top-3" aria-hidden="true"><span class="loading loading-spinner loading-sm text-base-content/75"></span></span>
+  {% if clear_url %}<a href="{{ clear_url }}" class="btn btn-ghost btn-sm justify-self-start">Limpiar filtros</a>{% endif %}
+</form>

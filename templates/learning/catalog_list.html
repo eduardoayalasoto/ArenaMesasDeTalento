@@ -3,28 +3,24 @@
 {% block content %}
 {% include "learning/_subnav.html" %}
 
-<div class="flex flex-wrap items-end justify-between gap-3 mb-3">
-  <form method="get" class="flex flex-wrap items-end gap-2">
-    {% for chip in tag_chips %}{% if chip.active %}<input type="hidden" name="etiqueta" value="{{ chip.tag.pk }}">{% endif %}{% endfor %}
-    <div class="relative">
-      <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/50 pointer-events-none" aria-hidden="true"></i>
-      <input type="search" name="q" value="{{ f.q }}" class="input pl-9 w-56" placeholder="Curso, proveedor o etiqueta…" aria-label="Buscar en el catálogo">
-    </div>
-    <select name="area" class="select w-auto" aria-label="Área"><option value="">Todas las áreas</option>{% for a in areas %}<option value="{{ a.pk }}" {% if f.area == a.pk|stringformat:"s" %}selected{% endif %}>{{ a.name }}</option>{% endfor %}</select>
-    <select name="kind" class="select w-auto" aria-label="Tipo de aprendizaje"><option value="">Todos los tipos</option>{% for v, l in kinds %}<option value="{{ v }}" {% if f.kind == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
-    <select name="focus" class="select w-auto" aria-label="Enfoque"><option value="">Todo enfoque</option>{% for v, l in focuses %}<option value="{{ v }}" {% if f.focus == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
-    <button type="submit" class="btn btn-outline btn-primary">Filtrar</button>
-    {% if filtered %}<a href="{% url 'learning:catalog_list' %}" class="btn btn-ghost">Limpiar</a>{% endif %}
-  </form>
-  {% if can_manage %}
-    <div class="flex flex-wrap gap-2">
-      {% if can_manage_tags %}<a href="{% url 'learning:tag_list' %}" class="btn btn-ghost"><i data-lucide="tags" class="w-4 h-4" aria-hidden="true"></i> Etiquetas</a>{% endif %}
-      <a href="?archivados={% if show_archived %}0{% else %}1{% endif %}" class="btn btn-ghost">{% if show_archived %}Ver activos{% else %}Ver archivados{% endif %}</a>
-      <a href="{% url 'learning:catalog_create' %}" class="btn btn-primary"><i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i> Nuevo curso</a>
-    </div>
-  {% endif %}
-</div>
+{% load filter_tags %}
+{% url 'learning:catalog_list' as list_url %}
+{% if can_manage %}
+  <div class="flex flex-wrap items-center justify-end gap-2 mb-3">
+    {% if can_manage_tags %}<a href="{% url 'learning:tag_list' %}" class="btn btn-ghost btn-sm"><i data-lucide="tags" class="w-4 h-4" aria-hidden="true"></i> Etiquetas</a>{% endif %}
+    <a href="?archivados={% if show_archived %}0{% else %}1{% endif %}" class="btn btn-ghost btn-sm">{% if show_archived %}Ver activos{% else %}Ver archivados{% endif %}</a>
+    {% include "components/_create_button.html" with label="Nuevo curso" href=create_url %}
+  </div>
+{% endif %}
+{% filter_bar url=list_url target="#catalog-results" clear_url=clear_url %}
+  {% for chip in tag_chips %}{% if chip.active %}<input type="hidden" name="etiqueta" value="{{ chip.tag.pk }}">{% endif %}{% endfor %}
+  {% include "components/_search_input.html" with name="q" value=f.q placeholder="Curso, proveedor o etiqueta…" %}
+  {% include "components/_select_filter.html" with name="area" all_label="Todas las áreas" options=area_options selected=f.area %}
+  {% include "components/_select_filter.html" with name="kind" all_label="Todos los tipos" options=kinds selected=f.kind %}
+  {% include "components/_select_filter.html" with name="focus" all_label="Todo enfoque" options=focuses selected=f.focus %}
+{% endfilter_bar %}
 
+<div id="catalog-results">
 {% if tag_chips %}
   <div class="flex flex-wrap items-center gap-1.5 mb-4" role="group" aria-label="Filtrar por etiqueta">
     <span class="text-base text-base-content/60 mr-1">Etiquetas:</span>
@@ -61,4 +57,5 @@
 {% else %}
   {% include "partials/empty_state.html" with icon="book" title="No hay cursos con esos filtros" message="Prueba con otros filtros o solicita un curso nuevo; si a ti te sirve, Talento puede sumarlo al catálogo." %}
 {% endif %}
+</div>
 {% endblock %}

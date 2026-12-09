@@ -208,3 +208,8 @@ una segunda opinión de auditoría sin ningún riesgo de edición.
 - Dar el visto bueno en modo evaluación sin haber verificado el render
   real cuando sea posible -- leer el código y asumir que se ve bien no
   cuenta como verificación.
+
+## Regla dura: listas, filtros y campos
+Usa SOLO `{% filter_bar %}`, `_search_input`, `_select_filter`, `_pagination` y tablas con `_row_action` (ver DESIGN_SYSTEM.md §6
+«Estándar de listas, filtros y campos»). Filtrado en vivo por htmx GET, sin «Filtrar» ni POST. Personas = tabla con foto, no cards.
+Mide a 1280 y 768 px antes de entregar.

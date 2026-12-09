@@ -1,0 +1,43 @@
+{% load core_extras %}
+<div id="people-results">
+  <div class="bg-base-100 border border-base-300 rounded-2xl shadow-sm overflow-x-auto">
+    <table class="table">
+      <thead class="bg-base-200/50 text-base-content/75 text-left">
+        <tr>
+          <th class="px-4 py-3 font-medium">Persona</th>
+          <th class="px-4 py-3 font-medium hidden md:table-cell">Área y posición</th>
+          <th class="px-4 py-3 font-medium text-right">Cursos completados</th>
+          <th class="px-4 py-3 font-medium text-right">Acciones</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-base-200">
+        {% for p in page %}
+          <tr class="hover:bg-base-200/50 transition-colors">
+            <td class="px-4 py-2.5">
+              <div class="flex items-center gap-3">
+                {% if p.photo_mime %}
+                  <img src="{% url 'accounts:user_photo' p.pk %}?mini=1" alt="Foto de {{ p.full_name }}" class="w-9 h-9 rounded-full object-cover ring-1 ring-base-300 shrink-0" loading="lazy">
+                {% else %}
+                  {% include "components/_avatar.html" with name=p.full_name size=36 %}
+                {% endif %}
+                <span class="font-medium text-base-content">{{ p.full_name }}</span>
+              </div>
+            </td>
+            <td class="px-4 py-2.5 hidden md:table-cell text-base-content/75">{{ p.area.full_name|default:"Sin área" }}{% if p.level %} · {{ p|puesto }}{% endif %}</td>
+            <td class="px-4 py-2.5 text-right tabular-nums">{{ p.courses_done }}</td>
+            <td class="px-4 py-2.5">
+              <div class="flex items-center justify-end">
+                {% url 'learning:person_profile' p.pk as profile_url %}
+                {% include "components/_row_action.html" with kind="view" label="Ver perfil" href=profile_url %}
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">{% include "components/_empty_state.html" with icon="search-x" message="No encontramos a nadie con esa búsqueda." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% url 'learning:people_list' as list_url %}
+  {% include "components/_pagination.html" with page=page url=list_url qs=qs target="#people-results" label="Paginación de personas" %}
+</div>

@@ -18,7 +18,8 @@ REMINDER = (
     "3) Menu = apps/core/navigation.py (nunca condiciones de menu en plantillas); permisos con request.user|can:'clave' (spec 005).\n"
     "4) Iconos solo con window.renderIcons(); sin style= inline, emojis ni confirm()/alert().\n"
     "5) CRUD: acciones de fila Ver/Editar/Eliminar = solo icono con tooltip, mismo tamano (components/_row_action.html, _confirm.html); crear = '+ Nuevo ...' (components/_create_button.html).\n"
-    "6) Si tocas navbar, layout o cards, invoca los skills daisyui y frontend-design; corre build_css.ps1 tras cambiar clases."
+    "6) LISTAS/FILTROS/CAMPOS (DESIGN_SYSTEM.md §6 'Estandar de listas, filtros y campos'): usa {% filter_bar %} + components/_search_input.html + _select_filter.html + _pagination.html (htmx GET en vivo; SIN boton Filtrar ni POST). Personas/registros = TABLA con foto y _row_action (NUNCA cards). Acciones de pagina btn-sm a la derecha, un solo primario. PROHIBIDO flex-wrap con min-w/flex-1, w-auto en selects, relative+pl-9 para buscadores. Mide a 1280 y 768 px.\n"
+    "7) Si tocas navbar, layout o cards, invoca los skills daisyui y frontend-design; corre build_css.ps1 tras cambiar clases."
 )
 
 # Rutas (relativas a la raiz del repo) que disparan el recordatorio.
