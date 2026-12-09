@@ -149,7 +149,7 @@ class UserAdminForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ["full_name", "email", "area", "level", "role", "direct_lead", "is_lead_flag", "is_director_flag",
-                  "is_active", "inactive_since"]
+                  "is_active", "hire_date", "inactive_since"]
         labels = {
             "full_name": "Nombre completo",
             "email": "Correo electrónico",
@@ -160,6 +160,7 @@ class UserAdminForm(forms.ModelForm):
             "is_lead_flag": "Lead / Gerente",
             "is_director_flag": "Director",
             "is_active": "Cuenta activa (puede ingresar)",
+            "hire_date": "Fecha de ingreso",
             "inactive_since": "Fecha de baja",
         }
         widgets = {
@@ -172,6 +173,7 @@ class UserAdminForm(forms.ModelForm):
             "is_lead_flag": forms.CheckboxInput(attrs={"class": "checkbox"}),
             "is_director_flag": forms.CheckboxInput(attrs={"class": "checkbox"}),
             "is_active": forms.CheckboxInput(attrs={"class": "checkbox"}),
+            "hire_date": forms.DateInput(attrs={"class": _INPUT, "type": "date"}, format="%Y-%m-%d"),
             "inactive_since": forms.DateInput(attrs={"class": _INPUT, "type": "date"}, format="%Y-%m-%d"),
         }
 

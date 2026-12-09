@@ -120,6 +120,10 @@ class User(AbstractUser):
         "fecha de baja", null=True, blank=True,
         help_text="Desde cuándo ya no está en la plantilla. Antes de esa fecha cuenta en la asistencia; después ya no se le espera.",
     )
+    hire_date = models.DateField(
+        "fecha de ingreso", null=True, blank=True,
+        help_text="Cuándo entró a la empresa. Antes de esa fecha no se le esperan juntas ni cuentan sus faltas en Impacto Arena.",
+    )
     date_joined = models.DateTimeField("fecha de alta", default=timezone.now)
 
     USERNAME_FIELD = "email"

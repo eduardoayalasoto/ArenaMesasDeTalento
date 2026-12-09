@@ -71,7 +71,10 @@ def expected_users(params, day: date | None = None):
     cond = Q(is_active=True)
     if day is not None:
         cond |= Q(inactive_since__gt=day)
-    return list(get_user_model().objects.filter(cond).exclude(id__in=excluded).order_by("full_name"))
+    qs = get_user_model().objects.filter(cond).exclude(id__in=excluded)
+    if day is not None:   # quien aún no había ingresado ese día no es esperado (sin fecha de ingreso: se espera siempre)
+        qs = qs.filter(Q(hire_date__isnull=True) | Q(hire_date__lte=day))
+    return list(qs.order_by("full_name"))
 
 
 # --- Una celda (§7.3) ------------------------------------------------------------------------

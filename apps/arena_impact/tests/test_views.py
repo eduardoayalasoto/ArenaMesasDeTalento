@@ -514,3 +514,14 @@ def test_baja_without_date_keeps_history_and_matrix_shows_it(client, series, nov
     client.force_login(_as("tali.t@arena-analytics.com", "talento", role="TALENTO"))
     page = client.get(reverse("arena_impact:matrix"), {"period": nov_period.pk}).content.decode()
     assert "Beto Prueba Dos" in page and "Baja" in page
+
+
+def test_hire_date_stops_expecting_before_joining(series, nov_period, people):
+    """Alguien que ingresa a mitad de semestre no genera faltas antes de su fecha de ingreso."""
+    ana = people["ana"]
+    ana.hire_date = date(2026, 11, 10)
+    ana.save(update_fields=["hire_date"])
+    params, _ = ap.current()
+    assert ana not in engine.expected_users(params, date(2026, 11, 6))
+    assert ana in engine.expected_users(params, date(2026, 11, 13))
+    assert ana in engine.expected_users(params)
