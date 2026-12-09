@@ -5,8 +5,8 @@
   <form method="post" action="{% url 'catalog:category_admin' %}">
     {% csrf_token %}
     <input type="hidden" name="category" :value="id">
-    <fieldset :disabled="mode === 'view'" class="grid gap-4 md:grid-cols-2">
-      <div class="md:col-span-2"><label class="fieldset-legend" for="cat-name">Nombre</label>
+    <fieldset :disabled="mode === 'view'" class="grid gap-4 grid-cols-1">
+      <div><label class="fieldset-legend" for="cat-name">Nombre</label>
         <input id="cat-name" name="name" maxlength="80" required class="input w-full" x-model="name" placeholder="Ej. Delivery al cliente"></div>
       <div><label class="fieldset-legend" for="cat-order">Orden</label>
         <input id="cat-order" name="order" type="number" min="0" max="999" class="input w-full" x-model="order"></div>

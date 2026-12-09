@@ -97,9 +97,8 @@
         <ul class="divide-y divide-base-200">
           {% for ev in evidences %}
             <li class="py-3 flex flex-wrap items-center gap-3" x-data="{ returning: false }">
-              <i data-lucide="{% if ev.is_image %}image{% else %}file-text{% endif %}" class="w-5 h-5 text-base-content/50"></i>
+              <div class="w-full sm:w-72 shrink-0">{% include "learning/_evidence_preview.html" %}</div>
               <div class="min-w-0 flex-1">
-                <a href="{% url 'learning:evidence_file' ev.pk %}" target="_blank" class="text-base font-medium text-primary hover:underline truncate block">{{ ev.filename }}</a>
                 <p class="text-base text-base-content/60">{{ ev.get_kind_display }}{% if ev.is_private %} · privado{% endif %} · {{ ev.size|filesizeformat }}</p>
                 {% if ev.validation_comment %}<p class="text-base text-warning mt-1">Talento: {{ ev.validation_comment }}</p>{% endif %}
               </div>

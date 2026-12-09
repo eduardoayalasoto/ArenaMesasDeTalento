@@ -291,6 +291,9 @@
 }
 
 @layer utilities {
+  /* El asterisco de obligatorio va PEGADO al texto de la etiqueta (daisyUI separa los hijos con justify-between). */
+  .fieldset-legend { justify-content: flex-start; gap: 0; }
+
   /* daisyUI define `.label` con `white-space: nowrap` (pensado para una
      etiqueta corta al lado de un input) -- un texto de ayuda largo
      (`components/_form_field.html`, `<p class="label">{{ help }}</p>`)

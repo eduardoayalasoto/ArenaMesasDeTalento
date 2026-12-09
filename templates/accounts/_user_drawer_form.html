@@ -1,6 +1,6 @@
 {# Cuerpo del drawer de Usuarios (htmx): alta y "ver y editar". Guardar responde con toast y refresca la lista. #}
-<div class="grid gap-8 lg:grid-cols-3">
-  <form class="lg:col-span-2" method="post"
+<div class="space-y-8">
+  <form method="post"
         hx-post="{% if target %}{% url 'accounts:user_edit' target.pk %}{% else %}{% url 'accounts:user_create' %}{% endif %}"
         hx-target="#user-drawer-body" hx-swap="innerHTML" hx-indicator="#user-save-spinner">
     {% csrf_token %}
@@ -13,13 +13,13 @@
     {% endif %}
 
     <h3 class="text-sm font-semibold uppercase tracking-wide text-base-content/60 mb-2">Datos de la persona</h3>
-    <div class="grid gap-x-4 md:grid-cols-2">
+    <div class="grid gap-x-4 grid-cols-1">
       {% include "components/_form_field.html" with field=form.full_name %}
       {% include "components/_form_field.html" with field=form.email %}
     </div>
 
     <h3 class="text-sm font-semibold uppercase tracking-wide text-base-content/60 mt-4 mb-2">Organización</h3>
-    <div class="grid gap-x-4 md:grid-cols-2">
+    <div class="grid gap-x-4 grid-cols-1">
       {% include "components/_form_field.html" with field=form.area %}
       {% include "components/_form_field.html" with field=form.level %}
       {% include "components/_form_field.html" with field=form.role help=form.role.help_text %}
@@ -29,7 +29,7 @@
     </div>
 
     <h3 class="text-sm font-semibold uppercase tracking-wide text-base-content/60 mt-4 mb-2">Acceso</h3>
-    <div class="grid gap-x-4 md:grid-cols-2">
+    <div class="grid gap-x-4 grid-cols-1">
       {% if form.profile %}{% include "components/_form_field.html" with field=form.profile help=form.profile.help_text %}{% endif %}
       {% include "components/_form_field.html" with field=form.is_active %}
       {% include "components/_form_field.html" with field=form.hire_date help=form.hire_date.help_text %}

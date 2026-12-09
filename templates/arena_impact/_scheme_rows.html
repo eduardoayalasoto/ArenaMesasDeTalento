@@ -1,0 +1,44 @@
+{# Índice de esquemas: una fila por periodo. Acciones: solo «Ver y editar» (no se elimina). #}
+<div id="scheme-results">
+  <div class="bg-base-100 border border-base-300 rounded-2xl shadow-sm overflow-x-auto">
+    <table class="table">
+      <thead class="bg-base-200/50 text-base-content/75 text-left">
+        <tr>
+          <th class="px-4 py-3 font-medium">Periodo</th>
+          <th class="px-4 py-3 font-medium">Estado del periodo</th>
+          <th class="px-4 py-3 font-medium">Esquema</th>
+          <th class="px-4 py-3 font-medium text-right">Reuniones con ponderación</th>
+          <th class="px-4 py-3 font-medium text-right">Áreas completas (100 %)</th>
+          <th class="px-4 py-3 font-medium hidden lg:table-cell">Nota</th>
+          <th class="px-4 py-3 font-medium hidden lg:table-cell">Actualizado</th>
+          <th class="px-4 py-3 font-medium text-right">Acciones</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-base-200">
+        {% for sc in rows %}
+          <tr class="hover:bg-base-200/50 transition-colors">
+            <td class="px-4 py-2.5 font-medium text-base-content">{{ sc.period.name }}</td>
+            <td class="px-4 py-2.5 whitespace-nowrap"><span class="badge badge-soft whitespace-nowrap">{{ sc.period.get_status_display }}</span></td>
+            <td class="px-4 py-2.5 whitespace-nowrap">
+              {% if sc.status == "FROZEN" %}<span class="badge badge-soft whitespace-nowrap"><i data-lucide="lock" class="w-3 h-3" aria-hidden="true"></i> Congelado</span>
+              {% elif sc.status == "ACTIVE" %}<span class="badge badge-soft badge-success whitespace-nowrap">Vigente</span>
+              {% else %}<span class="badge badge-soft badge-warning whitespace-nowrap">Borrador</span>{% endif %}
+            </td>
+            <td class="px-4 py-2.5 text-right tabular-nums">{{ sc.n_meetings }}</td>
+            <td class="px-4 py-2.5 text-right tabular-nums {% if sc.areas_complete != sc.areas_total %}text-error{% endif %}">{{ sc.areas_complete }} de {{ sc.areas_total }}</td>
+            <td class="px-4 py-2.5 hidden lg:table-cell text-base-content/75 max-w-xs truncate" title="{{ sc.note }}">{{ sc.note|default:"—" }}</td>
+            <td class="px-4 py-2.5 hidden lg:table-cell text-base-content/75 whitespace-nowrap">{{ sc.updated_at|date:"d M Y H:i" }}</td>
+            <td class="px-4 py-2.5">
+              <div class="flex items-center justify-end">
+                {% url 'arena_impact:scheme_edit' sc.pk as edit_url %}
+                {% include "components/_row_action.html" with kind="edit" label="Ver y editar" hx_get=edit_url hx_target="#scheme-drawer-body" hx_swap="innerHTML" extra_attrs='hx-on::before-request="window.openSchemeDrawer()"' %}
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8">{% include "components/_empty_state.html" with icon="sliders-horizontal" message="Todavía no hay esquemas. Crea el del periodo vigente con «Nuevo esquema»." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

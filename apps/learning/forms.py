@@ -211,8 +211,8 @@ class ReviewForm(forms.ModelForm):
             "opinion": forms.Textarea(attrs={**TEXTAREA, "placeholder": "¿Qué te pareció el curso?"}),
             "recommends": forms.RadioSelect,
             "recommend_why": forms.Textarea(attrs=TEXTAREA),
-            "audience_areas": forms.CheckboxSelectMultiple,
-            "audience_levels": forms.CheckboxSelectMultiple,
+            "audience_areas": forms.CheckboxSelectMultiple(attrs={"class": "checkbox checkbox-sm"}),
+            "audience_levels": forms.CheckboxSelectMultiple(attrs={"class": "checkbox checkbox-sm"}),
             "audience_notes": forms.Textarea(attrs={**TEXTAREA, "rows": 2,
                                                    "placeholder": "p. ej. quien empiece con Spark"}),
             "learnings": forms.Textarea(attrs={**TEXTAREA, "rows": 4,
@@ -229,6 +229,16 @@ class ReviewForm(forms.ModelForm):
         self.fields["audience_levels"].queryset = SeniorityLevel.objects.all()
         self.fields["audience_areas"].required = False
         self.fields["audience_levels"].required = False
+
+    def audience_area_groups(self):
+        """Posiciones agrupadas por Área (departamento): [(nombre del área, [casillas])], ordenadas."""
+        groups: dict[str, list] = {}
+        for cb in self["audience_areas"]:
+            instance = cb.data["value"].instance
+            dept = instance.department.name if instance.department_id else "Sin área"
+            cb.short_label = instance.name
+            groups.setdefault(dept, []).append(cb)
+        return sorted(groups.items())
 
     def service_data(self) -> dict:
         return dict(self.cleaned_data)

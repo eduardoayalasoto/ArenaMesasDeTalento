@@ -9,26 +9,22 @@
     {% include "components/_create_button.html" with label=new_label hx_get=create_url hx_target="#org-drawer-body" hx_swap="innerHTML" extra_attrs='hx-on::before-request="window.openOrgDrawer()"' %}
   </div>
 
-  <form id="org-filters" method="get" action="{{ list_url }}" class="mb-4 flex flex-wrap items-center gap-2"
+  <form id="org-filters" method="get" action="{{ list_url }}" class="relative bg-base-100 border border-base-300 rounded-2xl shadow-sm p-4 mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 [&_select]:w-full [&_label.input]:w-full [&_input]:min-w-0"
         hx-get="{{ list_url }}" hx-target="#org-results" hx-swap="innerHTML" hx-push-url="true"
         hx-trigger="input changed delay:300ms, change, submit" hx-sync="this:replace" hx-indicator="#org-spinner">
-    <div class="relative w-full sm:w-80">
-      <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/50 pointer-events-none" aria-hidden="true"></i>
-      <input type="search" name="q" value="{{ q }}" class="input w-full pl-9" autocomplete="off"
-             placeholder="{{ placeholder }}" aria-label="Buscar">
-    </div>
+    {% include "components/_search_input.html" with name="q" value=q placeholder=placeholder label="Buscar" %}
     {% for s in selects %}
-      <select name="{{ s.name }}" class="select w-full sm:w-52" aria-label="{{ s.label }}">
+      <select name="{{ s.name }}" class="select w-full" aria-label="{{ s.label }}">
         <option value="">{{ s.label }}</option>
         {% for value, label in s.options %}<option value="{{ value }}" {% if s.current == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
       </select>
     {% endfor %}
     {% if states %}
-      <select name="state" class="select w-full sm:w-44" aria-label="Filtrar por estado">
+      <select name="state" class="select w-full" aria-label="Filtrar por estado">
         {% for value, label in states %}<option value="{{ value }}" {% if state == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
       </select>
     {% endif %}
-    <span id="org-spinner" class="htmx-indicator" aria-hidden="true"><span class="loading loading-spinner loading-sm text-base-content/50"></span></span>
+    <span id="org-spinner" class="htmx-indicator absolute right-3 top-3" aria-hidden="true"><span class="loading loading-spinner loading-sm text-base-content/50"></span></span>
   </form>
 
   {# Refresca la lista (con los filtros vigentes) tras guardar en el drawer. #}
@@ -38,7 +34,7 @@
 
   <div id="org-results">{% include "catalog/_org_results.html" %}</div>
 
-  {% include "components/_drawer.html" with id="org-drawer" title=page_title open_event="open-org-drawer" close_event="close-org-drawer" body_id="org-drawer-body" width_class="w-3/4 max-w-none" %}
+  {% include "components/_drawer.html" with id="org-drawer" title=page_title open_event="open-org-drawer" close_event="close-org-drawer" body_id="org-drawer-body" %}
 {% endblock %}
 
 {% block extra_scripts %}

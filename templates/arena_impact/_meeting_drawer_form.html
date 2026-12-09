@@ -1,6 +1,6 @@
 {# Cuerpo del drawer de una reunión (htmx): alta y «Ver y editar». Recurrente/evento se alterna con Alpine local. #}
-<div class="grid gap-8 lg:grid-cols-3">
-  <form class="lg:col-span-2" method="post" hx-post="{{ post_url }}" hx-target="#meeting-drawer-body" hx-swap="innerHTML"
+<div class="space-y-8">
+  <form method="post" hx-post="{{ post_url }}" hx-target="#meeting-drawer-body" hx-swap="innerHTML"
         hx-indicator="#meeting-save-spinner" hx-disabled-elt="find button[type=submit]"
         x-data="{ kind: '{{ form.kind.value|default:'SERIES' }}' }">
     {% csrf_token %}
@@ -9,7 +9,7 @@
       <div class="alert alert-error mb-4 text-base" role="alert">{{ form.non_field_errors|join:" " }}</div>
     {% endif %}
 
-    <div class="grid gap-x-4 md:grid-cols-2">
+    <div class="grid gap-x-4 grid-cols-1">
       {% include "components/_form_field.html" with field=form.name %}
       {% include "components/_form_field.html" with field=form.kind %}
       {% include "components/_form_field.html" with field=form.attendance_chat %}
@@ -26,7 +26,7 @@
         </div>
         {% for e in form.weekdays.errors %}<p class="label text-error" role="alert">{{ e }}</p>{% endfor %}
       </fieldset>
-      <div class="grid gap-x-4 md:grid-cols-2">
+      <div class="grid gap-x-4 grid-cols-1">
         {% include "components/_form_field.html" with field=form.start_time %}
         {% include "components/_form_field.html" with field=form.end_time %}
       </div>
@@ -38,7 +38,7 @@
 
     <h3 class="mt-6 mb-1 text-sm font-semibold uppercase tracking-wide text-base-content/75">Reglas de esta reunión</h3>
     <p class="text-base text-base-content/75 mb-3">Lo que dejes vacío usa la regla global de Configuración.</p>
-    <div class="grid gap-x-4 md:grid-cols-2">
+    <div class="grid gap-x-4 grid-cols-1">
       {% include "components/_form_field.html" with field=form.present_threshold_pct help=form.present_threshold_pct.help_text %}
       {% include "components/_form_field.html" with field=form.absent_threshold_pct %}
       {% include "components/_form_field.html" with field=form.min_session_min %}

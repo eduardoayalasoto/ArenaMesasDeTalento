@@ -12,7 +12,7 @@
     {% if years|length > 1 %}
       <form method="get" class="flex items-center gap-2">
         <label class="sr-only" for="plan-year">Año</label>
-        <select id="plan-year" name="anio" class="select w-auto" onchange="this.form.submit()">{% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+        <select id="plan-year" name="anio" class="select w-32" onchange="this.form.submit()">{% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>
       </form>
     {% endif %}
     {% if is_me and area_plan %}<a href="{% url 'learning:plan_detail' area_plan.pk %}" class="btn btn-primary"><i data-lucide="map" class="w-4 h-4" aria-hidden="true"></i> Plan de mi área</a>{% elif is_me %}<a href="{% url 'learning:plan_list' %}" class="btn btn-primary"><i data-lucide="map" class="w-4 h-4" aria-hidden="true"></i> Ver planes</a>{% endif %}

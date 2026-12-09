@@ -1,42 +1,32 @@
 {% extends "base.html" %}
-{# Catálogo de reuniones y eventos de Impacto Arena (spec 013): búsqueda en vivo (htmx) y «Ver y editar» en drawer. #}
+{% load filter_tags %}
+{# Catálogo (CRUD) de reuniones y eventos de Impacto Arena: índice en tabla; crear y «Ver y editar» abren un drawer con todas las propiedades. #}
 {% block content %}
   <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
     <div class="max-w-3xl">
       <h2 class="text-xl font-semibold text-base-content">Reuniones y eventos</h2>
-      <p class="text-base-content/75">Cada reunión tiene su propio horario o fechas, permanencia mínima y bandas de calificación. Las ponderaciones de Impacto Arena se asignan en el Esquema.</p>
+      <p class="text-base-content/75">Catálogo de las reuniones que miden Impacto Arena: recurrentes (días y horario fijos) o eventos puntuales (fechas). Cada una tiene su horario, sus reglas de asistencia y sus bandas de calificación.</p>
     </div>
     {% url 'arena_impact:meeting_new' as new_url %}
     {% include "components/_create_button.html" with label="Nueva reunión" hx_get=new_url hx_target="#meeting-drawer-body" hx_swap="innerHTML" extra_attrs='hx-on::before-request="window.openMeetingDrawer()"' %}
   </div>
 
-  <form id="meeting-filters" method="get" action="{% url 'arena_impact:meetings' %}" class="mb-4 flex flex-wrap items-center gap-2"
-        hx-get="{% url 'arena_impact:meetings' %}" hx-target="#meeting-results" hx-swap="innerHTML" hx-push-url="true"
-        hx-trigger="input changed delay:300ms, change, submit" hx-sync="this:replace" hx-indicator="#meeting-spinner">
-    <div class="relative w-full sm:w-80">
-      <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/75 pointer-events-none" aria-hidden="true"></i>
-      <input type="search" name="q" value="{{ q }}" class="input w-full pl-9" autocomplete="off"
-             placeholder="Buscar por nombre, clave o chat…" aria-label="Buscar reuniones">
-    </div>
-    <select name="state" class="select w-full sm:w-44" aria-label="Filtrar por estado">
-      {% for value, label in states %}<option value="{{ value }}" {% if state == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
-    </select>
-    <span id="meeting-spinner" class="htmx-indicator" aria-hidden="true"><span class="loading loading-spinner loading-sm text-base-content/75"></span></span>
-  </form>
+  {% url 'arena_impact:meetings' as list_url %}
+  {% filter_bar url=list_url target="#meeting-results" cols=3 clear_url=clear_url %}
+    {% include "components/_search_input.html" with name="q" value=q placeholder="Buscar reunión…" %}
+    {% include "components/_select_filter.html" with name="state" all_label="Todos los estados" options=state_options selected=state %}
+  {% endfilter_bar %}
 
-  {# Refresca la lista (con los filtros vigentes) tras guardar en el drawer. #}
-  <div class="hidden" aria-hidden="true"
-       hx-get="{% url 'arena_impact:meetings' %}" hx-trigger="meetings-changed from:body" hx-include="#meeting-filters"
-       hx-target="#meeting-results" hx-swap="innerHTML"></div>
+  <div class="hidden" aria-hidden="true" hx-get="{{ list_url }}" hx-trigger="meetings-changed from:body" hx-include="#filter-form"
+       hx-target="#meeting-results" hx-select="#meeting-results" hx-swap="outerHTML"></div>
 
-  <div id="meeting-results">{% include "arena_impact/_meeting_rows.html" %}</div>
+  {% include "arena_impact/_meeting_rows.html" %}
 
-  {% include "components/_drawer.html" with id="meeting-drawer" title="Reunión" open_event="open-meeting-drawer" close_event="close-meeting-drawer" body_id="meeting-drawer-body" width_class="w-3/4 max-w-none" %}
+  {% include "components/_drawer.html" with id="meeting-drawer" title="Reunión" open_event="open-meeting-drawer" close_event="close-meeting-drawer" body_id="meeting-drawer-body" %}
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
-  // Abre el drawer con un spinner mientras htmx trae el formulario (evita ver el de la fila anterior).
   window.openMeetingDrawer = function () {
     document.getElementById("meeting-drawer-body").innerHTML =
       '<div class="flex items-center justify-center py-10 text-base-content/75"><span class="loading loading-spinner loading-md" role="status" aria-label="Cargando"></span></div>';

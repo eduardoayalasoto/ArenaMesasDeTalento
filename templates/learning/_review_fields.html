@@ -57,16 +57,23 @@
     {{ review_form.recommend_why }}
     {% for e in review_form.recommend_why.errors %}<p class="mt-1 text-base text-error">{{ e }}</p>{% endfor %}
   </div>
-  <div class="grid sm:grid-cols-2 gap-4">
-    <fieldset>
-      <legend class="fieldset-legend">¿A qué áreas se lo recomiendas?</legend>
-      <div class="flex flex-wrap gap-x-4 gap-y-2">{% for cb in review_form.audience_areas %}<label class="inline-flex items-center gap-1.5 text-base text-base-content/80">{{ cb.tag }} {{ cb.choice_label }}</label>{% endfor %}</div>
-    </fieldset>
-    <fieldset>
-      <legend class="fieldset-legend">¿A qué niveles?</legend>
-      <div class="flex flex-wrap gap-x-4 gap-y-2">{% for cb in review_form.audience_levels %}<label class="inline-flex items-center gap-1.5 text-base text-base-content/80">{{ cb.tag }} {{ cb.choice_label }}</label>{% endfor %}</div>
-    </fieldset>
-  </div>
+  <fieldset>
+    <legend class="fieldset-legend">¿A qué áreas se lo recomiendas?</legend>
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {% for dept, boxes in review_form.audience_area_groups %}
+        <div class="rounded-xl border border-base-300 p-3">
+          <p class="text-sm font-semibold uppercase tracking-wide text-base-content/75 mb-2">{{ dept }}</p>
+          <div class="flex flex-col gap-1.5">
+            {% for cb in boxes %}<label class="flex items-center gap-2 text-base text-base-content/80 cursor-pointer">{{ cb.tag }} <span>{{ cb.short_label }}</span></label>{% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend class="fieldset-legend">¿A qué niveles?</legend>
+    <div class="flex flex-wrap gap-x-6 gap-y-2">{% for cb in review_form.audience_levels %}<label class="flex items-center gap-2 text-base text-base-content/80 cursor-pointer">{{ cb.tag }} <span>{{ cb.choice_label }}</span></label>{% endfor %}</div>
+  </fieldset>
   <div>
     <label class="fieldset-legend" for="{{ review_form.audience_notes.id_for_label }}">¿A quién más se lo recomiendas?</label>
     {{ review_form.audience_notes }}

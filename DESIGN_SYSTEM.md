@@ -133,6 +133,31 @@ las etiquetas visibles solo en formularios (`_form_field.html`), en filtros se u
 dentro de `select`. Las pantallas nuevas con filtros se verifican a 1280 y 768 px (ningún texto cortado ni controles
 traslapados, todos los controles con el mismo alto y alineados a la misma cuadrícula).
 
+### Estándar de drawers (regla dura, 2026-12-08)
+- Todo drawer usa `components/_drawer.html` y mide **1/3 de la pantalla** (mínimo 26 rem; ancho completo en móvil). No se pasa
+  `width_class`; prohibido `w-3/4`, `w-2/3`, `max-w-xl` o anchos a mano. Única excepción: la matriz de ponderación del esquema
+  (`size="wide"`, 11/12) porque es una tabla de columnas.
+- Contenido del drawer: **UNA columna**, campos a ancho completo (`w-full`), etiqueta arriba, ayuda de una línea debajo.
+  Nada de `grid-cols-2/3` para campos ni de paneles laterales: lo secundario (historial, desglose) va **debajo** en la misma columna.
+- Orden: encabezado con título (lo pone el componente) → campos → bloque secundario → botones al final (`Guardar` primario,
+  `Cancelar` ghost). Un solo botón primario. Alta y edición abren el mismo drawer.
+- Filtros de índice: siempre `{% filter_bar %}` o su equivalente en cuadrícula con `_search_input` y `select w-full`; prohibido
+  `flex-wrap` con `sm:w-NN`, `w-auto` o `relative` + `pl-9`.
+
+### Formularios: obligatorios y validación antes del POST (regla dura, 2026-12-08)
+- El asterisco de obligatorio va **pegado al texto** de la etiqueta (`fieldset-legend` ya no separa los hijos); nunca flotando a la derecha.
+- Todo formulario con campos obligatorios lleva `data-validate novalidate`: `static/js/form_validate.js` revisa en pantalla ANTES de
+  enviar, no hace el POST si falta algo, marca el error debajo de cada campo (o del grupo de radios) y enfoca el primero.
+  El servidor revalida siempre y, si devuelve errores, la vista se desplaza al primero.
+
+### Edición en línea = guardado automático con htmx (regla dura, 2026-12-08)
+- Un campo que se edita «a media pantalla» (nota, nivel, costo, nombre de una etiqueta, estado) **se guarda solo** con htmx al
+  cambiar: `hx-post` + `hx-trigger="change"` + `hx-sync="this:replace"` + `hx-indicator` + toast de resultado (`HX-Trigger: toast`).
+  **Prohibido** un botón «Guardar» suelto junto a un solo campo. Si el servidor rechaza, se muestra el error junto al campo.
+- Los botones Guardar/Enviar quedan para formularios completos (drawer, alta, reseña), siempre al final y con validación en pantalla.
+- Las evidencias se muestran con vista previa real (imagen o PDF enmarcado) y enlace a abrir en otra pestaña
+  (`learning/_evidence_preview.html`).
+
 **Callouts / avisos en línea (2026-11-02)**: todo aviso lleva **ícono Lucide según su tono** y se
 escribe con el tag `{% load callout_tags %}{% callout "tono" [title=…] [icon=…] [cls=…] %}…{% endcallout %}`
 (markup único en `components/_callout.html`; `partials/info_panel.html` delega en él). Íconos por

@@ -2,14 +2,17 @@
 <section id="payment-block" class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-5">
   <div class="flex items-center justify-between gap-3">
     <h4 class="font-semibold text-base-content">Compra y pago</h4>
-    {% if saved %}<span class="inline-flex items-center gap-1 text-base font-medium text-success"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i>Guardado</span>{% endif %}
+    <span id="payment-status" aria-live="polite">
+      <span id="payment-spinner" class="htmx-indicator text-base text-base-content/60">Guardando…</span>
+      {% if saved %}<span class="inline-flex items-center gap-1 text-base font-medium text-success"><i data-lucide="check-circle" class="w-3.5 h-3.5" aria-hidden="true"></i>Guardado</span>{% endif %}
+      {% if error %}<span class="text-base text-error">{{ error }}</span>{% endif %}
+    </span>
   </div>
-  {% if error %}<p class="mt-1 text-base text-error">{{ error }}</p>{% endif %}
   <p class="text-base text-base-content/70">Arena Learn solo registra cómo se pagó; el reembolso y la facturación siguen su proceso con Talento.</p>
 
   <div class="mt-3 rounded-lg bg-base-200/50 border border-base-300 p-3 text-base text-base-content/80 whitespace-pre-line">{{ fiscal }}</div>
 
-  <form method="post" action="{% url 'learning:request_payment' req.pk %}" hx-post="{% url 'learning:request_payment' req.pk %}" hx-target="#payment-block" hx-swap="outerHTML" hx-indicator="#payment-spinner" class="mt-4 grid sm:grid-cols-2 gap-4">
+  <form method="post" action="{% url 'learning:request_payment' req.pk %}" hx-post="{% url 'learning:request_payment' req.pk %}" hx-trigger="change" hx-target="#payment-status" hx-select="#payment-status" hx-swap="outerHTML" hx-sync="this:replace" hx-indicator="#payment-spinner" class="mt-4 grid sm:grid-cols-2 gap-4">
     {% csrf_token %}
     {% for field in payment_form %}
       <div>
@@ -17,11 +20,7 @@
         {{ field }}
       </div>
     {% endfor %}
-    <div class="sm:col-span-2 flex items-center justify-end gap-3">
-      {% if req.cost_overrun %}<span class="text-base text-warning mr-auto">El costo real supera en más de 10% al autorizado.</span>{% endif %}
-      <span id="payment-spinner" class="htmx-indicator text-base text-base-content/60">Guardando…</span>
-      <button type="submit" class="btn btn-outline btn-primary"><i data-lucide="save" class="w-4 h-4"></i> Guardar</button>
-    </div>
+    {% if req.cost_overrun %}<p class="sm:col-span-2 text-base text-warning">El costo real supera en más de 10% al autorizado.</p>{% endif %}
   </form>
 
   <form method="post" enctype="multipart/form-data" action="{% url 'learning:request_receipt' req.pk %}" class="mt-4 pt-4 border-t border-base-200 flex flex-wrap items-center gap-3">

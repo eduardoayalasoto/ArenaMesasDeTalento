@@ -85,6 +85,9 @@ CUMPLE/NO CUMPLE), `django-backend-engineer.md` (backend); skills `daisyui`, `de
 - **Listas, filtros y campos (regla dura):** `{% filter_bar %}` + `_search_input` + `_select_filter` + `_pagination` (htmx GET en vivo,
   sin botón «Filtrar» ni POST); listas de personas/registros = **tabla** con foto, nunca cards; acciones de página `btn-sm` a la
   derecha, un solo primario. Detalle en `DESIGN_SYSTEM.md` §6 «Estándar de listas, filtros y campos». Mide a 1280 y 768 px.
+- **Drawers (regla dura):** `_drawer.html` mide 1/3 de pantalla, una sola columna de campos a ancho completo, sin `width_class` ni
+  `grid-cols-2` para campos (solo la matriz del esquema usa `size="wide"`). Detalle en `DESIGN_SYSTEM.md` §6 «Estándar de drawers».
+- **Edición en línea (regla dura):** campo suelto editado en pantalla = guardado automático htmx (`hx-trigger="change"`, toast); nunca un botón «Guardar» solo para un campo. Ver `DESIGN_SYSTEM.md` §6.
 - **Seguridad HTTP:** `SecurityHeadersMiddleware` (CSP, Permissions-Policy, CORP) + HSTS 2 años, Referrer-Policy y
   X-Frame-Options en `settings`; la CSP conserva `unsafe-inline/unsafe-eval` por Alpine y `on*`/`hx-on` (para A+ estricta: build CSP de
   Alpine y nonces). **Editor de cuestionarios:** en modo automático (`ownership_weights.is_automatic`) editar preguntas recalcula el

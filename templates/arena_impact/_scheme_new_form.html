@@ -1,0 +1,19 @@
+{# Alta de esquema: solo se ofrecen periodos sin esquema (relación 1 a 1). #}
+<form method="post" hx-post="{% url 'arena_impact:scheme_new' %}" hx-target="#scheme-drawer-body" hx-swap="innerHTML"
+      hx-disabled-elt="find button[type=submit]" class="max-w-lg">
+  {% csrf_token %}
+  <p class="text-base font-medium text-base-content mb-1">Nuevo esquema</p>
+  <p class="text-base text-base-content/75 mb-4">Elige el periodo. Se copia la ponderación del periodo anterior para que solo ajustes lo que cambie.</p>
+  {% if error %}<div class="alert alert-error mb-3 text-base" role="alert">{{ error }}</div>{% endif %}
+  <fieldset class="fieldset mb-3">
+    <legend class="fieldset-legend">Periodo <span class="text-error">&nbsp;*</span></legend>
+    <select name="period" class="select w-full" required>
+      <option value="">Elige un periodo…</option>
+      {% for p in periods %}<option value="{{ p.pk }}">{{ p.name }} · {{ p.get_status_display }}</option>{% endfor %}
+    </select>
+  </fieldset>
+  <div class="flex items-center gap-3">
+    <button type="submit" class="btn btn-primary">Crear esquema</button>
+    <button type="button" class="btn btn-ghost" onclick="window.dispatchEvent(new CustomEvent('close-scheme-drawer'))">Cancelar</button>
+  </div>
+</form>

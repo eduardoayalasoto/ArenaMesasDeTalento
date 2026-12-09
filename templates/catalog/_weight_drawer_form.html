@@ -12,7 +12,7 @@
         @edit-weight.window="vals = [$event.detail.ownership, $event.detail.vd, $event.detail.arena]">
     {% csrf_token %}
     <input type="hidden" name="position" :value="pos">
-    <fieldset class="grid gap-4 md:grid-cols-3">
+    <fieldset class="grid gap-4 grid-cols-1">
       <div><label class="fieldset-legend" for="w-own">Ownership (%)</label>
         <input id="w-own" name="w_ownership" type="text" inputmode="decimal" x-model="vals[0]" class="input w-full text-right tabular-nums"></div>
       <div><label class="fieldset-legend" for="w-vd">Entrega de Valor (%)</label>

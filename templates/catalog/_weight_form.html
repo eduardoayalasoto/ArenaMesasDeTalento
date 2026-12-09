@@ -8,7 +8,7 @@
     Los periodos cerrados conservan la ponderación con la que se calcularon{% if frozen %} ({{ frozen }} calificación{{ frozen|pluralize:"es" }} ya cerrada{{ frozen|pluralize }}){% endif %}; el cambio aplica a los periodos abiertos y futuros.
   </p>
   {% if error %}<div class="alert alert-error mb-4 text-base" role="alert">{{ error }}</div>{% endif %}
-  <fieldset class="grid gap-4 md:grid-cols-3">
+  <fieldset class="grid gap-4 grid-cols-1">
     <div><label class="fieldset-legend" for="w-own">Ownership (%)</label>
       <input id="w-own" name="w_ownership" type="text" inputmode="decimal" x-model="vals[0]" class="input w-full text-right tabular-nums"></div>
     <div><label class="fieldset-legend" for="w-vd">Entrega de Valor (%)</label>

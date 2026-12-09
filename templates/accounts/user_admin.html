@@ -11,34 +11,30 @@
   {% include "partials/info_panel.html" with title="Por qué importa" text="<p>El <strong>área</strong> y el <strong>nivel</strong> determinan qué cuestionario de Ownership responde cada persona; sin ellos no puede iniciar su evaluación.</p><p>El <strong>Lead directo</strong> es quien aprueba primero sus solicitudes de curso en Arena Learn (si está vacío, aprueba cualquier Lead de su área). El <strong>perfil</strong> define qué puede ver y hacer. Todo cambio queda en la bitácora de la persona.</p><p>Para reiniciar una evaluación, ábrela desde su evaluación individual: una persona puede tener varias en un mismo periodo.</p>" %}
 
   {# Búsqueda en vivo: cada tecla (con pausa) y cada filtro piden el parcial por htmx; la URL queda compartible. #}
-  <form id="user-filters" method="get" action="{% url 'accounts:user_admin' %}" class="mb-4 flex flex-wrap items-center gap-2"
+  <form id="user-filters" method="get" action="{% url 'accounts:user_admin' %}" class="relative bg-base-100 border border-base-300 rounded-2xl shadow-sm p-4 mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 [&_select]:w-full [&_label.input]:w-full [&_input]:min-w-0"
         hx-get="{% url 'accounts:user_admin' %}" hx-target="#user-results" hx-swap="innerHTML" hx-push-url="true"
         hx-trigger="input changed delay:300ms, change, submit" hx-sync="this:replace" hx-indicator="#users-spinner">
-    <div class="relative w-full sm:w-80">
-      <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/50 pointer-events-none" aria-hidden="true"></i>
-      <input type="search" name="q" value="{{ q }}" class="input w-full pl-9" autocomplete="off"
-             placeholder="Buscar por nombre, correo, área, posición, nivel, rol, perfil, Lead…" aria-label="Buscar usuarios">
-    </div>
-    <select name="department" class="select w-full sm:w-44" aria-label="Filtrar por área">
+    {% include "components/_search_input.html" with name="q" value=q placeholder="Buscar por nombre, correo, área, posición, nivel, rol, perfil, Lead…" label="Buscar usuarios" %}
+    <select name="department" class="select w-full" aria-label="Filtrar por área">
       <option value="">Todas las áreas</option>
       {% for d in departments %}<option value="{{ d.code }}" {% if department == d.code %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
     </select>
-    <select name="area" class="select w-full sm:w-48" aria-label="Filtrar por posición">
+    <select name="area" class="select w-full" aria-label="Filtrar por posición">
       <option value="">Todas las posiciones</option>
       {% for a in areas %}<option value="{{ a.code }}" {% if area == a.code %}selected{% endif %}>{{ a.name }}</option>{% endfor %}
     </select>
-    <select name="level" class="select w-full sm:w-40" aria-label="Filtrar por nivel">
+    <select name="level" class="select w-full" aria-label="Filtrar por nivel">
       <option value="">Todos los niveles</option>
       {% for l in levels %}<option value="{{ l.code }}" {% if level == l.code %}selected{% endif %}>{{ l.name }}</option>{% endfor %}
     </select>
-    <select name="role" class="select w-full sm:w-44" aria-label="Filtrar por rol">
+    <select name="role" class="select w-full" aria-label="Filtrar por rol">
       <option value="">Todos los roles</option>
       {% for value, label in roles %}<option value="{{ value }}" {% if role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
     </select>
-    <select name="status" class="select w-full sm:w-52" aria-label="Filtrar por estado">
+    <select name="status" class="select w-full" aria-label="Filtrar por estado">
       {% for value, label in statuses %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
     </select>
-    <span id="users-spinner" class="htmx-indicator" aria-hidden="true"><span class="loading loading-spinner loading-sm text-base-content/50"></span></span>
+    <span id="users-spinner" class="htmx-indicator absolute right-3 top-3" aria-hidden="true"><span class="loading loading-spinner loading-sm text-base-content/50"></span></span>
   </form>
 
   {# Refresca la lista (con los filtros vigentes) tras guardar en el drawer. #}
@@ -48,7 +44,7 @@
 
   <div id="user-results">{% include "accounts/_user_results.html" %}</div>
 
-  {% include "components/_drawer.html" with id="user-drawer" title="Usuario" open_event="open-user-drawer" close_event="close-user-drawer" body_id="user-drawer-body" width_class="w-3/4 max-w-none" %}
+  {% include "components/_drawer.html" with id="user-drawer" title="Usuario" open_event="open-user-drawer" close_event="close-user-drawer" body_id="user-drawer-body" %}
 {% endblock %}
 
 {% block extra_scripts %}

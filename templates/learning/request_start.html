@@ -21,11 +21,8 @@
   {% endcallout %}
 {% endif %}
 
-<form method="get" class="mb-6">
-  <div class="relative max-w-md">
-    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/50 pointer-events-none"></i>
-    <input type="search" name="q" value="{{ q }}" class="input w-full pl-9" placeholder="Busca por curso, proveedor o tema…" aria-label="Buscar curso">
-  </div>
+<form method="get" class="relative bg-base-100 border border-base-300 rounded-2xl shadow-sm p-4 mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 [&_select]:w-full [&_label.input]:w-full [&_input]:min-w-0">
+  {% include "components/_search_input.html" with name="q" value=q placeholder="Busca por curso, proveedor o tema…" label="Buscar curso" %}
 </form>
 
 <section class="mb-8">

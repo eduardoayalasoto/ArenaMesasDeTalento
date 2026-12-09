@@ -372,7 +372,8 @@ def request_payment(request, pk):
         except ValidationError as exc:
             error = _error_text(exc)
     if is_htmx:
-        return _payment_block(request, req, error=error, saved=not error)
+        resp = _payment_block(request, req, error=error, saved=not error)
+        return _toast(resp, error or "Guardaste el pago.", "error" if error else "success")
     if error:
         messages.error(request, error)
     else:
@@ -484,6 +485,9 @@ def evidence_file(request, pk):
     resp["Content-Disposition"] = f'inline; filename="{safe_name}"'
     resp["X-Content-Type-Options"] = "nosniff"
     resp["Cache-Control"] = "private, max-age=3600"
+    # Se puede enmarcar SOLO desde nuestras páginas (vista previa de PDF/imagen); el visor de PDF exige object-src.
+    resp["X-Frame-Options"] = "SAMEORIGIN"
+    resp["Content-Security-Policy"] = "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; object-src 'self'; frame-ancestors 'self'"
     return resp
 
 

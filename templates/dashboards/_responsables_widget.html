@@ -40,7 +40,7 @@ Params: note, target, primary (FeedbackResponsible|None), secondaries (list), al
         hx-swap="outerHTML"
         hx-trigger="change[this.value !== '']"
         hx-include="closest form"
-        class="select w-full py-1.5 w-auto max-w-[16rem]" required>
+        class="select w-full max-w-xs" required>
         <option value="">— Nuevo responsable principal —</option>
         {% for u in all_users %}
           <option value="{{ u.pk }}">{{ u.full_name }}{% if u.area %} · {{ u.area.full_name }}{% endif %}</option>
@@ -99,7 +99,7 @@ Params: note, target, primary (FeedbackResponsible|None), secondaries (list), al
           hx-swap="outerHTML"
           hx-trigger="change[this.value !== '']"
           hx-include="closest form"
-          class="select w-full py-1.5 w-auto max-w-[16rem]" required>
+          class="select w-full max-w-xs" required>
           <option value="">— Elegir persona —</option>
           {% for u in all_users %}
             <option value="{{ u.pk }}">{{ u.full_name }}{% if u.area %} · {{ u.area.full_name }}{% endif %}</option>

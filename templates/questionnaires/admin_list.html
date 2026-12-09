@@ -103,26 +103,23 @@
        x-init="$nextTick(() => shown = $root.querySelectorAll('tbody tr[data-row]:not([style*=\'display: none\'])').length)"
        @input.debounce.100ms="$nextTick(() => shown = $root.querySelectorAll('tbody tr[data-row]:not([style*=\'display: none\'])').length)"
        @change="$nextTick(() => shown = $root.querySelectorAll('tbody tr[data-row]:not([style*=\'display: none\'])').length)">
-    <div class="mb-3 flex flex-wrap items-center gap-2">
-      <div class="relative w-full sm:w-72">
-        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/50 pointer-events-none" aria-hidden="true"></i>
-        <input type="search" x-model="q" class="input w-full pl-9" placeholder="Buscar por área, puesto o tipo…" aria-label="Buscar cuestionarios" autocomplete="off">
-      </div>
-      <select x-model="kind" class="select w-full sm:w-44" aria-label="Filtrar por tipo">
+    <div class="relative bg-base-100 border border-base-300 rounded-2xl shadow-sm p-4 mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 [&_select]:w-full [&_label.input]:w-full [&_input]:min-w-0">
+      <label class="input w-full"><i data-lucide="search" class="w-4 h-4 shrink-0 text-base-content/60" aria-hidden="true"></i><input type="search" x-model="q" class="grow" placeholder="Buscar por área, puesto o tipo…" aria-label="Buscar cuestionarios" autocomplete="off"></label>
+      <select x-model="kind" class="select w-full" aria-label="Filtrar por tipo">
         <option value="">Todos los tipos</option>
         <option value="OWNERSHIP">Ownership</option>
         <option value="VALUE_DELIVERY">Entrega de Valor</option>
         <option value="THREE_SIXTY">360 al owner</option>
       </select>
-      <select x-model="dept" class="select w-full sm:w-44" aria-label="Filtrar por área">
+      <select x-model="dept" class="select w-full" aria-label="Filtrar por área">
         <option value="">Todas las áreas</option>
         {% for d in departments %}<option value="{{ d.pk }}">{{ d.name }}</option>{% endfor %}
       </select>
-      <select x-model="area" class="select w-full sm:w-52" aria-label="Filtrar por posición">
+      <select x-model="area" class="select w-full" aria-label="Filtrar por posición">
         <option value="">Todas las posiciones</option>
         {% for a in areas %}<option value="{{ a.pk }}">{{ a.name }}</option>{% endfor %}
       </select>
-      <select x-model="status" class="select w-full sm:w-44" aria-label="Filtrar por estado">
+      <select x-model="status" class="select w-full" aria-label="Filtrar por estado">
         <option value="">Todos los estados</option>
         <option value="BORRADOR">Borrador</option>
         <option value="PUBLICADO">Publicado</option>

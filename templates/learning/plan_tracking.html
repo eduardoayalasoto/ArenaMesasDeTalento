@@ -11,12 +11,11 @@
   <a href="{% url 'learning:plan_tracking_export' %}?{{ export_query }}" class="btn btn-outline btn-primary"><i data-lucide="download" class="w-4 h-4" aria-hidden="true"></i> Exportar Excel</a>
 </div>
 
-<form method="get" class="flex flex-wrap items-end gap-2 mb-5">
-  <select name="anio" class="select w-auto" aria-label="Año">{% for y in years %}<option value="{{ y }}" {% if data.year == y %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>
-  <select name="area" class="select w-auto" aria-label="Área"><option value="">Todas las áreas</option>{% for a in areas %}<option value="{{ a.pk }}" {% if f.area == a.pk|stringformat:"s" %}selected{% endif %}>{{ a.name }}</option>{% endfor %}</select>
-  <select name="persona" class="select w-auto" aria-label="Persona"><option value="">Todas las personas</option>{% for p in people %}<option value="{{ p.pk }}" {% if f.persona == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.full_name }}</option>{% endfor %}</select>
-  <button type="submit" class="btn btn-outline btn-primary">Filtrar</button>
-  {% if f %}<a href="{% url 'learning:plan_tracking' %}" class="btn btn-ghost">Limpiar</a>{% endif %}
+<form method="get" class="relative bg-base-100 border border-base-300 rounded-2xl shadow-sm p-4 mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 [&_select]:w-full [&_label.input]:w-full [&_input]:min-w-0" onchange="this.requestSubmit()">
+  <select name="anio" class="select w-full" aria-label="Año">{% for y in years %}<option value="{{ y }}" {% if data.year == y %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+  <select name="area" class="select w-full" aria-label="Área"><option value="">Todas las áreas</option>{% for a in areas %}<option value="{{ a.pk }}" {% if f.area == a.pk|stringformat:"s" %}selected{% endif %}>{{ a.name }}</option>{% endfor %}</select>
+  <select name="persona" class="select w-full" aria-label="Persona"><option value="">Todas las personas</option>{% for p in people %}<option value="{{ p.pk }}" {% if f.persona == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.full_name }}</option>{% endfor %}</select>
+  {% if f %}<a href="{% url 'learning:plan_tracking' %}" class="btn btn-ghost btn-sm justify-self-start">Limpiar filtros</a>{% endif %}
 </form>
 
 <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">

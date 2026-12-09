@@ -69,12 +69,9 @@
     </span>
   </div>
   {% else %}
-  <form method="get" hx-get="{% url 'dashboards:talent_table' %}" class="flex flex-wrap items-center gap-2 mb-4">
-    <div class="relative">
-      {% include "partials/icon.html" with name="search" cls="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/50 pointer-events-none" %}
-      <input type="search" name="q" value="{{ q }}" placeholder="Buscar por nombre…" class="input w-full pl-9 max-w-xs py-1.5">
-    </div>
-    <select name="area" class="select w-full max-w-44 py-1.5" onchange="this.form.requestSubmit()">
+  <form method="get" hx-get="{% url 'dashboards:talent_table' %}" class="relative bg-base-100 border border-base-300 rounded-2xl shadow-sm p-4 mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 [&_select]:w-full [&_label.input]:w-full [&_input]:min-w-0">
+    {% include "components/_search_input.html" with name="q" value=q placeholder="Buscar por nombre…" label="Buscar por nombre…" %}
+    <select name="area" class="select w-full" onchange="this.form.requestSubmit()">
       <option value="">Todas las áreas</option>
       {% for a in areas %}<option value="{{ a.code }}" {% if area_filter == a.code %}selected{% endif %}>{{ a.name }}</option>{% endfor %}
     </select>

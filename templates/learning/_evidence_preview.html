@@ -1,0 +1,20 @@
+{% comment %}
+Vista previa de una evidencia (imagen o PDF) con el archivo real; clic abre el original en otra pestaña.
+Params: ev (CourseEvidence). El PDF se enmarca desde nuestro propio origen (evidence_file lo permite).
+{% endcomment %}
+{% url 'learning:evidence_file' ev.pk as file_url %}
+<figure class="rounded-xl border border-base-300 overflow-hidden bg-base-100">
+  <div class="relative h-64 bg-base-200/50">
+    {% if ev.is_image %}
+      <img src="{{ file_url }}" alt="Evidencia: {{ ev.filename }}" class="w-full h-full object-contain" loading="lazy">
+    {% elif ev.mime == "application/pdf" %}
+      <iframe src="{{ file_url }}#toolbar=0&navpanes=0&view=FitH" title="Vista previa: {{ ev.filename }}" class="w-full h-full border-0" loading="lazy"></iframe>
+    {% else %}
+      <div class="h-full grid place-items-center text-base-content/60"><i data-lucide="file-text" class="w-10 h-10" aria-hidden="true"></i></div>
+    {% endif %}
+  </div>
+  <figcaption class="flex items-center justify-between gap-2 px-3 py-2 border-t border-base-300">
+    <span class="min-w-0 truncate text-base text-base-content/80" title="{{ ev.filename }}">{{ ev.filename }}</span>
+    <a href="{{ file_url }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm btn-square tooltip" data-tip="Abrir en otra pestaña" aria-label="Abrir {{ ev.filename }} en otra pestaña"><i data-lucide="external-link" class="w-4 h-4" aria-hidden="true"></i></a>
+  </figcaption>
+</figure>

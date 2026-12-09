@@ -1,0 +1,7 @@
+{# Cuerpo del drawer de un esquema: encabezado del periodo + la matriz de ponderación. #}
+<div class="mb-4">
+  <p class="text-base font-medium text-base-content">Esquema de {{ period.name }}
+    <span class="badge badge-soft ml-2 whitespace-nowrap">{{ period.get_status_display }}</span></p>
+  <p class="text-base text-base-content/75">Cada área debe sumar 100 %; 0 % significa que la reunión no aplica a esa área.</p>
+</div>
+{% include "arena_impact/_scheme_matrix.html" %}

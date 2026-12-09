@@ -13,7 +13,7 @@
     {% endif %}
   </div>
 
-  <form method="post" enctype="multipart/form-data" class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-6 space-y-6" novalidate>
+  <form method="post" enctype="multipart/form-data" class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-6 space-y-6" data-validate novalidate>
     {% csrf_token %}
     {% if catalog_course %}<input type="hidden" name="catalogo" value="{{ catalog_course.pk }}">{% endif %}
     {% for e in form.non_field_errors %}<p class="text-base text-error">{{ e }}</p>{% endfor %}

@@ -1,6 +1,7 @@
 """Vistas de Impacto Arena (spec 012). Solo orquestan: validan con Forms, llaman servicios y devuelven parciales htmx."""
 
 import json
+from decimal import Decimal
 import logging
 
 from django.contrib.auth import get_user_model
@@ -470,9 +471,21 @@ def _meeting_rows(request):
         qs = qs.filter(is_active=False)
     for token in q.split():
         qs = qs.filter(Q(name__icontains=token) | Q(slug__icontains=token) | Q(attendance_chat__icontains=token))
-    rows = list(qs)
+    rows = list(qs.select_related("owner"))
+    from apps.arena_impact.models import SchemeWeight
+
+    weighted = set(SchemeWeight.objects.filter(weight_pct__gt=0, scheme__status__in=("DRAFT", "ACTIVE"))
+                   .values_list("meeting_id", flat=True))
     for m in rows:
         m.schedule = _schedule_text(m)
+        params, _row = ap.for_meeting(m)
+        m.present_pct = params["present_threshold_pct"]
+        m.absent_pct = params["absent_threshold_pct"]
+        m.bands_text = f.format_fault_bands(params["fault_bands"])
+        m.custom_rules = bool(m.rules)
+        m.can_delete = m.n_sessions == 0 and m.pk not in weighted
+        m.delete_confirm_id = f"delete-meeting-{m.pk}"
+        m.delete_message = f"¿Eliminar «{m.name}»? No tiene sesiones ni ponderación; esta acción no se puede deshacer."
         m.toggle_confirm_id = f"toggle-meeting-{m.pk}"
         m.toggle_message = (f"¿Desactivar «{m.name}»? Dejará de aparecer para cargar archivos; su historial se conserva."
                             if m.is_active else f"¿Activar «{m.name}»?")
@@ -484,7 +497,8 @@ def _meeting_rows(request):
 def meetings(request):
     rows, q, state = _meeting_rows(request)
     ctx = {"page_title": "Reuniones y eventos", "rows": rows, "q": q, "state": state,
-           "states": (("", "Todas"), ("activas", "Solo activas"), ("inactivas", "Solo inactivas"))}
+           "state_options": (("activas", "Solo activas"), ("inactivas", "Solo inactivas")),
+           "clear_url": reverse("arena_impact:meetings") if (q or state) else ""}
     template = "arena_impact/_meeting_rows.html" if is_partial_request(request) else "arena_impact/meetings.html"
     return render(request, template, ctx)
 
@@ -597,15 +611,78 @@ def _scheme_context(request, period, scheme, *, form=None, errors=None, posted=N
     }
 
 
+def _scheme_rows(request):
+    """Un esquema por periodo (relación 1 a 1): filas del índice con sus indicadores."""
+    from django.db.models import Q
+
+    from apps.arena_impact.models import ImpactScheme
+    from apps.core.services import arena_impact_scheme as sch
+
+    q, state = request.GET.get("q", "").strip(), request.GET.get("state", "").strip()
+    qs = ImpactScheme.objects.select_related("period").order_by("-period__start_date")
+    if state:
+        qs = qs.filter(period__status=state)
+    for token in q.split():
+        qs = qs.filter(Q(period__name__icontains=token) | Q(note__icontains=token))
+    depts = sch.departments()
+    rows = []
+    for scheme_obj in qs:
+        saved = sch.weights_by_dept(scheme_obj)
+        complete = sum(1 for d in depts if sum(saved.get(d.id, {}).values(), Decimal("0")) == sch.HUNDRED)
+        meetings_used = {mid for row in saved.values() for mid, w in row.items() if w > 0}
+        scheme_obj.n_meetings = len(meetings_used)
+        scheme_obj.areas_complete, scheme_obj.areas_total = complete, len(depts)
+        scheme_obj.editable = not scheme_obj.is_frozen and scheme_obj.period.status != "CERRADO"
+        rows.append(scheme_obj)
+    return rows, q, state
+
+
 @login_required
 @requires(SCHEME)
 def scheme(request):
-    period = _scheme_period(request)
-    if period is None:
-        return render(request, "arena_impact/scheme.html", {"page_title": "Esquema de Impacto Arena", "period": None})
-    ctx = _scheme_context(request, period, _scheme_for(period))
-    ctx["page_title"] = "Esquema de Impacto Arena"
-    return render(request, "arena_impact/scheme.html", ctx)
+    from apps.arena_impact.models import ImpactScheme
+
+    rows, q, state = _scheme_rows(request)
+    without = EvaluationPeriod.objects.exclude(pk__in=ImpactScheme.objects.values("period_id")).exists()
+    return render(request, "arena_impact/scheme.html", {
+        "page_title": "Esquema de Impacto Arena", "rows": rows, "q": q, "state": state, "can_create": without,
+        "state_options": [(v, label) for v, label in EvaluationPeriod.Status.choices],
+        "clear_url": reverse("arena_impact:scheme") if (q or state) else ""})
+
+
+def _scheme_drawer_response(request, period, scheme_obj, *, toast=None):
+    ctx = _scheme_context(request, period, scheme_obj)
+    resp = render(request, "arena_impact/_scheme_drawer.html", ctx)
+    return _toast(resp, *toast, **{"schemes-changed": True}) if toast else resp
+
+
+@login_required
+@requires(SCHEME)
+def scheme_edit(request, pk):
+    from apps.arena_impact.models import ImpactScheme
+
+    scheme_obj = get_object_or_404(ImpactScheme.objects.select_related("period"), pk=pk)
+    return _scheme_drawer_response(request, scheme_obj.period, scheme_obj)
+
+
+@login_required
+@requires(SCHEME)
+def scheme_new(request):
+    """Alta de un esquema: se elige el periodo (solo los que aún no tienen uno) y se abre su matriz."""
+    from apps.arena_impact.models import ImpactScheme
+    from apps.core.services import arena_impact_scheme as sch
+
+    available = EvaluationPeriod.objects.exclude(pk__in=ImpactScheme.objects.values("period_id")).order_by("-start_date")
+    error = ""
+    if request.method == "POST":
+        period = available.filter(pk=request.POST.get("period") or 0).first()
+        if period is None:
+            error = "Elige un periodo que todavía no tenga esquema."
+        else:
+            scheme_obj = sch.ensure_scheme(period, user=request.user)
+            return _scheme_drawer_response(request, period, scheme_obj,
+                                           toast=(f"Creaste el esquema de {period.name}. Revisa la matriz y guarda.", "success"))
+    return render(request, "arena_impact/_scheme_new_form.html", {"periods": available, "error": error})
 
 
 def _scheme_post_parts(request):
@@ -653,7 +730,7 @@ def scheme_save(request):
         return _toast(resp, " ".join(exc.messages), "error")
     resp = render(request, "arena_impact/_scheme_matrix.html", _scheme_context(request, period, _scheme_for(period)))
     return _toast(resp, "Esquema guardado." if out["saved"] else "No hubo cambios que guardar.",
-                  "success" if out["saved"] else "info")
+                  "success" if out["saved"] else "info", **{"schemes-changed": True})
 
 
 @login_required
@@ -842,3 +919,26 @@ def scores_export(request):
     resp = HttpResponse("﻿" + buf.getvalue(), content_type="text/csv; charset=utf-8")
     resp["Content-Disposition"] = f'attachment; filename="impacto_arena_{period.name if period else "periodo"}.csv"'
     return resp
+
+
+@login_required
+@require_POST
+@requires(MEETINGS)
+def meeting_delete(request, pk):
+    from django.contrib import messages
+
+    from apps.catalog.models import CatalogAuditLog
+    from apps.core.services import audit
+
+    meeting = get_object_or_404(MeetingSeries, pk=pk)
+    from apps.arena_impact.models import SchemeWeight
+
+    if meeting.sessions.exists() or SchemeWeight.objects.filter(meeting=meeting).exclude(weight_pct=0).exists():
+        messages.error(request, f"«{meeting.name}» ya tiene sesiones o ponderación: desactívala en lugar de eliminarla.")
+    else:
+        name = meeting.name
+        SchemeWeight.objects.filter(meeting=meeting).delete()
+        audit.log(request.user, "Reunión", meeting, CatalogAuditLog.Action.DELETED, f"Eliminó la reunión «{name}»")
+        meeting.delete()
+        messages.success(request, f"Eliminaste la reunión «{name}».")
+    return redirect("arena_impact:meetings")

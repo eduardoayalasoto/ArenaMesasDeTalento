@@ -5,12 +5,11 @@
       <span class="badge {% if t.is_active %}badge-soft badge-primary{% else %}badge-ghost text-base-content/50{% endif %}">{{ t.name }}</span>
     </div>
     <form x-show="editing" x-cloak class="flex items-center gap-2"
-          hx-post="{% url 'learning:tag_edit' t.pk %}" hx-target="#tag-row-{{ t.pk }}" hx-swap="outerHTML"
+          hx-post="{% url 'learning:tag_edit' t.pk %}" hx-trigger="change" hx-target="#tag-row-{{ t.pk }}" hx-swap="outerHTML"
           hx-indicator="#tag-spin-{{ t.pk }}">
       {% csrf_token %}
       <input type="text" name="name" value="{{ t.name }}" maxlength="60" class="input input-sm w-48" aria-label="Nuevo nombre de {{ t.name }}">
-      <button type="submit" class="btn btn-sm btn-primary">Guardar</button>
-      <button type="button" class="btn btn-sm btn-ghost" @click="editing = false">Cancelar</button>
+      <button type="button" class="btn btn-sm btn-ghost" @click="editing = false">Listo</button>
     </form>
     {% if error %}<p class="mt-1 text-base text-error">{{ error }}</p>{% endif %}
   </td>

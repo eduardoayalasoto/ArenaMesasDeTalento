@@ -8,7 +8,7 @@
     <p class="text-base text-base-content/70">Sube la evidencia que avala el curso y cuéntale a Arena qué tal estuvo. Tu reseña y certificado serán visibles para todo Arena; el costo y los datos de pago no.</p>
   </div>
 
-  <form method="post" enctype="multipart/form-data" class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-6 space-y-6" novalidate>
+  <form method="post" enctype="multipart/form-data" class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-6 space-y-6" data-validate novalidate>
     {% csrf_token %}
     {% include "learning/_evidence_upload.html" %}
     <hr class="border-base-200">

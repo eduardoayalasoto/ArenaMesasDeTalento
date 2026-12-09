@@ -4,19 +4,19 @@ Cursos del plan agrupados por tipo de aprendizaje, con filtros (htmx). Se reempl
 #plan-courses al filtrar o al editar cursos del plan. Contexto: _plan_courses_ctx (views_plans).
 {% endcomment %}
 {% url 'learning:plan_detail' plan.pk as plan_url %}
-<form class="flex flex-wrap items-end gap-2 mb-3" hx-get="{{ plan_url }}" hx-target="#plan-courses" hx-swap="innerHTML"
+<form class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 [&_select]:w-full mb-3" hx-get="{{ plan_url }}" hx-target="#plan-courses" hx-swap="innerHTML"
       hx-trigger="change" hx-indicator="#plan-spin">
   <input type="hidden" name="partial" value="courses">
   {% for chip in tag_chips %}{% if chip.active %}<input type="hidden" name="etiqueta" value="{{ chip.tag.pk }}">{% endif %}{% endfor %}
-  <select name="kind" class="select w-auto" aria-label="Tipo de aprendizaje">
+  <select name="kind" class="select w-full" aria-label="Tipo de aprendizaje">
     <option value="">Todos los tipos</option>
     {% for v, l in kinds %}<option value="{{ v }}" {% if f.kind == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
   </select>
-  <select name="level" class="select w-auto" aria-label="Nivel">
+  <select name="level" class="select w-full" aria-label="Nivel">
     <option value="">Todos los niveles</option>
     {% for lv in levels %}<option value="{{ lv.pk }}" {% if f.level == lv.pk|stringformat:"s" %}selected{% endif %}>{{ lv.name }}</option>{% endfor %}
   </select>
-  {% if filtered %}<a href="{{ plan_url }}" class="btn btn-ghost">Limpiar</a>{% endif %}
+  {% if filtered %}<a href="{{ plan_url }}" class="btn btn-ghost btn-sm justify-self-start">Limpiar filtros</a>{% endif %}
   <span id="plan-spin" class="loading loading-spinner loading-sm htmx-indicator self-center" aria-hidden="true"></span>
 </form>
 
@@ -74,14 +74,13 @@ Cursos del plan agrupados por tipo de aprendizaje, con filtros (htmx). Se reempl
               {% if it.avg_rating %}<span class="inline-flex items-center gap-1 text-base text-base-content/70">{% include "learning/_stars.html" with value=it.avg_rating size="w-3.5 h-3.5" %} {{ it.avg_rating|floatformat:1 }}</span>{% endif %}
             </div>
             {% if can_manage_plans %}
-              <form x-show="edit" x-cloak class="mt-3 flex flex-wrap items-end gap-3" hx-post="{% url 'learning:plan_item_edit' plan.pk it.pk %}" hx-target="#plan-courses" hx-indicator="#plan-spin">
+              <form x-show="edit" x-cloak class="mt-3 flex flex-wrap items-end gap-3" hx-post="{% url 'learning:plan_item_edit' plan.pk it.pk %}" hx-trigger="change" hx-swap="none" hx-sync="this:replace" hx-indicator="#plan-spin">
                 {% csrf_token %}<input type="hidden" name="action" value="save">
                 <fieldset class="flex flex-wrap gap-x-3 gap-y-1"><legend class="sr-only">Niveles recomendados</legend>
                   {% for lv in levels %}<label class="inline-flex items-center gap-1 text-base"><input type="checkbox" class="checkbox checkbox-sm" name="levels" value="{{ lv.pk }}" {% if lv in it.levels.all %}checked{% endif %}> {{ lv.name }}</label>{% endfor %}
                 </fieldset>
                 <input type="text" name="note" value="{{ it.note }}" maxlength="200" class="input input-sm w-56" placeholder="Nota (opcional)" aria-label="Nota">
-                <button type="submit" class="btn btn-sm btn-primary">Guardar</button>
-                <button type="button" class="btn btn-sm btn-ghost" @click="edit = false">Cancelar</button>
+                <button type="button" class="btn btn-sm btn-ghost" @click="edit = false">Listo</button>
               </form>
             {% endif %}
           </div>

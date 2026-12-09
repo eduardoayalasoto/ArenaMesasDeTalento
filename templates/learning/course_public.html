@@ -50,17 +50,8 @@
   {% if course.certificates %}
     <section class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-6">
       <h4 class="font-semibold text-base-content mb-3">Evidencia</h4>
-      <div class="grid sm:grid-cols-2 gap-3">
-        {% for cert in course.certificates %}
-          <a href="{% url 'learning:evidence_file' cert.pk %}" target="_blank" class="rounded-lg border border-base-300 overflow-hidden hover:border-primary/40 transition">
-            {% if cert.is_image %}
-              <img src="{% url 'learning:evidence_file' cert.pk %}" alt="Evidencia: {{ cert.filename }}" class="w-full h-40 object-cover bg-base-200/50" loading="lazy">
-            {% else %}
-              <div class="h-40 grid place-items-center bg-base-200/50 text-base-content/60"><i data-lucide="file-text" class="w-10 h-10"></i></div>
-            {% endif %}
-            <p class="px-3 py-2 text-base text-base-content/80 truncate">{{ cert.filename }}</p>
-          </a>
-        {% endfor %}
+      <div class="grid sm:grid-cols-2 gap-4">
+        {% for cert in course.certificates %}{% include "learning/_evidence_preview.html" with ev=cert %}{% endfor %}
       </div>
     </section>
   {% endif %}

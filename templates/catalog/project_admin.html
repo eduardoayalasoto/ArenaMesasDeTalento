@@ -12,27 +12,23 @@
   {% include "partials/info_panel.html" with title="Cómo leer esta lista" text="<p>La <strong>fecha estimada de entrega</strong> solo aplica a proyectos con fecha; los <strong>servicios continuos</strong> se evalúan por la consistencia del servicio.</p><p>Un proyecto <strong>abierto</strong> se ofrece para evaluar. Uno <strong>cerrado</strong> sigue evaluable solo si su fecha de entrega cae dentro del periodo abierto; si no, queda como <strong>registro</strong>. Cerrar es reversible; solo se elimina un proyecto que nunca tuvo evaluaciones.</p><p>El <strong>Responsable</strong> captura la Entrega de Valor y el <strong>Validador</strong> la revisa.</p>" %}
 
   {# Búsqueda en vivo: cada tecla (con pausa) y cada filtro piden el parcial por htmx; la URL queda compartible. #}
-  <form id="project-filters" method="get" action="{% url 'catalog:project_admin' %}" class="mb-4 flex flex-wrap items-center gap-2"
+  <form id="project-filters" method="get" action="{% url 'catalog:project_admin' %}" class="relative bg-base-100 border border-base-300 rounded-2xl shadow-sm p-4 mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 [&_select]:w-full [&_label.input]:w-full [&_input]:min-w-0"
         hx-get="{% url 'catalog:project_admin' %}" hx-target="#project-results" hx-swap="innerHTML" hx-push-url="true"
         hx-trigger="input changed delay:300ms, change, submit" hx-sync="this:replace" hx-indicator="#projects-spinner">
-    <div class="relative w-full sm:w-80">
-      <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/50 pointer-events-none" aria-hidden="true"></i>
-      <input type="search" name="q" value="{{ q }}" class="input w-full pl-9" autocomplete="off"
-             placeholder="Buscar por proyecto, cliente, owner, responsable, validador…" aria-label="Buscar proyectos">
-    </div>
-    <select name="state" class="select w-full sm:w-44" aria-label="Filtrar por estado">
+    {% include "components/_search_input.html" with name="q" value=q placeholder="Buscar por proyecto, cliente, owner, responsable, validador…" label="Buscar proyectos" %}
+    <select name="state" class="select w-full" aria-label="Filtrar por estado">
       {% for value, label in states %}<option value="{{ value }}" {% if state == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
     </select>
-    <select name="duration" class="select w-full sm:w-48" aria-label="Filtrar por tipo de duración">
+    <select name="duration" class="select w-full" aria-label="Filtrar por tipo de duración">
       {% for value, label in durations %}<option value="{{ value }}" {% if duration == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
     </select>
-    <select name="focus" class="select w-full sm:w-52" aria-label="Filtrar por atención requerida">
+    <select name="focus" class="select w-full" aria-label="Filtrar por atención requerida">
       {% for value, label in focuses %}<option value="{{ value }}" {% if focus == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
     </select>
-    <select name="sort" class="select w-full sm:w-60" aria-label="Orden de la lista">
+    <select name="sort" class="select w-full" aria-label="Orden de la lista">
       {% for value, label in sorts %}<option value="{{ value }}" {% if sort == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
     </select>
-    <span id="projects-spinner" class="htmx-indicator" aria-hidden="true"><span class="loading loading-spinner loading-sm text-base-content/50"></span></span>
+    <span id="projects-spinner" class="htmx-indicator absolute right-3 top-3" aria-hidden="true"><span class="loading loading-spinner loading-sm text-base-content/50"></span></span>
   </form>
 
   <div id="project-results">{% include "catalog/_project_results.html" %}</div>

@@ -1,13 +1,13 @@
 {# Cuerpo del drawer de Áreas, Posiciones y Niveles (htmx): alta y «Ver y editar». #}
-<div class="grid gap-8 lg:grid-cols-3">
-  <form class="lg:col-span-2" method="post" hx-post="{{ post_url }}" hx-target="#org-drawer-body" hx-swap="innerHTML"
+<div class="space-y-8">
+  <form method="post" hx-post="{{ post_url }}" hx-target="#org-drawer-body" hx-swap="innerHTML"
         hx-indicator="#org-save-spinner">
     {% csrf_token %}
     <p class="text-base font-medium text-base-content mb-4">{{ title }}{% if obj %} · {{ obj }}{% endif %}</p>
     {% if form.non_field_errors %}
       <div class="alert alert-error mb-4 text-base" role="alert">{{ form.non_field_errors|join:" " }}</div>
     {% endif %}
-    <div class="grid gap-x-4 md:grid-cols-2">
+    <div class="grid gap-x-4 grid-cols-1">
       {% for field in form %}
         {% include "components/_form_field.html" with field=field help=field.help_text %}
       {% endfor %}

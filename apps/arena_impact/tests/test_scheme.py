@@ -107,13 +107,21 @@ def test_upload_requires_meeting_and_blocks_key_mismatch(series, event, nov_peri
 
 def test_scheme_page_and_backfill_command(series, nov_period, depts, client, capsys):
     client.force_login(_as("tali.t@arena-analytics.com", "talento", role="TALENTO"))
-    assert client.get(reverse("arena_impact:scheme") + f"?periodo={nov_period.pk}").status_code == 200
+    assert client.get(reverse("arena_impact:scheme")).status_code == 200
     assert client.get(reverse("arena_impact:meetings")).status_code == 200
+    # CRUD 1 a 1: se crea una sola vez por periodo, se abre en drawer y no existe eliminar
+    resp = client.post(reverse("arena_impact:scheme_new"), {"period": nov_period.pk}, HTTP_HX_REQUEST="true")
+    assert resp.status_code == 200 and ImpactScheme.objects.filter(period=nov_period).count() == 1
+    again = client.post(reverse("arena_impact:scheme_new"), {"period": nov_period.pk}, HTTP_HX_REQUEST="true")
+    assert "todavía no tenga esquema" in again.content.decode() and ImpactScheme.objects.filter(period=nov_period).count() == 1
+    sc = ImpactScheme.objects.get(period=nov_period)
+    assert client.get(reverse("arena_impact:scheme_edit", args=[sc.pk]), HTTP_HX_REQUEST="true").status_code == 200
+    assert "<table" in client.get(reverse("arena_impact:scheme")).content.decode()
     from django.core.management import call_command
 
     call_command("impact_scheme_backfill", period=nov_period.name)
     assert "SIMULACIÓN" in capsys.readouterr().out
-    assert ImpactScheme.objects.filter(period=nov_period).count() == 1  # la simulación no deja nada nuevo de más
+    assert ImpactScheme.objects.filter(period=nov_period).count() == 1
 
 
 def test_scores_vertical_list_adjust_publish(series, nov_period, depts, client):
@@ -146,3 +154,21 @@ def test_scores_vertical_list_adjust_publish(series, nov_period, depts, client):
     assert ArenaImpactScore.objects.get(user=person, period=nov_period).score == D("2.50")
     assert client.get(reverse("arena_impact:scores_publish") + f"?period={nov_period.pk}").status_code == 200
     assert client.get(reverse("arena_impact:scores_export") + f"?period={nov_period.pk}").status_code == 200
+
+
+def test_meetings_catalog_is_an_index_with_drawer_and_safe_removal(series, event, nov_period, client):
+    client.force_login(_as("tali.t@arena-analytics.com", "talento", role="TALENTO"))
+    html = client.get(reverse("arena_impact:meetings")).content.decode()
+    assert "<table" in html and 'id="meeting-results"' in html and 'id="filter-form"' in html
+    assert "Evento Prueba" in html and "Junta Semanal" in html
+    assert client.get(reverse("arena_impact:meeting_edit", args=[event.pk]), HTTP_HX_REQUEST="true").status_code == 200
+    from datetime import time
+
+    from apps.arena_impact.models import MeetingSession
+
+    MeetingSession.objects.create(series=series, date=date(2026, 11, 6), reported_start=time(10, 0),
+                                  reported_end=time(11, 0), period=nov_period)
+    assert client.post(reverse("arena_impact:meeting_delete", args=[series.pk])).status_code == 302
+    assert MeetingSeries.objects.filter(pk=series.pk).exists()           # con historial no se elimina
+    client.post(reverse("arena_impact:meeting_delete", args=[event.pk]))
+    assert not MeetingSeries.objects.filter(pk=event.pk).exists()        # sin sesiones ni ponderación sí
