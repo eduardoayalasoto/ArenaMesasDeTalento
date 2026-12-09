@@ -186,7 +186,6 @@ NAV: tuple[NavCategory, ...] = (
                 group="Impacto Arena"),
         NavItem("Calificaciones", "arena_impact:scores", "list-ordered", ("arena_scores.view", P),
                 group="Impacto Arena"),
-        NavItem("Captura del pilar", "evaluations:arena_impact", "star", ("arena_impact.edit", P), group="Impacto Arena"),
     )),
     NavCategory("org", "Organización", "building-2", (
         NavItem("Áreas", "catalog:department_admin", "map", ("departments.manage", P)),

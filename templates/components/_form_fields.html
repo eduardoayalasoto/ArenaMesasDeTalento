@@ -1,0 +1,20 @@
+{% comment %}
+Cuadrícula estándar de campos (ver apps/core/templatetags/form_tags.py). NO se incluye directo: `{% form_fields form %}`.
+3 columnas / 2 / 1; un campo = 1 columna, texto largo = 2; jamás ancho completo. Etiqueta con asterisco pegado + «i» con tooltip.
+{% endcomment %}
+<div class="grid gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+  {% for c in cells %}
+    <div class="min-w-0 {% if c.wide %}sm:col-span-2{% endif %}" data-field>
+      {% if c.checkbox %}
+        <label class="label cursor-pointer justify-start gap-2 text-base">{{ c.field }} <span>{{ c.field.label }}</span></label>
+      {% else %}
+        <label class="fieldset-legend" for="{{ c.field.id_for_label }}">
+          <span>{{ c.field.label|capfirst }}{% if c.required %}<span class="text-error">&nbsp;*</span>{% endif %}</span>
+          {% if c.help %}{% include "components/_field_help.html" with text=c.help label=c.field.label %}{% endif %}
+        </label>
+        {{ c.field }}
+      {% endif %}
+      {% for e in c.field.errors %}<p class="mt-1 text-base text-error">{{ e }}</p>{% endfor %}
+    </div>
+  {% endfor %}
+</div>

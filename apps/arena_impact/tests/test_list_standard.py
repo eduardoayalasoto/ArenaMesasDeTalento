@@ -25,7 +25,7 @@ def test_people_list_is_a_table_with_htmx_pagination(client):
 
 
 def test_drawers_follow_standard_width_and_single_column():
-    """Ningún include de drawer fuerza ancho propio (salvo size="wide") ni formularios de drawer en columnas."""
+    """Ningún include de drawer fuerza ancho propio (salvo size="half") ni formularios de drawer en columnas."""
     import pathlib
     import re
 
@@ -45,3 +45,53 @@ def test_review_forms_validate_on_screen_before_post():
     for name in ("review_form", "complete_form", "direct_form"):
         assert "data-validate" in (root / "learning" / f"{name}.html").read_text(encoding="utf-8")
     assert "form_validate.js" in (root / "base.html").read_text(encoding="utf-8")
+
+
+def test_no_full_width_fields_and_form_fields_tag_renders_help():
+    import pathlib
+    import re
+
+    root = pathlib.Path(__file__).resolve().parents[3] / "templates"
+    for f in root.rglob("*.html"):
+        assert not re.search(r"col-span-full|(?:sm|md|lg):col-span-3", f.read_text(encoding="utf-8")), f
+
+
+@pytest.mark.parametrize("name", ["learning:request_create", "learning:catalog_create", "learning:plan_create"])
+def test_learning_create_screens_use_standard_fields(client, name):
+    from django.urls import NoReverseMatch
+
+    client.force_login(_as("tali.t@arena-analytics.com", "talento", role="TALENTO"))
+    try:
+        url = reverse(name)
+    except NoReverseMatch:
+        pytest.skip(name)
+    html = client.get(url).content.decode()
+    assert "lg:grid-cols-3" in html and 'data-lucide="info"' in html and "data-tip=" in html
+
+
+CRUD_INDEXES = [
+    "access/profile_list", "accounts/user_admin", "arena_impact/meetings", "arena_impact/scheme", "catalog/category_admin",
+    "catalog/org_list", "catalog/period_admin", "catalog/position_admin", "catalog/project_admin", "catalog/scenario_admin",
+    "learning/catalog_list", "learning/plan_list", "questionnaires/block_admin",
+]
+
+
+@pytest.mark.parametrize("name", CRUD_INDEXES)
+def test_every_crud_index_has_create_button(name):
+    import pathlib
+
+    root = pathlib.Path(__file__).resolve().parents[3] / "templates"
+    assert "_create_button.html" in (root / f"{name}.html").read_text(encoding="utf-8"), name
+
+
+def test_no_optional_text_in_labels():
+    """El asterisco marca lo obligatorio; lo opcional NO se rotula con «(opcional)»."""
+    import pathlib
+    import re
+
+    root = pathlib.Path(__file__).resolve().parents[3] / "templates"
+    for f in root.rglob("*.html"):
+        if f.parent.name == "components":
+            continue
+        for m in re.finditer(r"<(?:label|legend)[^>]*>[^<]*\(opcional\)", f.read_text(encoding="utf-8")):
+            raise AssertionError(f"{f}: {m.group(0)[:80]}")

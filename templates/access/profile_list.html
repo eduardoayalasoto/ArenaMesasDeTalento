@@ -16,7 +16,7 @@
       {% for e in form.name.errors %}<p class="mt-1 text-base text-error">{{ e }}</p>{% endfor %}
     </div>
     <div class="flex-1 min-w-48">
-      <label class="fieldset-legend" for="{{ form.description.id_for_label }}">Descripción <span class="text-base-content/50 font-normal">(opcional)</span></label>
+      <label class="fieldset-legend" for="{{ form.description.id_for_label }}">Descripción</label>
       {{ form.description }}
     </div>
     {% include "components/_create_button.html" with label="Nuevo perfil" type="submit" %}

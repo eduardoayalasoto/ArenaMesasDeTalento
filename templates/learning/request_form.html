@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load callout_tags %}
+{% load callout_tags form_tags %}
 {% block content %}
 {% include "learning/_subnav.html" %}
 
@@ -46,31 +46,13 @@
     <p class="text-base text-base-content/60 mb-4">¿Ya existe en el catálogo? <a href="{% url 'learning:request_start' %}" class="text-primary font-medium hover:underline">Búscalo entre los cursos de Arena</a> y verás las reseñas de quienes ya lo tomaron.</p>
   {% endif %}
 
-  <form method="post" class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-6 space-y-5" novalidate>
+  <form method="post" class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-6 space-y-5" data-validate novalidate>
     {% csrf_token %}
     {% if catalog_course and not editing %}<input type="hidden" name="catalogo" value="{{ catalog_course.pk }}">{% endif %}
     {% if template_req and not editing %}<input type="hidden" name="desde" value="{{ template_req.pk }}">{% endif %}
     {% for e in form.non_field_errors %}<p class="text-base text-error">{{ e }}</p>{% endfor %}
 
-    <div class="grid sm:grid-cols-2 gap-4">
-      {% for field in form %}
-        {% if field.name != "justification" %}
-        <div class="{% if field.name == 'name' or field.name == 'url' or field.name == 'tags' %}sm:col-span-2{% endif %}">
-          <label class="fieldset-legend" for="{{ field.id_for_label }}">{{ field.label }}{% if field.name in "name provider url start_date_planned end_date_planned" %} <span class="text-error">*</span>{% endif %}</label>
-          {{ field }}
-          {% if field.name == "tags" %}<p class="mt-1 text-base text-base-content/60">{{ field.help_text }}</p>{% endif %}
-          {% if field.name == "url" and not catalog_course %}<p class="mt-1 text-base text-base-content/60">{{ field.help_text }}</p>{% endif %}
-          {% for e in field.errors %}<p class="mt-1 text-base text-error">{{ e }}</p>{% endfor %}
-        </div>
-        {% endif %}
-      {% endfor %}
-    </div>
-
-    <div>
-      <label class="fieldset-legend" for="{{ form.justification.id_for_label }}">Justificación <span class="text-error">*</span></label>
-      {{ form.justification }}
-      {% for e in form.justification.errors %}<p class="mt-1 text-base text-error">{{ e }}</p>{% endfor %}
-    </div>
+    {% form_fields form order="name kind provider url duration_hours estimated_cost currency pillar start_date_planned end_date_planned tags payment_mode justification" wide="name url tags" required="name provider url start_date_planned end_date_planned justification" %}
 
     <div class="flex flex-wrap justify-end gap-2 pt-2">
       <a href="{% if editing %}{% url 'learning:request_detail' editing.pk %}{% else %}{% url 'learning:my_courses' %}{% endif %}" class="btn btn-ghost">Cancelar</a>

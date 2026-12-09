@@ -23,6 +23,10 @@ REMINDER = (
 "
     "6c) EDICION EN LINEA: un campo suelto se guarda solo con htmx (hx-trigger=change + toast); prohibido boton Guardar para un solo campo.
 "
+    "6d) CAMPOS: usa {% form_fields form %} (3 cols; campo=1 col, texto largo=2, NUNCA ancho completo) y help_text en TODO campo (icono i con tooltip).
+"
+    "6e) INDICE/CRUD: invoca la skill arena-crud-screen (titulo+descripcion, boton + Nuevo SIEMPRE visible, filter_bar, tabla sin scroll X con pills, Acciones solo icono, drawer 1/3). Sin texto (opcional): asterisco solo en obligatorios.
+"
     "7) Si tocas navbar, layout o cards, invoca los skills daisyui y frontend-design; corre build_css.ps1 tras cambiar clases."
 )
 

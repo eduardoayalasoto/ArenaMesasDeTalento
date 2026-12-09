@@ -46,7 +46,6 @@ def test_only_talento_reaches_the_module(client, slug, role):
     for name, kw in PAGES:
         assert client.get(reverse(name, kwargs=kw)).status_code == 403, name
     assert client.post(reverse("arena_impact:validate")).status_code == 403
-    assert client.post(reverse("arena_impact:use_suggestion", args=[1, 1])).status_code == 403
 
 
 def test_talento_pages_and_upload_flow(client, series, nov_period, people):
@@ -149,17 +148,6 @@ def test_suggested_score_and_use_button(client, series, nov_period, people, sett
     assert elena.suggested_score == Decimal("1.00")
     # sin sesiones contadas = «sin datos», nunca 4 por defecto
     assert engine.score_from_rate(None, ap.Params()) is None
-    # «Usar»
-    client.force_login(_as("tali.t@arena-analytics.com", "talento", role="TALENTO"))
-    r = client.post(reverse("arena_impact:use_suggestion", args=[people["beto"].pk, nov_period.pk]))
-    assert r.status_code == 200
-    s = ArenaImpactScore.objects.get(user=people["beto"], period=nov_period)
-    assert s.score == Decimal("2.50") and "Asistencia a la Junta Semanal" in s.notes
-    # periodo cerrado sin permiso de corrección -> 409
-    nov_period.status = "CERRADO"
-    nov_period.save()
-    with pytest.raises(mx.SuggestionError):
-        mx.apply_suggestion(people["beto"], nov_period, people["ana"])
 
 
 def test_help_tab_only_for_talento(client):

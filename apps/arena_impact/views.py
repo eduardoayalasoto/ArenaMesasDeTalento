@@ -422,25 +422,6 @@ def settings_preview(request):
     return render(request, "arena_impact/_preview.html", {"preview": preview})
 
 
-# --- «Usar» sugerencia ---------------------------------------------------------------------------
-
-@login_required
-@require_POST
-@requires(MANAGE)
-def use_suggestion(request, user_id, period_id):
-    user = get_object_or_404(User, pk=user_id, is_superuser=False)
-    period = get_object_or_404(EvaluationPeriod, pk=period_id)
-    try:
-        mx.apply_suggestion(user, period, request.user)
-    except mx.SuggestionError as exc:
-        resp = HttpResponse("", status=409)
-        resp["HX-Reswap"] = "none"
-        return _toast(resp, str(exc), "error")
-    resp = HttpResponse("")
-    resp["HX-Refresh"] = "true"
-    return _toast(resp, f"Calificación sugerida aplicada a {user.full_name}.")
-
-
 # --- Catálogo de reuniones y eventos (spec 013) --------------------------------------------------------
 
 MEETINGS = "arena_meetings.manage"
@@ -624,15 +605,22 @@ def _scheme_rows(request):
         qs = qs.filter(period__status=state)
     for token in q.split():
         qs = qs.filter(Q(period__name__icontains=token) | Q(note__icontains=token))
-    depts = sch.departments()
+    from apps.arena_impact.models import MeetingSeries
+
+    names = dict(MeetingSeries.objects.values_list("id", "name"))
     rows = []
     for scheme_obj in qs:
-        saved = sch.weights_by_dept(scheme_obj)
-        complete = sum(1 for d in depts if sum(saved.get(d.id, {}).values(), Decimal("0")) == sch.HUNDRED)
-        meetings_used = {mid for row in saved.values() for mid, w in row.items() if w > 0}
-        scheme_obj.n_meetings = len(meetings_used)
-        scheme_obj.areas_complete, scheme_obj.areas_total = complete, len(depts)
         scheme_obj.editable = not scheme_obj.is_frozen and scheme_obj.period.status != "CERRADO"
+        spread: dict[int, list] = {}
+        for row in sch.weights_by_dept(scheme_obj).values():
+            for mid, pct in row.items():
+                if pct > 0:
+                    spread.setdefault(mid, []).append(pct)
+        # Una pill por reunión con ponderación: «Junta Semanal 70–100 %» (o «100 %» si es igual en todas las áreas).
+        scheme_obj.pills = sorted(
+            ({"name": names.get(mid, "—"),
+              "pct": f"{min(v):g}" if min(v) == max(v) else f"{min(v):g}–{max(v):g}"} for mid, v in spread.items()),
+            key=lambda x: x["name"])
         rows.append(scheme_obj)
     return rows, q, state
 
@@ -731,21 +719,6 @@ def scheme_save(request):
     resp = render(request, "arena_impact/_scheme_matrix.html", _scheme_context(request, period, _scheme_for(period)))
     return _toast(resp, "Esquema guardado." if out["saved"] else "No hubo cambios que guardar.",
                   "success" if out["saved"] else "info", **{"schemes-changed": True})
-
-
-@login_required
-@require_POST
-@requires(SCHEME)
-def scheme_preview(request):
-    from apps.core.services import arena_impact_scheme as sch
-
-    period, scheme_obj, depts, meetings = _scheme_post_parts(request)
-    form = f.SchemeForm(request.POST, departments=depts, meetings=meetings)
-    if scheme_obj is None or not form.is_valid():
-        return render(request, "arena_impact/_scheme_preview.html", {"errors": True})
-    values = form.values()
-    return render(request, "arena_impact/_scheme_preview.html", {
-        "rows": sch.preview(scheme_obj, values), "errors": sch.validate_values(values, depts, meetings)})
 
 
 @login_required

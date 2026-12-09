@@ -7,9 +7,13 @@
       <h2 class="text-xl font-semibold text-base-content">Esquema de Impacto Arena</h2>
       <p class="text-base-content/75">Cada periodo tiene su propio esquema: cuánto pesa cada reunión en la calificación de Impacto Arena de cada área. Solo hay un esquema por periodo; se modifica, no se elimina.</p>
     </div>
+    {% url 'arena_impact:scheme_new' as new_url %}
     {% if can_create %}
-      {% url 'arena_impact:scheme_new' as new_url %}
       {% include "components/_create_button.html" with label="Nuevo esquema" hx_get=new_url hx_target="#scheme-drawer-body" hx_swap="innerHTML" extra_attrs='hx-on::before-request="window.openSchemeDrawer()"' %}
+    {% else %}
+      <span class="tooltip tooltip-left before:max-w-64 before:whitespace-normal" data-tip="Todos los periodos ya tienen su esquema (uno por periodo). Para uno nuevo, crea antes el periodo en Modelo de evaluación → Periodos.">
+        {% include "components/_create_button.html" with label="Nuevo esquema" extra_attrs='disabled aria-disabled="true"' %}
+      </span>
     {% endif %}
   </div>
 
@@ -24,7 +28,7 @@
 
   {% include "arena_impact/_scheme_rows.html" %}
 
-  {% include "components/_drawer.html" with id="scheme-drawer" title="Esquema de Impacto Arena" open_event="open-scheme-drawer" close_event="close-scheme-drawer" body_id="scheme-drawer-body" size="wide" %}
+  {% include "components/_drawer.html" with id="scheme-drawer" title="Esquema de Impacto Arena" open_event="open-scheme-drawer" close_event="close-scheme-drawer" body_id="scheme-drawer-body" size="half" %}
 {% endblock %}
 
 {% block extra_scripts %}

@@ -58,9 +58,15 @@ Lucide, sin emojis).
 - Componentes **idénticos en ambos repos**: `templates/components/_nav_menu.html` y
   `_breadcrumb.html` (solo cambia la URL de inicio); `test_shared_components.py` lo verifica.
 
+## Harness estricto (`docs/HARNESS.md`)
+Contrato ejecutable `harness/standards/ui_contract.json` + `scripts/harness_audit.py` (ratchet contra `harness/baseline.json`), evals del auditor
+(`harness/evals/run_evals.py`), hook PostToolUse `post_edit_audit.py`, Stop hook y CI. **Antes de dar por hecha una pantalla o cambio de backend,
+invoca el agente `harness-evaluator`** (independiente: audita y mide a 1280/768 px; no se califica el propio trabajo). Toda corrección repetida
+del dueño = regla nueva en el contrato + fixture malo + caso en `cases.jsonl`.
+
 ## Agentes y skills del proyecto
 `.claude/agents/frontend-web-engineer.md` (implementa frontend), `frontend-auditor.md` (audita,
-CUMPLE/NO CUMPLE), `django-backend-engineer.md` (backend); skills `daisyui`, `design-system`,
+CUMPLE/NO CUMPLE), `django-backend-engineer.md` (backend); skills **`arena-crud-screen` (receta de índice/CRUD, obligatoria)**, `daisyui`, `design-system`,
 `django-architecture`, `django-patterns`, speckit. Hook `design_kit_reminder.py` al editar plantillas/CSS.
 
 ## Organigrama: Área → Posición → Nivel (opcional) — nov 2026
@@ -86,8 +92,10 @@ CUMPLE/NO CUMPLE), `django-backend-engineer.md` (backend); skills `daisyui`, `de
   sin botón «Filtrar» ni POST); listas de personas/registros = **tabla** con foto, nunca cards; acciones de página `btn-sm` a la
   derecha, un solo primario. Detalle en `DESIGN_SYSTEM.md` §6 «Estándar de listas, filtros y campos». Mide a 1280 y 768 px.
 - **Drawers (regla dura):** `_drawer.html` mide 1/3 de pantalla, una sola columna de campos a ancho completo, sin `width_class` ni
-  `grid-cols-2` para campos (solo la matriz del esquema usa `size="wide"`). Detalle en `DESIGN_SYSTEM.md` §6 «Estándar de drawers».
+  `grid-cols-2` para campos (solo la matriz del esquema usa `size="half"`, 1/2). Detalle en `DESIGN_SYSTEM.md` §6 «Estándar de drawers».
 - **Edición en línea (regla dura):** campo suelto editado en pantalla = guardado automático htmx (`hx-trigger="change"`, toast); nunca un botón «Guardar» solo para un campo. Ver `DESIGN_SYSTEM.md` §6.
+- **Campos y formularios (regla dura):** `{% form_fields form %}` (3 columnas; un campo = 1, texto largo = 2, nunca ancho completo; «i» con
+  tooltip desde `help_text`; todo campo de crear/editar lleva `help_text`). Ver `DESIGN_SYSTEM.md` §6 «Campos y formularios».
 - **Seguridad HTTP:** `SecurityHeadersMiddleware` (CSP, Permissions-Policy, CORP) + HSTS 2 años, Referrer-Policy y
   X-Frame-Options en `settings`; la CSP conserva `unsafe-inline/unsafe-eval` por Alpine y `on*`/`hx-on` (para A+ estricta: build CSP de
   Alpine y nonces). **Editor de cuestionarios:** en modo automático (`ownership_weights.is_automatic`) editar preguntas recalcula el

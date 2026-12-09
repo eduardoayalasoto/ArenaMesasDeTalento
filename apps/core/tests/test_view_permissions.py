@@ -133,7 +133,6 @@ def client_obj():
     ("evaluations:ownership_validation", {}),
     ("evaluations:value_delivery_list", {}),
     ("evaluations:value_delivery_review", {}),
-    ("evaluations:arena_impact", {}),
     ("catalog:project_admin", {}),
     ("catalog:project_create", {}),
     ("catalog:period_admin", {}),
@@ -272,7 +271,6 @@ def test_project_edit_director_allowed(director, existing_project, client_obj):
     "catalog:period_create",
     "accounts:user_admin",
     "accounts:user_create",
-    "evaluations:arena_impact",
     "dashboards:period_progress",
     "questionnaires:admin_list",
 ])
@@ -286,7 +284,6 @@ def test_admin_only_colab_denied(url_name, colab, client_obj):
     "catalog:period_create",
     "accounts:user_admin",
     "accounts:user_create",
-    "evaluations:arena_impact",
     "dashboards:period_progress",
     "questionnaires:admin_list",
 ])
@@ -300,7 +297,6 @@ def test_admin_only_colab_lead_denied(url_name, colab_lead, client_obj):
     "catalog:period_create",
     "accounts:user_admin",
     "accounts:user_create",
-    "evaluations:arena_impact",
     "dashboards:period_progress",
     "questionnaires:admin_list",
 ])
@@ -313,7 +309,6 @@ def test_admin_only_director_denied(url_name, director, client_obj):
     "catalog:period_admin",
     "catalog:period_create",
     "accounts:user_admin",
-    "evaluations:arena_impact",
     "dashboards:period_progress",
     "questionnaires:admin_list",
 ])
@@ -326,7 +321,6 @@ def test_admin_only_talento_allowed(url_name, talento, client_obj):
     "catalog:period_admin",
     "catalog:period_create",
     "accounts:user_admin",
-    "evaluations:arena_impact",
     "dashboards:period_progress",
     "questionnaires:admin_list",
 ])
@@ -486,30 +480,3 @@ def test_reopen_ownership_talento_allowed(talento, ownership_eval, client_obj):
     from apps.evaluations.models import OwnershipEvaluation
     ev = OwnershipEvaluation.objects.get(pk=ownership_eval.pk)
     assert not ev.is_submitted, "Talento debe poder reabrir una evaluación"
-
-
-# ---------------------------------------------------------------------------
-# 11. Autosave de Impacto Arena — solo Talento/admin (JSON 403)
-# ---------------------------------------------------------------------------
-
-@pytest.mark.django_db
-def test_arena_impact_autosave_colab_denied(colab, client_obj):
-    client_obj.force_login(colab)
-    resp = client_obj.post(
-        reverse("evaluations:arena_impact_autosave"),
-        data=b'{"user_id": 1, "score": "3"}',
-        content_type="application/json",
-    )
-    assert resp.status_code == 403
-
-
-@pytest.mark.django_db
-def test_arena_impact_autosave_talento_needs_period(talento, client_obj):
-    client_obj.force_login(talento)
-    resp = client_obj.post(
-        reverse("evaluations:arena_impact_autosave"),
-        data=b'{"user_id": 999, "score": "3"}',
-        content_type="application/json",
-    )
-    # Sin periodo abierto devuelve 400, no 403
-    assert resp.status_code in (400, 404)

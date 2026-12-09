@@ -147,7 +147,22 @@ class RequestForm(forms.Form):
     def __init__(self, *args, catalog_course=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.catalog_course = catalog_course
-        self.fields["url"].help_text = "Copia la liga de la página del curso: lo identifica y evita pedirlo dos veces."
+        for fname, tip in {
+            "name": "Nombre del curso tal como aparece en la plataforma. Con él lo reconoce el resto del equipo.",
+            "provider": "Plataforma o institución que lo imparte (Coursera, Udemy, DataCamp, universidad…).",
+            "url": "Copia la liga de la página del curso: lo identifica y evita pedirlo dos veces.",
+            "kind": "Formato del aprendizaje: curso, certificación, libro, taller, etc. Sirve para agrupar el plan.",
+            "duration_hours": "Horas totales que estimas dedicarle, en medias horas (0.5, 1, 1.5…).",
+            "pillar": "Pilar del modelo de desempeño que este curso ayuda a fortalecer.",
+            "estimated_cost": "Costo total del curso, en números enteros y sin decimales. Pon 0 si es gratuito.",
+            "currency": "Moneda en la que se cobra el curso.",
+            "start_date_planned": "Fecha en la que planeas empezar. Es tentativa.",
+            "end_date_planned": "Fecha en la que planeas terminar. No puede ser anterior al inicio.",
+            "justification": "Explica qué problema resuelve, cómo se relaciona con tu rol y proyectos y qué quieres desarrollar.",
+            "payment_mode": "Cómo propones que se pague: Arena paga directo o lo pagas tú y se reembolsa.",
+        }.items():
+            if fname in self.fields and not self.fields[fname].help_text:
+                self.fields[fname].help_text = tip
         if catalog_course is not None:
             for f in ("name", "provider", "url", "kind", "duration_hours", "currency"):
                 self.fields[f].disabled = True
@@ -353,8 +368,16 @@ class CatalogCourseForm(WholeCostMixin, forms.ModelForm):
             "description": forms.Textarea(attrs=TEXTAREA),
         }
         help_texts = {
+            "name": "Nombre del curso tal como aparece en la plataforma.",
+            "provider": "Plataforma o institución que lo imparte.",
+            "url": "Liga de la página del curso; evita duplicados en el catálogo.",
             "kind": "Qué clase de aprendizaje es.",
             "focus": "Horizontal: da amplitud en varios temas. Vertical: profundiza en uno.",
+            "reference_cost": "Costo de referencia, en números enteros y sin decimales.",
+            "currency": "Moneda del costo de referencia.",
+            "duration_hours": "Horas totales estimadas, en medias horas.",
+            "description": "Qué se aprende y a quién le sirve; se muestra en la ficha del curso.",
+            "tag_names": "Temas del curso. Escribe y elige una existente, o Enter para crear una nueva.",
         }
 
     def __init__(self, *args, **kwargs):
@@ -369,6 +392,7 @@ class SettingsForm(forms.ModelForm):
         model = LearningSettings
         fields = ["fiscal_instructions"]
         widgets = {"fiscal_instructions": forms.Textarea(attrs={**TEXTAREA, "rows": 8})}
+        help_texts = {"fiscal_instructions": "Se muestran al colaborador cuando su curso queda autorizado."}
 
 
 class TagRenameForm(forms.Form):
@@ -409,6 +433,16 @@ class PlanForm(forms.ModelForm):
             "hours_max": forms.NumberInput(attrs={**INPUT, "min": "1"}),
             "intro": forms.Textarea(attrs={**TEXTAREA, "rows": 4}),
         }
+        help_texts = {
+            "area": "Posición a la que aplica el plan.",
+            "year": "Año del plan. Junto con la posición lo identifica; no se cambia después.",
+            "title": "Nombre visible del plan.",
+            "start_month": "Mes en que arranca el plan.",
+            "end_month": "Mes en que termina el plan.",
+            "hours_min": "Horas mínimas de capacitación esperadas en el año.",
+            "hours_max": "Horas máximas de capacitación recomendadas en el año.",
+            "intro": "Texto de introducción que se muestra arriba del plan.",
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -420,9 +454,11 @@ class PlanForm(forms.ModelForm):
             name = f"note_{value}"
             self.fields[name] = forms.CharField(
                 label=f"Texto para «{label}»", required=False,
+                help_text=f"Se muestra arriba del grupo «{label}» del plan.",
                 widget=forms.Textarea(attrs={**TEXTAREA, "rows": 2}), initial=notes.get(value, ""),
             )
             self.kind_fields.append(name)
+        self.kind_fields_str = " ".join(self.kind_fields)
         if self.instance.pk:  # área y año identifican el plan: no se cambian
             self.fields["area"].disabled = True
             self.fields["year"].disabled = True

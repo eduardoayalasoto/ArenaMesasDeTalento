@@ -11,7 +11,7 @@
           <option value="">— Elige la posición —</option>
           {% for a in areas %}<option value="{{ a.pk }}">{{ a.name }}</option>{% endfor %}
         </select></div>
-      <div><label class="fieldset-legend" for="pos-level">Nivel (opcional)</label>
+      <div><label class="fieldset-legend" for="pos-level">Nivel</label>
         <select id="pos-level" name="level" class="select w-full" x-model="level">
           <option value="">— Sin nivel —</option>
           {% for l in levels %}<option value="{{ l.pk }}">{{ l.name }}</option>{% endfor %}

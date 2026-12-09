@@ -219,32 +219,3 @@ def set_override(session, user, state: str, reason: str, actor):
         engine.compute_attendance_score(user.id, session.period, params, row)
         arena_impact_scheme.recompute(session.period, user_ids=[user.id])
     return outcome
-
-
-class SuggestionError(Exception):
-    pass
-
-
-@transaction.atomic
-def apply_suggestion(user, period, actor):
-    """«Usar»: escribe el score sugerido en `ArenaImpactScore` y recalcula la calificación final."""
-    from apps.access import services as access
-    from apps.core.services import final_flow
-    from apps.evaluations.models import ArenaImpactScore
-
-    if period.is_closed and not access.has(actor, "period.closed.correct"):
-        raise SuggestionError("El periodo está cerrado; corregirlo requiere el permiso de corrección con motivo.")
-    params, row = ap.current()
-    score = engine.compute_attendance_score(user.id, period, params, row)
-    if score.suggested_score is None:
-        raise SuggestionError("Todavía no hay datos de asistencia para esta persona en el periodo.")
-    note = (f"Asistencia a la Junta Semanal: {score.sessions_counted} sesión(es), tasa {score.rate:.0%}, "
-            f"sugerido {score.suggested_score} (parámetros v{row.version if row else '?'}, "
-            f"{timezone.localdate():%d/%m/%Y}).")
-    obj, _ = ArenaImpactScore.objects.get_or_create(user=user, period=period)
-    obj.score = score.suggested_score
-    obj.notes = (obj.notes + "\n" if obj.notes else "") + note
-    obj.captured_by = actor
-    obj.save()
-    final_flow.recompute_final_score(user, period)
-    return obj

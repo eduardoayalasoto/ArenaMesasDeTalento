@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load form_tags %}
 {% block content %}
 {% include "learning/_subnav.html" %}
 <div>
@@ -6,9 +7,7 @@
   <p class="text-base text-base-content/70 mb-4">Se muestran al colaborador cuando su curso queda autorizado, junto al registro de compra y pago.</p>
   <form method="post" class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-6 space-y-4">
     {% csrf_token %}
-    <label class="fieldset-legend" for="{{ form.fiscal_instructions.id_for_label }}">Texto</label>
-    {{ form.fiscal_instructions }}
-    {% for e in form.fiscal_instructions.errors %}<p class="text-base text-error">{{ e }}</p>{% endfor %}
+    {% form_fields form %}
     <div class="flex justify-end"><button type="submit" class="btn btn-primary"><i data-lucide="save" class="w-4 h-4"></i> Guardar</button></div>
   </form>
 </div>

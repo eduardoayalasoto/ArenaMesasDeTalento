@@ -47,7 +47,8 @@ local de UI) + Lucide. Entrada: `static/src/input.css`; salida versionada: `stat
 
 ## 3. Tipografía
 Una sola familia: **Quicksand** self-hosted (`static/fonts/`) y **la misma escala del CRM**
-(`text-sm` = 11 px, `text-base` = 14 px…), copiada literal en `static/src/input.css`.
+(desde 2026-12-08, −1 punto: `text-sm` = 10 px, `text-base` = 13 px, `text-lg` = 15 px, `text-xl` = 17 px…), en `static/src/input.css`.
+El texto regular es `text-base`; no se sube por pantalla.
 
 ## 4. Marca
 Lockup **«arenatalento»**: `{% include "components/_brand_mark.html" %}` — ícono de Arena +
@@ -136,7 +137,7 @@ traslapados, todos los controles con el mismo alto y alineados a la misma cuadr�
 ### Estándar de drawers (regla dura, 2026-12-08)
 - Todo drawer usa `components/_drawer.html` y mide **1/3 de la pantalla** (mínimo 26 rem; ancho completo en móvil). No se pasa
   `width_class`; prohibido `w-3/4`, `w-2/3`, `max-w-xl` o anchos a mano. Única excepción: la matriz de ponderación del esquema
-  (`size="wide"`, 11/12) porque es una tabla de columnas.
+  (`size="half"`, 1/2) porque es una tabla de columnas.
 - Contenido del drawer: **UNA columna**, campos a ancho completo (`w-full`), etiqueta arriba, ayuda de una línea debajo.
   Nada de `grid-cols-2/3` para campos ni de paneles laterales: lo secundario (historial, desglose) va **debajo** en la misma columna.
 - Orden: encabezado con título (lo pone el componente) → campos → bloque secundario → botones al final (`Guardar` primario,
@@ -157,6 +158,23 @@ traslapados, todos los controles con el mismo alto y alineados a la misma cuadr�
 - Los botones Guardar/Enviar quedan para formularios completos (drawer, alta, reseña), siempre al final y con validación en pantalla.
 - Las evidencias se muestran con vista previa real (imagen o PDF enmarcado) y enlace a abrir en otra pestaña
   (`learning/_evidence_preview.html`).
+
+### Campos y formularios de crear/editar (regla dura, 2026-12-08)
+- **Un campo nunca ocupa el ancho completo de la pantalla.** Cuadrícula de 3 columnas en escritorio (2 en tablet, 1 en móvil): un
+  campo = 1 columna; textos largos (nombre, liga, áreas de texto, etiquetas) = **máximo 2 columnas**. Prohibido `col-span-full`,
+  `col-span-3` y `w-full` sobre una fila completa. Agrupa por afinidad (identidad → clasificación → cifras → fechas → texto largo).
+- **Todo campo lleva su «i» con tooltip** (`components/_field_help.html`): se alimenta del `help_text` del campo en el Form; cada campo
+  de un formulario de crear/editar debe tener `help_text` (qué es, formato, para qué sirve). El asterisco de obligatorio va pegado al texto.
+- Se renderiza SOLO con `{% load form_tags %}` + `{% form_fields form [order=] [wide=] [only=] [exclude=] %}`
+  (`components/_form_fields.html`); para un campo suelto, `components/_form_field.html`. No se arma markup de campo a mano.
+
+### Tablas e índices (regla dura, 2026-12-08)
+- **Un índice nunca tiene scroll horizontal.** Las celdas y encabezados parten por palabras (regla global en `.table`); si hace falta
+  más espacio, se apilan dos datos en una misma celda en dos renglones, **nunca se parte una frase ni un dato corto** (periodos como
+  `2026-S2`, fechas, estados, nombres de clave llevan `whitespace-nowrap`).
+- Solo columnas que discriminan: **no** columnas cuyo valor es casi siempre el mismo o un conteo trivial, ni «Nota»/texto libre
+  irrelevante. Lo secundario va en el drawer de «Ver y editar».
+- Nombre de periodo siempre `AAAA-S1` / `AAAA-S2` (nunca `2027-01`).
 
 **Callouts / avisos en línea (2026-11-02)**: todo aviso lleva **ícono Lucide según su tono** y se
 escribe con el tag `{% load callout_tags %}{% callout "tono" [title=…] [icon=…] [cls=…] %}…{% endcallout %}`

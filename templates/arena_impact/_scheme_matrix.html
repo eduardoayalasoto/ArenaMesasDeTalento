@@ -86,7 +86,7 @@ y la vista previa van por htmx. El servidor revalida todo: la suma en pantalla e
     {% if not readonly %}
     <div class="mt-4 grid gap-4 md:grid-cols-2">
       <div>
-        <label for="scheme-note" class="fieldset-legend">Nota del esquema (opcional)</label>
+        <label for="scheme-note" class="fieldset-legend">Nota del esquema</label>
         <input id="scheme-note" type="text" name="note" maxlength="300" class="input w-full" value="{{ scheme.note }}" placeholder="Por qué se arma así este semestre">
       </div>
     </div>
@@ -100,10 +100,6 @@ y la vista previa van por htmx. El servidor revalida todo: la suma en pantalla e
           <i data-lucide="save" class="w-4 h-4" aria-hidden="true"></i> Guardar esquema
         </button>
       {% endif %}
-      <button type="button" class="btn btn-ghost" hx-post="{% url 'arena_impact:scheme_preview' %}" hx-include="#scheme-form"
-              hx-target="#scheme-preview" hx-indicator="#scheme-spinner" hx-sync="this:replace">
-        <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i> Vista previa
-      </button>
       {% if has_previous %}
       <button type="button" class="btn btn-ghost" hx-post="{% url 'arena_impact:scheme_copy' %}" hx-include="[name=period], [name=csrfmiddlewaretoken]"
               hx-target="#scheme-matrix" hx-swap="outerHTML" hx-indicator="#scheme-spinner"
@@ -118,5 +114,4 @@ y la vista previa van por htmx. El servidor revalida todo: la suma en pantalla e
     {% endif %}
   </form>
 
-  <div id="scheme-preview" class="mt-4" aria-live="polite"></div>
 </div>

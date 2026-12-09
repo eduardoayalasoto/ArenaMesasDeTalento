@@ -103,7 +103,7 @@
             {% csrf_token %}
             <input type="number" name="value" min="1" max="4" placeholder="N/A" class="input w-24" aria-label="Valor de la nueva opción">
             <input type="text" name="label" maxlength="40" required class="input w-48" placeholder="Etiqueta" aria-label="Etiqueta de la nueva opción">
-            <input type="text" name="description" class="input grow min-w-64" placeholder="Descriptor (opcional)" aria-label="Descriptor de la nueva opción">
+            <input type="text" name="description" class="input grow min-w-64" placeholder="Descriptor" aria-label="Descriptor de la nueva opción">
             {% include "components/_create_button.html" with label="Nueva opción" type="submit" %}
           </form>
         {% endif %}
@@ -304,7 +304,7 @@
               {% for c in category_choices %}<option value="{{ c.pk }}">{{ c.name }}</option>{% endfor %}
             </select>
             {% endif %}
-            <label class="fieldset-legend" for="add-text-{{ section.id }}">Descripción (opcional)</label>
+            <label class="fieldset-legend" for="add-text-{{ section.id }}">Descripción</label>
             <textarea id="add-text-{{ section.id }}" name="text" rows="2" class="textarea w-full mb-2"></textarea>
             {% if is_ownership %}
             <input type="hidden" name="weighting_fields" value="1">
@@ -322,7 +322,7 @@
               <label class="md:col-span-2 flex items-center gap-2 text-base"><input type="checkbox" name="allow_comment" class="checkbox"> Permite comentarios</label>
             </div>
             {% endif %}
-            <label class="fieldset-legend" for="add-ac-{{ section.id }}">Criterio de aceptación (opcional)</label>
+            <label class="fieldset-legend" for="add-ac-{{ section.id }}">Criterio de aceptación</label>
             <textarea id="add-ac-{{ section.id }}" name="acceptance_criteria" rows="2" class="textarea w-full"></textarea>
             <p class="mt-2 text-base text-base-content/70">El resto de los campos del checklist se edita después, desde la pregunta.</p>
             <div class="mt-3 flex justify-end">{% include "components/_create_button.html" with label="Nueva pregunta" type="submit" %}</div>

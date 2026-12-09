@@ -29,7 +29,6 @@ SEED_MATRIX = {
     "three_sixty.respond":            (P,   P,   P,   P),
     "three_sixty.results.own":        (P,   P,   P,   P),
     "three_sixty.results.view":       (N,   N,   T,   T),
-    "arena_impact.edit":              (N,   N,   N,   T),
     "arena_attendance.manage":        (N,   N,   N,   T),
     "arena_attendance.view":          (N,   N,   N,   T),
     "arena_meetings.manage":         (N,   N,   N,   T),

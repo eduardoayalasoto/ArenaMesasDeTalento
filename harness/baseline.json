@@ -1,0 +1,110 @@
+{
+ "BE001": {
+  "apps/access/views.py": 4,
+  "apps/accounts/views.py": 1,
+  "apps/arena_impact/views.py": 5,
+  "apps/catalog/views.py": 14,
+  "apps/catalog/views_catalogs.py": 1,
+  "apps/catalog/views_weights.py": 5,
+  "apps/dashboards/views.py": 8,
+  "apps/evaluations/views.py": 22,
+  "apps/evaluations/views_360.py": 2,
+  "apps/learning/views.py": 6,
+  "apps/learning/views_plans.py": 5,
+  "apps/questionnaires/views.py": 21
+ },
+ "BE002": {
+  "apps/dashboards/views.py": 1,
+  "apps/evaluations/views.py": 1
+ },
+ "UI008": {
+  "templates/accounts/_auth_card.html": 1,
+  "templates/components/_avatar.html": 2,
+  "templates/dashboards/_pillar_card.html": 1,
+  "templates/dashboards/_progress_card.html": 1,
+  "templates/dashboards/_talent_table_main.html": 1,
+  "templates/evaluations/ownership_list.html": 2
+ },
+ "UI009": {
+  "templates/components/_confirm.html": 1
+ },
+ "UI010": {
+  "templates/learning/request_detail.html": 3
+ },
+ "UI011": {
+  "templates/dashboards/talent_person.html": 1,
+  "templates/evaluations/ownership_fill.html": 2
+ },
+ "UI012": {
+  "templates/components/_row_actions.html": 1
+ },
+ "UI013": {
+  "templates/access/profile_list.html": 1,
+  "templates/access/profile_matrix.html": 5,
+  "templates/accounts/password_change.html": 1,
+  "templates/accounts/password_reset_confirm.html": 1,
+  "templates/accounts/profile.html": 2,
+  "templates/arena_impact/settings.html": 1,
+  "templates/catalog/_category_drawer_form.html": 1,
+  "templates/catalog/_position_drawer_form.html": 1,
+  "templates/catalog/_weight_drawer_form.html": 1,
+  "templates/catalog/period_form.html": 1,
+  "templates/catalog/position_admin.html": 1,
+  "templates/catalog/project_form.html": 3,
+  "templates/catalog/scenario_admin.html": 1,
+  "templates/catalog/scenario_form.html": 1,
+  "templates/dashboards/_feedback_session_card.html": 1,
+  "templates/dashboards/_responsables_widget.html": 2,
+  "templates/dashboards/feedback_session_detail.html": 3,
+  "templates/evaluations/ownership_fill.html": 6,
+  "templates/evaluations/ownership_start.html": 1,
+  "templates/evaluations/value_delivery_capture.html": 1,
+  "templates/evaluations/value_delivery_review.html": 3,
+  "templates/learning/_my_plan_row.html": 2,
+  "templates/learning/_payment_block.html": 1,
+  "templates/learning/_tag_row.html": 1,
+  "templates/learning/approvals_inbox.html": 2,
+  "templates/learning/catalog_detail.html": 1,
+  "templates/learning/complete_form.html": 1,
+  "templates/learning/plan_detail.html": 2,
+  "templates/learning/request_detail.html": 8,
+  "templates/learning/settings_form.html": 1,
+  "templates/questionnaires/_block_drawer_form.html": 1,
+  "templates/questionnaires/_weights_panel.html": 5,
+  "templates/questionnaires/admin_list.html": 1,
+  "templates/questionnaires/template_edit.html": 7
+ },
+ "UI014": {
+  "templates/accounts/_user_results.html": 1,
+  "templates/arena_impact/_matrix_table.html": 1,
+  "templates/arena_impact/_meeting_rows.html": 1,
+  "templates/arena_impact/_publish_modal_body.html": 1,
+  "templates/arena_impact/_review_lists.html": 3,
+  "templates/arena_impact/_scheme_matrix.html": 1,
+  "templates/arena_impact/_scheme_rows.html": 1,
+  "templates/arena_impact/_score_drawer.html": 1,
+  "templates/arena_impact/_scores_table.html": 1,
+  "templates/arena_impact/settings.html": 1,
+  "templates/arena_impact/upload.html": 1,
+  "templates/catalog/_org_results.html": 1,
+  "templates/catalog/_project_results.html": 1,
+  "templates/catalog/category_admin.html": 1,
+  "templates/catalog/position_admin.html": 1,
+  "templates/catalog/weight_admin.html": 1,
+  "templates/components/_table.html": 1,
+  "templates/dashboards/_pending_people_table.html": 1,
+  "templates/dashboards/_results_body.html": 2,
+  "templates/dashboards/_talent_table_main.html": 2,
+  "templates/dashboards/my_area.html": 1,
+  "templates/evaluations/three_sixty_list.html": 1,
+  "templates/learning/_people_table.html": 1,
+  "templates/learning/_subnav.html": 1,
+  "templates/learning/approvals_inbox.html": 1,
+  "templates/learning/plan_tracking.html": 1,
+  "templates/learning/tag_list.html": 1,
+  "templates/learning/tracking.html": 1,
+  "templates/questionnaires/_weights_panel.html": 2,
+  "templates/questionnaires/admin_list.html": 1,
+  "templates/questionnaires/block_admin.html": 1
+ }
+}

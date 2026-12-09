@@ -291,7 +291,7 @@
                 </div>
                 {% if question.allow_comment %}
                   {% if answers_editable %}
-                    <label class="fieldset-legend mt-4" for="comment-{{ question.id }}">Comentario <span class="text-base-content/60 font-normal">(opcional)</span></label>
+                    <label class="fieldset-legend mt-4" for="comment-{{ question.id }}">Comentario</label>
                     <textarea id="comment-{{ question.id }}" rows="2" maxlength="2000" class="textarea w-full"
                               placeholder="Agrega contexto a tu respuesta."
                               @change="saveComment({{ question.id }}, $event.target.value)">{{ ans.comment }}</textarea>
@@ -341,7 +341,7 @@
           <p x-show="tried && !opportunities.trim()" x-cloak class="mt-1 text-base text-error">Captura las Oportunidades para poder cerrar.</p>
         </div>
         <div>
-          <label class="fieldset-legend" for="comments">Comentarios <span class="text-base-content/50 font-normal">(opcional)</span></label>
+          <label class="fieldset-legend" for="comments">Comentarios</label>
           <textarea id="comments" name="comments" rows="2" class="textarea w-full">{{ evaluation.comments }}</textarea>
         </div>
 

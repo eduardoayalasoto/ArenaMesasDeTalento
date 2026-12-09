@@ -37,10 +37,10 @@ RadioSelect nativos, sin necesidad de un widget custom).
 {% else %}
   <fieldset class="fieldset mb-3">
     <legend class="fieldset-legend">
-      {{ field.label }}{% if field.field.required %}<span class="text-error">&nbsp;*</span>{% endif %}
+      <span>{{ field.label }}{% if field.field.required %}<span class="text-error">&nbsp;*</span>{% endif %}</span>
+      {% if help or field.help_text %}{% include "components/_field_help.html" with text=help|default:field.help_text label=field.label %}{% endif %}
     </legend>
     {{ field }}
-    {% if help %}<p class="label">{{ help }}</p>{% endif %}
     {% if field.errors %}<p class="label text-error">{{ field.errors|join:", " }}</p>{% endif %}
   </fieldset>
 {% endif %}

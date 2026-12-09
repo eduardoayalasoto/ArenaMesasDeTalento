@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load filter_tags form_tags %}
+{% block content %}
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div class="max-w-3xl">
+      <h2 class="text-xl font-semibold text-base-content">Reuniones y eventos</h2>
+      <p class="text-base text-base-content/75">Catálogo de reuniones que miden Impacto Arena.</p>
+    </div>
+    {% include "components/_create_button.html" with label="Nueva reunión" hx_get=new_url hx_target="#d-body" hx_swap="innerHTML" %}
+  </div>
+  {% filter_bar url=list_url target="#results" cols=3 %}
+    {% include "components/_search_input.html" with name="q" value=q placeholder="Buscar…" %}
+    {% include "components/_select_filter.html" with name="state" all_label="Todos" options=opts selected=state %}
+  {% endfilter_bar %}
+  <div id="results"><table class="table"><tbody><tr><td class="whitespace-nowrap">2026-S2</td></tr></tbody></table></div>
+  {% include "components/_drawer.html" with id="d" title="Reunión" open_event="o" close_event="c" body_id="d-body" %}
+  <form method="post" data-validate novalidate>{% form_fields form wide="name" %}</form>
+{% endblock %}

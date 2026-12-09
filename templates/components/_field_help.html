@@ -1,0 +1,4 @@
+{% comment %}Ícono «i» con tooltip de ayuda de un campo. Params: text, label. Accesible por teclado (tabindex) y con aria-label.{% endcomment %}
+<span class="tooltip tooltip-right before:max-w-64 before:whitespace-normal before:text-left ml-1.5 inline-flex cursor-help text-base-content/60 hover:text-primary focus-visible:text-primary" data-tip="{{ text }}" tabindex="0" role="img" aria-label="Ayuda sobre {{ label }}: {{ text }}">
+  <i data-lucide="info" class="w-4 h-4" aria-hidden="true"></i>
+</span>

@@ -6,6 +6,7 @@ en el working tree (git status) y BLOQUEA una vez por turno si encuentra:
   1. Un componente compartido distinto entre ambos repos (_nav_menu.html, _breadcrumb.html).
   2. Plantillas/CSS fuente editados después del último build del CSS compilado.
   3. Un models.py modificado sin ningún archivo de migración nuevo/modificado.
+  4. Regresiones contra el contrato del harness (scripts/harness_audit.py + harness/standards/ui_contract.json).
 No corre pruebas (lentas contra Neon): la suite completa la corre CI en cada push.
 Configurado en .claude/settings.json → hooks.Stop.
 """
@@ -74,6 +75,11 @@ def main():
     if models and not migrations:
         issues.append(f"Cambiaste {', '.join(models)} sin migración: corre `manage.py makemigrations` "
                       "(o confirma que el cambio no la requiere).")
+
+    audit = subprocess.run([sys.executable, "scripts/harness_audit.py"], cwd=ROOT, capture_output=True,
+                           text=True, encoding="utf-8", errors="replace")
+    if audit.returncode != 0:
+        issues.append("Harness (estándar de UI/backend): " + audit.stdout.strip()[:1500])
 
     if issues:
         print(json.dumps({"decision": "block",

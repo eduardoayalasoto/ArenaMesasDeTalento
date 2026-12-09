@@ -17,7 +17,6 @@ urlpatterns = [
     path("esquema/nuevo/", views.scheme_new, name="scheme_new"),
     path("esquema/<int:pk>/", views.scheme_edit, name="scheme_edit"),
     path("esquema/guardar/", views.scheme_save, name="scheme_save"),
-    path("esquema/vista-previa/", views.scheme_preview, name="scheme_preview"),
     path("esquema/copiar/", views.scheme_copy, name="scheme_copy"),
     path("calificaciones/", views.scores, name="scores"),
     path("calificaciones/exportar/", views.scores_export, name="scores_export"),
@@ -39,5 +38,4 @@ urlpatterns = [
     path("matriz/exportar.csv", views.export, name="export"),
     path("matriz/celda/<int:user_id>/<int:session_id>/", views.cell, name="cell"),
     path("matriz/celda/<int:user_id>/<int:session_id>/ajuste/", views.override, name="override"),
-    path("sugerencia/<int:user_id>/<int:period_id>/usar/", views.use_suggestion, name="use_suggestion"),
 ]

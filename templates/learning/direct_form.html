@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load form_tags %}
 {% block content %}
 {% include "learning/_subnav.html" %}
 
@@ -17,15 +18,7 @@
     {% csrf_token %}
     {% if catalog_course %}<input type="hidden" name="catalogo" value="{{ catalog_course.pk }}">{% endif %}
     {% for e in form.non_field_errors %}<p class="text-base text-error">{{ e }}</p>{% endfor %}
-    <div class="grid sm:grid-cols-2 gap-4">
-      {% for field in form %}
-        <div class="{% if field.name == 'name' or field.name == 'url' or field.name == 'person' %}sm:col-span-2{% endif %}">
-          <label class="fieldset-legend" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-error">*</span>{% endif %}</label>
-          {{ field }}
-          {% for e in field.errors %}<p class="mt-1 text-base text-error">{{ e }}</p>{% endfor %}
-        </div>
-      {% endfor %}
-    </div>
+    {% form_fields form order="person name kind provider url duration_hours estimated_cost currency pillar start_date_planned end_date_planned tags" wide="person name url tags" %}
     <hr class="border-base-200">
     {% include "learning/_evidence_upload.html" %}
     <hr class="border-base-200">

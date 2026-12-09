@@ -31,6 +31,4 @@ urlpatterns = [
     path("360/responder/<int:project_id>/", views_360.three_sixty_respond, name="three_sixty_respond"),
     path("360/resultado/<int:project_id>/", views_360.three_sixty_result, name="three_sixty_result"),
     # Impacto Arena
-    path("impacto-arena/", views.arena_impact, name="arena_impact"),
-    path("impacto-arena/autosave/", views.arena_impact_autosave, name="arena_impact_autosave"),
 ]

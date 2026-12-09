@@ -7,7 +7,7 @@
     <h3 class="text-lg font-semibold text-base-content">Planes de capacitación por área</h3>
     <p class="text-base text-base-content/60">Catálogos sugeridos, no currículas obligatorias: elige según tu nivel, tus proyectos y tu tiempo.</p>
   </div>
-  {% if can_manage_plans %}<a href="{% url 'learning:plan_create' %}" class="btn btn-primary"><i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i> Nuevo plan</a>{% endif %}
+  {% if can_manage_plans %}{% url 'learning:plan_create' as plan_create_url %}{% include "components/_create_button.html" with label="Nuevo plan" href=plan_create_url %}{% endif %}
 </div>
 
 {% for year, year_plans in by_year %}

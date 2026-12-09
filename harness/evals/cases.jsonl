@@ -1,0 +1,8 @@
+{"id": "good-crud-index", "fixture": "good/crud_index.html", "as_path": "templates/demo/crud_index.html", "expect_rules": []}
+{"id": "ui001-full-width-field", "fixture": "bad/full_width_field.html", "as_path": "templates/demo/x.html", "expect_rules": ["UI001"]}
+{"id": "ui002-optional-label", "fixture": "bad/optional_label.html", "as_path": "templates/demo/x.html", "expect_rules": ["UI002"]}
+{"id": "ui006-drawer-width", "fixture": "bad/drawer_width.html", "as_path": "templates/demo/x.html", "expect_rules": ["UI006"]}
+{"id": "ui007-drawer-form-columns", "fixture": "bad/drawer_form_columns.html", "as_path": "templates/demo/_x_drawer_form.html", "expect_rules": ["UI007"]}
+{"id": "old-filters", "fixture": "bad/old_filters.html", "as_path": "templates/demo/x.html", "expect_rules": ["UI003", "UI004", "UI005", "UI013"]}
+{"id": "ui013-post-without-validation", "fixture": "bad/post_without_validation.html", "as_path": "templates/demo/x.html", "expect_rules": ["UI013"]}
+{"id": "legacy-js-inline", "fixture": "bad/legacy_js.html", "as_path": "templates/demo/x.html", "expect_rules": ["UI008", "UI009", "UI010", "UI011", "UI012"]}

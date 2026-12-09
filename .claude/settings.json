@@ -27,6 +27,18 @@
         ]
       }
     ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .claude/hooks/post_edit_audit.py",
+            "statusMessage": "Auditando contra el estándar del harness..."
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
@@ -38,5 +50,14 @@
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "frontend-design@claude-plugins-official": true,
+    "code-review@claude-plugins-official": true,
+    "pr-review-toolkit@claude-plugins-official": true,
+    "hookify@claude-plugins-official": true,
+    "security-guidance@claude-plugins-official": true,
+    "claude-md-management@claude-plugins-official": true,
+    "impeccable@impeccable": true
   }
 }
