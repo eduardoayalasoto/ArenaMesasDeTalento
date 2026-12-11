@@ -29,8 +29,8 @@ Lucide, sin emojis).
 - **Pruebas compactas por escenario** (pytest contra Neon, `--reuse-db`, nunca en paralelo); usuarios
   de prueba con `password=None`. No cambiar la infraestructura de pruebas a SQLite.
   Local: `.\.venv\Scripts\python.exe scripts/pytest_changed.py [extra]` (tests modificados +
-  guardas, ≤ 3 min). La **suite completa la corre CI** (`.github/workflows/tests.yml`, Postgres local
-  del runner) en cada push a `main`: revisar que quede en verde (`gh run list`).
+  guardas, ≤ 3 min). No hay CI (se retiró a petición del dueño): la suite completa solo se corre
+  a mano cuando se pida.
 
 ## Entorno
 - Windows + OneDrive, **sin Node**. CSS: `.\build_css.ps1` (tailwindcss.exe v4 standalone +
@@ -60,7 +60,7 @@ Lucide, sin emojis).
 
 ## Harness estricto (`docs/HARNESS.md`)
 Contrato ejecutable `harness/standards/ui_contract.json` + `scripts/harness_audit.py` (ratchet contra `harness/baseline.json`), evals del auditor
-(`harness/evals/run_evals.py`), hook PostToolUse `post_edit_audit.py`, Stop hook y CI. **Antes de dar por hecha una pantalla o cambio de backend,
+(`harness/evals/run_evals.py`), hook PostToolUse `post_edit_audit.py`, Stop hook. **Antes de dar por hecha una pantalla o cambio de backend,
 invoca el agente `harness-evaluator`** (independiente: audita y mide a 1280/768 px; no se califica el propio trabajo). Toda corrección repetida
 del dueño = regla nueva en el contrato + fixture malo + caso en `cases.jsonl`.
 

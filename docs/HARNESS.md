@@ -10,7 +10,7 @@ Estructura basada en [awesome-harness-engineering](https://github.com/walkinglab
 | Restricciones ejecutables | Contrato de reglas (regex / must_contain) | `harness/standards/ui_contract.json` |
 | Sensor inmediato | Audita el archivo recién editado (PostToolUse) | `.claude/hooks/post_edit_audit.py` |
 | Compuerta de cierre | Stop hook: harness + CSS + migraciones + paridad | `.claude/hooks/stop_checks.py` |
-| Compuerta de merge | CI corre auditor + evals + suite | `.github/workflows/tests.yml` |
+| Compuerta de merge | Sin CI (retirado); auditor + evals corren local y en el Stop hook | `scripts/harness_audit.py` |
 | Ratchet | Violaciones históricas congeladas; solo pueden BAJAR | `harness/baseline.json` |
 | Evals del harness | Fixtures buenos/malos: ¿el auditor atrapa lo que debe? | `harness/evals/` |
 | Evaluador independiente | Agente que NO escribe código: audita y mide en navegador | `.claude/agents/harness-evaluator.md` |
@@ -20,7 +20,7 @@ Estructura basada en [awesome-harness-engineering](https://github.com/walkinglab
 1. Implementa (frontend/backend) siguiendo la skill `arena-crud-screen`.
 2. Cada edición de plantilla/vista se audita sola (PostToolUse); una regresión se devuelve al agente en ese turno.
 3. Antes de dar por hecho: invoca `harness-evaluator` (audit + evals + pruebas acotadas + medición a 1280/768 px).
-4. Stop hook bloquea el cierre si hay regresión. CI repite todo en cada push.
+4. Stop hook bloquea el cierre si hay regresión. Ya no hay CI: la verificación es local.
 
 ## Reglas del ratchet
 - `strict: true` = cero tolerancia en todo el repo (ancho completo, «(opcional)», drawer ≠ 1/3, falta botón «+ Nuevo»).
