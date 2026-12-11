@@ -21,13 +21,7 @@
         {% for u in users %}
           <tr id="user-row-{{ u.pk }}" class="hover:bg-base-200/50 transition-colors">
             <td class="px-4 py-2.5">
-              <div class="flex items-center gap-3 min-w-0">
-                {% include "partials/avatar.html" with subject=u size="w-9 h-9" mini=True %}
-                <div class="min-w-0">
-                  <p class="font-medium text-base-content truncate">{{ u.full_name }}</p>
-                  <p class="text-sm text-base-content/60 truncate">{{ u.email }}</p>
-                </div>
-              </div>
+              {% include "components/_person_cell.html" with person=u sub=u.email %}
               {# En pantallas chicas las columnas se ocultan: lo crítico baja como segunda línea. #}
               <p class="mt-1 text-sm text-base-content/70 md:hidden">{% if u.area %}{% if u.area.department %}{{ u.area.department.name }} · {% endif %}{{ u.area.name }}{% else %}Sin posición{% endif %}{% if u.level %} · {{ u.level.name }}{% endif %}</p>
               {% if not u.is_active %}<span class="mt-1 badge badge-soft badge-error whitespace-nowrap sm:hidden">Inactivo</span>

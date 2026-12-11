@@ -14,10 +14,7 @@
         {% for p in page %}
           <tr class="hover:bg-base-200/50 transition-colors">
             <td class="px-4 py-2.5">
-              <div class="flex items-center gap-3">
-                {% include "partials/avatar.html" with subject=p size="w-9 h-9" mini=True %}
-                <span class="font-medium text-base-content">{{ p.full_name }}</span>
-              </div>
+              {% include "components/_person_cell.html" with person=p sub=p.email %}
             </td>
             <td class="px-4 py-2.5 hidden md:table-cell text-base-content/75">{{ p.area.full_name|default:"Sin área" }}{% if p.level %} · {{ p|puesto }}{% endif %}</td>
             <td class="px-4 py-2.5 text-right tabular-nums">{{ p.courses_done }}</td>

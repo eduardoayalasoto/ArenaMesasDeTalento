@@ -27,6 +27,7 @@ LEGACY = {
     "arena_attendance.view":          (N,   N,   N,   T),
     "arena_meetings.manage":         (N,   N,   N,   T),
     "arena_scheme.manage":           (N,   N,   N,   T),
+    "arena_learn.manage":            (N,   N,   N,   T),
     "arena_scores.view":             (N,   N,   N,   T),
     "arena_scores.adjust":           (N,   N,   N,   T),
     "feedback.view":                  (A,   A,   A,   T),

@@ -180,6 +180,8 @@ NAV: tuple[NavCategory, ...] = (
                 group="Comité"),
         NavItem("Esquema de Impacto Arena", "arena_impact:scheme", "sliders-horizontal", ("arena_scheme.manage", P),
                 also_active=("arena_impact:scheme_new", "arena_impact:scheme_edit"), group="Impacto Arena"),
+        NavItem("Criterios de Arena Learn", "arena_impact:learn", "graduation-cap", ("arena_learn.manage", P),
+                also_active=("arena_impact:learn_new", "arena_impact:learn_edit"), group="Impacto Arena"),
         NavItem("Cargar asistencia", "arena_impact:upload", "upload", ("arena_attendance.manage", P),
                 also_active=("arena_impact:review",), group="Impacto Arena"),
         NavItem("Matriz de asistencia", "arena_impact:matrix", "table-properties", ("arena_attendance.view", P),

@@ -595,11 +595,13 @@ def _scheme_context(request, period, scheme, *, form=None, errors=None, posted=N
         if posted is not None:   # tras un error se conserva lo que la persona escribió
             vals = [posted.get((d.id, m.id), v) for m, v in r["values"]]
             r["values"] = [(m, x) for (m, _v), x in zip(r["values"], vals, strict=True)]
-            r["total"] = sum(vals)
+            r["learn"] = posted.get((d.id, sch.LEARN), r["learn"])
+            r["total"] = sum(vals, r["learn"])
             r["ok"] = r["total"] == sch.HUNDRED
         r["error"] = errors.get(d.id, "")
         for m, v in r["values"]:
             init[f"{d.id}_{m.id}"] = float(v)
+        init[f"{d.id}_learn"] = float(r["learn"])
     return {
         "period": period, "scheme": scheme, "meetings": meetings, "rows": rows, "form": form,
         "readonly": scheme.is_frozen or period.status == "CERRADO",
@@ -635,6 +637,10 @@ def _scheme_rows(request):
                 if pct > 0:
                     spread.setdefault(mid, []).append(pct)
         # Una pill por reunión con ponderación: «Junta Semanal 70–100 %» (o «100 %» si es igual en todas las áreas).
+        learn_pcts = [p for p in sch.learn_by_dept(scheme_obj).values() if p > 0]
+        if learn_pcts:
+            spread[0] = learn_pcts
+            names[0] = "Arena Learn"
         scheme_obj.pills = sorted(
             ({"name": names.get(mid, "—"),
               "pct": f"{min(v):g}" if min(v) == max(v) else f"{min(v):g}–{max(v):g}"} for mid, v in spread.items()),

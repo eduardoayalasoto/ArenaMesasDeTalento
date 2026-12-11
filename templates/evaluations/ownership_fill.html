@@ -76,13 +76,7 @@
     <dl class="grid gap-px bg-base-300 border-t border-base-300 rounded-b-2xl overflow-hidden sm:grid-cols-3">
       <div class="bg-base-100 px-5 py-4">
         <dt class="text-sm text-base-content/60">Persona evaluada</dt>
-        <dd class="mt-1.5 flex items-center gap-2.5 min-w-0">
-          {% include "partials/avatar.html" with subject=evaluation.user size="w-8 h-8" mini=True %}
-          <span class="min-w-0">
-            <span class="block font-medium text-base-content truncate">{{ evaluation.user.full_name }}</span>
-            <span class="block text-sm text-base-content/60 truncate">{{ evaluation.template.area.full_name }} · {{ evaluation.template|puesto_de }}</span>
-          </span>
-        </dd>
+        <dd class="mt-1.5" title="{{ evaluation.template.area.full_name }} · {{ evaluation.template|puesto_de }}">{% include "components/_person_cell.html" with person=evaluation.user sub=evaluation.user.email %}</dd>
       </div>
 
       <div class="bg-base-100 px-5 py-4">

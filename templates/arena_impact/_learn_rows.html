@@ -1,0 +1,36 @@
+{# Índice de criterios de Arena Learn: una fila por periodo. Acción: «Ver y editar» (no se elimina). #}
+<div id="learn-results">
+  <div class="bg-base-100 border border-base-300 rounded-2xl shadow-sm">
+    <table class="table">
+      <thead class="bg-base-200/50 text-base-content/75 text-left">
+        <tr>
+          <th class="px-4 py-3 font-medium min-w-32 whitespace-nowrap">Periodo</th>
+          <th class="px-4 py-3 font-medium">Estado del periodo</th>
+          <th class="px-4 py-3 font-medium">Reglas de calificación</th>
+          <th class="px-4 py-3 font-medium text-right">Acciones</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-base-200">
+        {% for c in rows %}
+          <tr class="hover:bg-base-200/50 transition-colors">
+            <td class="px-4 py-2.5 pr-8 font-medium text-base-content whitespace-nowrap min-w-32">{{ c.period.name }}</td>
+            <td class="px-4 py-2.5 whitespace-nowrap"><span class="badge badge-soft whitespace-nowrap">{{ c.period.get_status_display }}</span></td>
+            <td class="px-4 py-2.5">
+              <div class="flex flex-wrap gap-1.5">
+                {% for r in c.summary %}<span class="badge badge-soft badge-primary gap-1"><b class="tabular-nums">{{ r.grade }}</b> {{ r.text }}</span>{% empty %}<span class="text-base-content/60">Sin reglas: todos obtienen {{ c.base_grade }}</span>{% endfor %}
+              </div>
+            </td>
+            <td class="px-4 py-2.5">
+              <div class="flex items-center justify-end">
+                {% url 'arena_impact:learn_edit' c.pk as edit_url %}
+                {% include "components/_row_action.html" with kind="edit" label="Ver y editar" hx_get=edit_url hx_target="#learn-drawer-body" hx_swap="innerHTML" extra_attrs='hx-on::before-request="window.openLearnDrawer()"' %}
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">{% include "components/_empty_state.html" with icon="graduation-cap" message="Todavía no hay criterios. Crea los del periodo vigente con «Nuevo criterio»." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

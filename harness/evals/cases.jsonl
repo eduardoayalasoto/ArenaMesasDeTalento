@@ -6,3 +6,4 @@
 {"id": "old-filters", "fixture": "bad/old_filters.html", "as_path": "templates/demo/x.html", "expect_rules": ["UI003", "UI004", "UI005", "UI013"]}
 {"id": "ui013-post-without-validation", "fixture": "bad/post_without_validation.html", "as_path": "templates/demo/x.html", "expect_rules": ["UI013"]}
 {"id": "legacy-js-inline", "fixture": "bad/legacy_js.html", "as_path": "templates/demo/x.html", "expect_rules": ["UI008", "UI009", "UI010", "UI011", "UI012"]}
+{"id": "ui016-hand-made-person-cell", "fixture": "bad/hand_made_person_cell.html", "as_path": "templates/demo/x.html", "expect_rules": ["UI016"]}

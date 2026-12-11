@@ -153,7 +153,7 @@
       <section class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-5">
         <h4 class="font-semibold text-base-content text-base">Por decidir: {{ req.get_current_stage_display }}</h4>
         <ul class="mt-2 space-y-1 text-base text-base-content/80">
-          {% for u in current_approvers %}<li class="flex items-center gap-2">{% include "partials/avatar.html" with subject=u size="w-6 h-6" mini=True %} {{ u.full_name }}</li>{% empty %}<li class="text-base-content/60">Sin aprobador disponible.</li>{% endfor %}
+          {% for u in current_approvers %}<li>{% include "components/_person_cell.html" with person=u sub=u.email %}</li>{% empty %}<li class="text-base-content/60">Sin aprobador disponible.</li>{% endfor %}
         </ul>
         {% if can_reassign %}
           <details class="mt-3">

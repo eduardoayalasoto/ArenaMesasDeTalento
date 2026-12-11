@@ -172,3 +172,21 @@ def test_meetings_catalog_is_an_index_with_drawer_and_safe_removal(series, event
     assert MeetingSeries.objects.filter(pk=series.pk).exists()           # con historial no se elimina
     client.post(reverse("arena_impact:meeting_delete", args=[event.pk]))
     assert not MeetingSeries.objects.filter(pk=event.pk).exists()        # sin sesiones ni ponderación sí
+
+
+def test_editing_an_existing_meeting_saves_and_explains_what_is_missing(series, nov_period, client):
+    """Regresión: guardar una reunión existente daba 500 (se leían errores antes de fijar el horario anterior)."""
+    from datetime import time
+
+    from apps.arena_impact.models import MeetingSession
+
+    client.force_login(_as("tali.g@arena-analytics.com", "talento", role="TALENTO"))
+    MeetingSession.objects.create(series=series, date=date(2026, 11, 6), reported_start=time(10, 0),
+                                  reported_end=time(11, 0), period=nov_period)
+    url = reverse("arena_impact:meeting_edit", args=[series.pk])
+    data = {"name": series.name, "kind": "SERIES", "weekdays": ["0"], "start_time": "10:00", "end_time": "11:00"}
+    r = client.post(url, data, HTTP_HX_REQUEST="true")
+    assert r.status_code == 200 and "Marca esta casilla para confirmar" in r.content.decode()   # explica por qué no guarda
+    r = client.post(url, {**data, "confirm_reclassify": "on"}, HTTP_HX_REQUEST="true")
+    series.refresh_from_db()
+    assert r.status_code == 200 and series.weekdays == [0]

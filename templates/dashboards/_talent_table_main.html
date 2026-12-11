@@ -101,15 +101,9 @@
           {% for row in rows %}
             <tr class="hover:bg-base-200/50 transition">
               <td class="px-3 py-3">
-                <div class="flex items-center gap-3">
-                  {% include "partials/avatar.html" with subject=row.user size="w-9 h-9" mini=True %}
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-1.5 min-w-0">
-                      <p class="font-medium text-base-content truncate">{{ row.user.full_name }}</p>
-                      {% if row.mesa_ready %}<span class="badge bg-success/10 text-success shrink-0">Listo</span>{% endif %}
-                    </div>
-                    <p class="text-base text-base-content/60 truncate">{{ row.user.area.full_name|default:"Sin área" }} · {{ row.user|puesto|default:"Sin nivel" }}</p>
-                  </div>
+                <div class="flex items-center gap-2 min-w-0" title="{{ row.user.area.full_name|default:'Sin área' }} · {{ row.user|puesto|default:'Sin nivel' }}">
+                  {% include "components/_person_cell.html" with person=row.user sub=row.user.email %}
+                  {% if row.mesa_ready %}<span class="badge bg-success/10 text-success shrink-0">Listo</span>{% endif %}
                 </div>
               </td>
               <td class="px-3 py-3 text-center tabular-nums hidden sm:table-cell">

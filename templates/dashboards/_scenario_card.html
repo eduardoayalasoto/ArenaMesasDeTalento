@@ -4,11 +4,5 @@ Params: user{% endcomment %}
      data-user-id="{{ user.pk }}"
      data-area="{{ user.area.code|default:'' }}"
      data-level="{{ user.level.code|default:'' }}">
-  {% include "partials/avatar.html" with subject=user size="w-8 h-8" mini=True %}
-  <div class="min-w-0">
-    <p class="text-base font-medium text-base-content truncate">{{ user.full_name }}</p>
-    <p class="text-base text-base-content/60 truncate">
-      {{ user.area.code|default:"—" }} · {{ user.level.code|default:"—" }}
-    </p>
-  </div>
+  <div title="{{ user.area.code|default:'—' }} · {{ user.level.code|default:'—' }}">{% include "components/_person_cell.html" with person=user sub=user.email %}</div>
 </div>

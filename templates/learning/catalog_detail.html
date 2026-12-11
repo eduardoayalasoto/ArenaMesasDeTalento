@@ -45,9 +45,7 @@
         {% for rv in reviews %}
           <article class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-5">
             <div class="flex items-center justify-between gap-3">
-              <a href="{% url 'learning:person_profile' rv.request.user.pk %}" class="flex items-center gap-2 text-base font-medium text-base-content hover:underline">
-                {% include "partials/avatar.html" with subject=rv.request.user size="w-8 h-8" mini=True %} {{ rv.request.user.full_name }}
-              </a>
+              {% url 'learning:person_profile' rv.request.user.pk as reviewer_url %}{% include "components/_person_cell.html" with person=rv.request.user sub=rv.request.user.email link=reviewer_url %}
               {% include "learning/_stars.html" with value=rv.rating %}
             </div>
             <p class="mt-2 text-base text-base-content/80 whitespace-pre-line">{{ rv.opinion }}</p>

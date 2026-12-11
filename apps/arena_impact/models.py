@@ -442,3 +442,92 @@ class ImpactAdjustment(models.Model):
 
     class Meta:
         ordering = ["created_at", "id"]
+
+
+# --- Arena Learn como factor de Impacto Arena (spec 014) ----------------------------------------
+
+LEARN_FACTOR = "Arena Learn"
+
+
+class SchemeLearnWeight(models.Model):
+    """Ponderación (%) de Arena Learn para un área en un esquema; entra en la suma de 100 de la fila (0 por omisión)."""
+
+    scheme = models.ForeignKey(ImpactScheme, on_delete=models.CASCADE, related_name="learn_weights")
+    department = models.ForeignKey("catalog.Department", on_delete=models.CASCADE, related_name="+")
+    weight_pct = models.DecimalField("ponderación (%)", max_digits=5, decimal_places=2, default=0)
+    history = HistoricalRecords()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["scheme", "department"], name="uniq_scheme_dept_learn"),
+            models.CheckConstraint(condition=models.Q(weight_pct__gte=0) & models.Q(weight_pct__lte=100),
+                                   name="scheme_learn_weight_0_100"),
+        ]
+
+
+class LearnCriteria(models.Model):
+    """Criterios con los que se califica Arena Learn en un periodo (uno por semestre). Solo Talento los define.
+
+    La calificación (0–4) de una persona es la MÁS ALTA entre las reglas que cumple; si no cumple ninguna, `base_grade`.
+    """
+
+    period = models.OneToOneField("catalog.EvaluationPeriod", on_delete=models.CASCADE, related_name="learn_criteria")
+    base_grade = models.PositiveSmallIntegerField("calificación si no cumple ninguna regla", default=0)
+    note = models.TextField("nota", blank=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    updated_at = models.DateTimeField(auto_now=True)
+    history = HistoricalRecords()
+
+    class Meta:
+        verbose_name = "criterios de Arena Learn"
+        verbose_name_plural = "criterios de Arena Learn"
+        constraints = [models.CheckConstraint(condition=models.Q(base_grade__lte=4), name="learn_base_grade_0_4")]
+
+    def __str__(self):
+        return f"Criterios de Arena Learn {self.period}"
+
+
+class LearnRule(models.Model):
+    """«Si cumple TODAS estas condiciones, obtiene esta calificación». Una calificación puede tener varias reglas."""
+
+    criteria = models.ForeignKey(LearnCriteria, on_delete=models.CASCADE, related_name="rules")
+    grade = models.PositiveSmallIntegerField("calificación", help_text="De 0 a 4.")
+    history = HistoricalRecords()
+
+    class Meta:
+        ordering = ["-grade", "id"]
+        constraints = [models.CheckConstraint(condition=models.Q(grade__lte=4), name="learn_rule_grade_0_4")]
+
+
+class LearnCondition(models.Model):
+    """Una condición medible dentro de una regla: «al menos N cursos (o horas) de un tipo, etiqueta o curso concretos»."""
+
+    class Metric(models.TextChoices):
+        COURSES = "COURSES", "Cursos concluidos"
+        HOURS = "HOURS", "Horas de aprendizaje concluidas"
+
+    rule = models.ForeignKey(LearnRule, on_delete=models.CASCADE, related_name="conditions")
+    metric = models.CharField("qué se mide", max_length=8, choices=Metric.choices, default=Metric.COURSES)
+    minimum = models.DecimalField("mínimo requerido", max_digits=6, decimal_places=1, default=1)
+    kind = models.CharField("solo de este tipo", max_length=16, blank=True, default="",
+                            help_text="Vacío: cualquier tipo de aprendizaje.")
+    tag = models.ForeignKey("learning.Tag", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    course = models.ForeignKey("learning.CatalogCourse", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    history = HistoricalRecords()
+
+    class Meta:
+        ordering = ["id"]
+        constraints = [models.CheckConstraint(condition=models.Q(minimum__gt=0), name="learn_condition_min_gt_0")]
+
+
+class LearnScore(models.Model):
+    """Calificación 0–4 de Arena Learn de una persona en un periodo (se recalcula con los criterios del periodo)."""
+
+    period = models.ForeignKey("catalog.EvaluationPeriod", on_delete=models.CASCADE, related_name="+")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="learn_scores")
+    score = models.DecimalField(max_digits=3, decimal_places=2, null=True, blank=True)
+    explanation = models.JSONField(default=dict, blank=True)
+    computed_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["period", "user"], name="uniq_learnscore")]

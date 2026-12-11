@@ -6,9 +6,7 @@
 
 <div class="space-y-6">
   <section class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-6">
-    <a href="{% url 'learning:person_profile' course.user.pk %}" class="flex items-center gap-2 text-base text-base-content/70 hover:underline mb-4">
-      {% include "partials/avatar.html" with subject=course.user size="w-8 h-8" mini=True %} {{ course.user.full_name }}
-    </a>
+    <div class="mb-4">{% url 'learning:person_profile' course.user.pk as owner_url %}{% include "components/_person_cell.html" with person=course.user sub=course.user.email link=owner_url %}</div>
     <div class="flex flex-wrap items-center gap-2">
       <h3 class="text-lg font-semibold text-base-content">{{ course.name }}</h3>
       {% include "learning/_badge.html" with tone=course.status_tone label=course.status_display %}

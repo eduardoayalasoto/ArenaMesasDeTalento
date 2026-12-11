@@ -30,13 +30,8 @@ por total descendente.
             {% for row in pending_rows %}
               <tr class="hover:bg-base-200/50 transition align-top">
                 <td class="px-3 py-3">
-                  <a href="{% url 'dashboards:talent_person' pk=row.user.pk %}" class="flex items-center gap-3 group">
-                    {% include "partials/avatar.html" with subject=row.user size="w-9 h-9" mini=True %}
-                    <div class="min-w-0">
-                      <p class="font-medium text-base-content truncate group-hover:underline">{{ row.user.full_name }}</p>
-                      <p class="text-base text-base-content/60 truncate">{{ row.user.area.full_name|default:"Sin área" }} · {{ row.user|puesto|default:"Sin nivel" }}</p>
-                    </div>
-                  </a>
+                  {% url 'dashboards:talent_person' pk=row.user.pk as person_url %}
+                  {% include "components/_person_cell.html" with person=row.user sub=row.user.email link=person_url %}
                 </td>
                 <td class="px-3 py-3">
                   <div class="space-y-1.5">

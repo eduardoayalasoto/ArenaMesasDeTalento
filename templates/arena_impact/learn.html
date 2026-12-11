@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load filter_tags %}
+{# Criterios de Arena Learn: CRUD con un solo criterio por periodo (1 a 1). Se crea y se edita; no se elimina. #}
+{% block content %}
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div class="max-w-3xl">
+      <h2 class="text-xl font-semibold text-base-content">Criterios de Arena Learn</h2>
+      <p class="text-base-content/75">Cómo se califica de 0 a 4 el aprendizaje de cada persona en un semestre. Cada calificación se define con reglas («si cumple estas condiciones, obtiene N»), así que puedes cambiarlas cada semestre sin tocar el sistema. Cuánto pesa Arena Learn se define en el Esquema de Impacto Arena.</p>
+    </div>
+    {% url 'arena_impact:learn_new' as new_url %}
+    {% if can_create %}
+      {% include "components/_create_button.html" with label="Nuevo criterio" hx_get=new_url hx_target="#learn-drawer-body" hx_swap="innerHTML" extra_attrs='hx-on::before-request="window.openLearnDrawer()"' %}
+    {% else %}
+      <span class="tooltip tooltip-left before:max-w-64 before:whitespace-normal" data-tip="Todos los periodos ya tienen sus criterios (uno por periodo). Para uno nuevo, crea antes el periodo en Modelo de evaluación → Periodos.">
+        {% include "components/_create_button.html" with label="Nuevo criterio" extra_attrs='disabled aria-disabled="true"' %}
+      </span>
+    {% endif %}
+  </div>
+
+  {% url 'arena_impact:learn' as list_url %}
+  {% filter_bar url=list_url target="#learn-results" cols=3 clear_url=clear_url %}
+    {% include "components/_search_input.html" with name="q" value=q placeholder="Buscar periodo…" %}
+    {% include "components/_select_filter.html" with name="state" all_label="Todos los estados del periodo" options=state_options selected=state %}
+  {% endfilter_bar %}
+
+  <div class="hidden" aria-hidden="true" hx-get="{{ list_url }}" hx-trigger="learn-changed from:body" hx-include="#filter-form"
+       hx-target="#learn-results" hx-select="#learn-results" hx-swap="outerHTML"></div>
+
+  {% include "arena_impact/_learn_rows.html" %}
+
+  {% include "components/_drawer.html" with id="learn-drawer" title="Criterios de Arena Learn" open_event="open-learn-drawer" close_event="close-learn-drawer" body_id="learn-drawer-body" %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  window.openLearnDrawer = function () {
+    document.getElementById("learn-drawer-body").innerHTML =
+      '<div class="flex items-center justify-center py-10 text-base-content/75"><span class="loading loading-spinner loading-md" role="status" aria-label="Cargando"></span></div>';
+    window.dispatchEvent(new CustomEvent("open-learn-drawer"));
+  };
+</script>
+{% endblock %}

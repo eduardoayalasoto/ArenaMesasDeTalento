@@ -6,7 +6,13 @@ from django.urls import reverse
 
 from django.db.models import Case, IntegerField, Value, When
 
-from apps.arena_impact.models import JustificationItem, MeetingSeries, MeetingSession, SessionOutcome
+from apps.arena_impact.models import (
+    JustificationItem,
+    LearnCondition,
+    MeetingSeries,
+    MeetingSession,
+    SessionOutcome,
+)
 from apps.catalog.models import Department, EvaluationPeriod, Project
 from apps.core.forms import field_classes
 from apps.core.services import arena_attendance_params as ap
@@ -413,6 +419,8 @@ class MeetingForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         inst = self.instance
+        # Antes de _style(): leer los errores de un form enlazado ejecuta clean(), que ya necesita el horario anterior.
+        self._old_schedule = self._schedule_of(inst) if inst.pk else None
         if inst.pk:
             self.initial["weekdays"] = [str(d) for d in inst.weekdays or []]
             self.initial["event_dates_text"] = ", ".join(inst.event_dates or [])
@@ -429,7 +437,6 @@ class MeetingForm(forms.ModelForm):
         self.fields["weekdays"].widget.attrs.pop("class", None)
         self.fields["kind"].widget.attrs["x-model"] = "kind"
         self.fields["confirm_reclassify"].widget.attrs["class"] = "checkbox"
-        self._old_schedule = self._schedule_of(inst) if inst.pk else None
 
     @staticmethod
     def _schedule_of(m):
@@ -526,13 +533,16 @@ class SchemeForm(forms.Form):
     def __init__(self, *args, departments, meetings, **kwargs):
         super().__init__(*args, **kwargs)
         self.departments, self.meetings = departments, meetings
+        errs = {"invalid": "Escribe un número.", "min_value": "No puede ser negativa.",
+                "max_value": "No puede pasar de 100.", "max_decimal_places": "Máximo dos decimales."}
         for d in departments:
             for m in meetings:
                 self.fields[f"w_{d.id}_{m.id}"] = forms.DecimalField(
                     required=False, min_value=0, max_value=100, decimal_places=2, max_digits=5,
-                    label=f"Ponderación de {m.name} en {d.name}",
-                    error_messages={"invalid": "Escribe un número.", "min_value": "No puede ser negativa.",
-                                    "max_value": "No puede pasar de 100.", "max_decimal_places": "Máximo dos decimales."})
+                    label=f"Ponderación de {m.name} en {d.name}", error_messages=errs)
+            self.fields[f"w_{d.id}_learn"] = forms.DecimalField(
+                required=False, min_value=0, max_value=100, decimal_places=2, max_digits=5,
+                label=f"Ponderación de Arena Learn en {d.name}", error_messages=errs)
 
     def values(self) -> dict:
         from decimal import Decimal
@@ -542,6 +552,8 @@ class SchemeForm(forms.Form):
             for m in self.meetings:
                 v = self.cleaned_data.get(f"w_{d.id}_{m.id}")
                 out[(d.id, m.id)] = (v if v is not None else Decimal("0")).quantize(Decimal("0.01"))
+            lv = self.cleaned_data.get(f"w_{d.id}_learn")
+            out[(d.id, "learn")] = (lv if lv is not None else Decimal("0")).quantize(Decimal("0.01"))
         return out
 
 
@@ -588,3 +600,71 @@ class ScoresFilterForm(forms.Form):
         self.fields["department"].empty_label = "Todas las áreas"
         self.fields["q"].widget.attrs["placeholder"] = "Buscar persona…"
         _style(self)
+
+
+# --- Criterios de Arena Learn (spec 014) --------------------------------------------------------
+
+GRADE_CHOICES = [(i, str(i)) for i in range(0, 5)]
+
+
+class LearnCriteriaNewForm(forms.Form):
+    period = forms.ModelChoiceField(queryset=EvaluationPeriod.objects.none(), label="Periodo",
+                                    help_text="Solo aparecen los periodos que todavía no tienen criterios (uno por semestre).")
+
+    def __init__(self, *args, available, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["period"].queryset = available
+        self.fields["period"].error_messages["required"] = "Elige un periodo."
+        _style(self)
+
+
+class LearnCriteriaForm(forms.Form):
+    base_grade = forms.TypedChoiceField(choices=GRADE_CHOICES, coerce=int, label="Calificación si no cumple ninguna regla",
+                                        help_text="Lo que obtiene quien no cumple ninguna regla de abajo (normalmente 0).")
+    note = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 2}), label="Nota del criterio",
+                           help_text="Por qué se califica así este semestre.")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _style(self)
+
+
+class LearnRuleForm(forms.Form):
+    grade = forms.TypedChoiceField(choices=GRADE_CHOICES, coerce=int, label="Calificación que otorga",
+                                   help_text="Quien cumpla todas las condiciones de la regla obtiene esta calificación.")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _style(self)
+
+
+class LearnConditionForm(forms.ModelForm):
+    """Una condición medible de una regla: qué se mide, el mínimo y, si hace falta, de qué tipo, etiqueta o curso."""
+
+    kind = forms.ChoiceField(required=False, label="Solo de este tipo", help_text="Vacío: cualquier tipo de aprendizaje.")
+
+    class Meta:
+        model = LearnCondition
+        fields = ["metric", "minimum", "kind", "tag", "course"]
+        labels = {"metric": "Qué se mide", "minimum": "Mínimo requerido", "tag": "Solo con esta etiqueta",
+                  "course": "Solo de este curso"}
+        help_texts = {"minimum": "Se cumple con este valor o más.", "tag": "Vacío: cualquier etiqueta.",
+                      "course": "Vacío: cualquier curso. Sirve para pedir una certificación concreta."}
+
+    def __init__(self, *args, **kwargs):
+        from apps.learning.models import CatalogCourse, CourseKind, Tag
+
+        super().__init__(*args, **kwargs)
+        self.fields["kind"].choices = [("", "Cualquier tipo"), *CourseKind.choices]
+        self.fields["tag"].queryset = Tag.objects.filter(is_active=True)
+        self.fields["tag"].empty_label = "Cualquier etiqueta"
+        self.fields["course"].queryset = CatalogCourse.objects.filter(is_active=True)
+        self.fields["course"].empty_label = "Cualquier curso"
+        self.fields["minimum"].widget.attrs.update({"min": "0.5", "step": "0.5", "inputmode": "decimal"})
+        _style(self)
+
+    def clean_minimum(self):
+        v = self.cleaned_data["minimum"]
+        if v is None or v <= 0:
+            raise forms.ValidationError("Debe ser mayor a 0.")
+        return v

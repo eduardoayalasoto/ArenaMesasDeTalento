@@ -1,0 +1,14 @@
+{# Alta de criterios: solo se ofrecen periodos sin criterios (relación 1 a 1). #}
+<form method="post" hx-post="{% url 'arena_impact:learn_new' %}" hx-target="#learn-drawer-body" hx-swap="innerHTML"
+      hx-disabled-elt="find button[type=submit]" data-validate novalidate>
+  {% csrf_token %}
+  <p class="text-base font-medium text-base-content mb-1">Nuevo criterio</p>
+  <p class="text-base text-base-content/75 mb-4">Elige el periodo. Se copian las reglas del periodo anterior para que solo ajustes lo que cambie.</p>
+  <div class="grid gap-x-4 grid-cols-1">
+    {% include "components/_form_field.html" with field=form.period help=form.period.help_text %}
+  </div>
+  <div class="flex items-center gap-3">
+    <button type="submit" class="btn btn-primary">Crear criterio</button>
+    <button type="button" class="btn btn-ghost" onclick="window.dispatchEvent(new CustomEvent('close-learn-drawer'))">Cancelar</button>
+  </div>
+</form>

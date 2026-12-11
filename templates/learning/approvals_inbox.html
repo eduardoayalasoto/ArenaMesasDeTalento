@@ -10,11 +10,11 @@
       {% with r=it.req %}
       <article class="bg-base-100 border border-base-300 rounded-2xl shadow-sm p-5" x-data="{ mode: null }">
         <div class="flex flex-wrap items-start justify-between gap-4">
-          <div class="flex items-start gap-3 min-w-0">
-            {% include "partials/avatar.html" with subject=r.user size="w-10 h-10" mini=True %}
+          <div class="min-w-0 space-y-2">
+            {% include "components/_person_cell.html" with person=r.user sub=r.user.email %}
             <div class="min-w-0">
               <a href="{% url 'learning:request_detail' r.pk %}" class="font-semibold text-base-content hover:underline">{{ r.name }}</a>
-              <p class="text-base text-base-content/70">{{ r.user.full_name }} · {{ r.user.area.full_name|default:"Sin área" }}{% if r.user.level %} · {{ r.user|puesto }}{% endif %}</p>
+              
               <p class="text-base text-base-content/60">{{ r.provider }} · {% if r.estimated_cost is not None %}${{ r.estimated_cost|floatformat:"0g" }} {{ r.currency }}{% else %}sin costo{% endif %} · {{ r.start_date_planned|date:"d/m/Y" }} – {{ r.end_date_planned|date:"d/m/Y" }}</p>
             </div>
           </div>

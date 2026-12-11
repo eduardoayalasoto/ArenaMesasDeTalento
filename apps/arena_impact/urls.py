@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from . import views
+from . import views, views_learn
 
 app_name = "arena_impact"
 
@@ -18,6 +18,14 @@ urlpatterns = [
     path("esquema/<int:pk>/", views.scheme_edit, name="scheme_edit"),
     path("esquema/guardar/", views.scheme_save, name="scheme_save"),
     path("esquema/copiar/", views.scheme_copy, name="scheme_copy"),
+    path("aprendizaje/", views_learn.learn_index, name="learn"),
+    path("aprendizaje/nuevo/", views_learn.learn_new, name="learn_new"),
+    path("aprendizaje/<int:pk>/", views_learn.learn_edit, name="learn_edit"),
+    path("aprendizaje/<int:pk>/guardar/", views_learn.learn_save, name="learn_save"),
+    path("aprendizaje/<int:pk>/regla/", views_learn.learn_rule_add, name="learn_rule_add"),
+    path("aprendizaje/regla/<int:pk>/eliminar/", views_learn.learn_rule_delete, name="learn_rule_delete"),
+    path("aprendizaje/regla/<int:pk>/condicion/", views_learn.learn_condition_add, name="learn_condition_add"),
+    path("aprendizaje/condicion/<int:pk>/eliminar/", views_learn.learn_condition_delete, name="learn_condition_delete"),
     path("calificaciones/", views.scores, name="scores"),
     path("calificaciones/exportar/", views.scores_export, name="scores_export"),
     path("calificaciones/publicar/", views.scores_publish, name="scores_publish"),

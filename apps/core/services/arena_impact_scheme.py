@@ -20,7 +20,11 @@ from django.utils import timezone
 
 from apps.core.services import arena_attendance_engine as engine
 from apps.core.services import arena_attendance_params as ap
+from apps.core.services import arena_learn_scoring as learn_scoring
 
+LEARN_NAME = "Arena Learn"
+
+LEARN = "learn"          # clave de la columna «Arena Learn» en la matriz: (área, LEARN)
 HUNDRED = Decimal("100.00")
 CENT = Decimal("0.01")
 Q2 = Decimal("0.01")
@@ -69,7 +73,11 @@ def _copy_weights(src, dst) -> int:
             for w in src.weights.all() if w.meeting_id in active_meetings or w.weight_pct > 0]
     m.SchemeWeight.objects.filter(scheme=dst).delete()
     m.SchemeWeight.objects.bulk_create(rows)
-    return len(rows)
+    m.SchemeLearnWeight.objects.filter(scheme=dst).delete()
+    learn_rows = [m.SchemeLearnWeight(scheme=dst, department_id=w.department_id, weight_pct=w.weight_pct)
+                  for w in src.learn_weights.all()]
+    m.SchemeLearnWeight.objects.bulk_create(learn_rows)
+    return len(rows) + len(learn_rows)
 
 
 @transaction.atomic
@@ -96,6 +104,8 @@ def freeze(period) -> None:
     snapshot = {
         "weights": [{"department": w.department.name, "meeting": w.meeting.name, "pct": float(w.weight_pct)}
                     for w in scheme.weights.select_related("department", "meeting")],
+        "learn": [{"department": w.department.name, "pct": float(w.weight_pct)}
+                  for w in scheme.learn_weights.select_related("department")],
         "meetings": {mt.name: {"kind": mt.kind, "rules": mt.rules} for mt in m.MeetingSeries.objects.all()},
         "params_version": getattr(ap.current(period.end_date)[1], "version", None),
         "adjust_cap": float(scheme.adjust_cap),
@@ -129,15 +139,20 @@ def weights_by_dept(scheme) -> dict[int, dict[int, Decimal]]:
     return out
 
 
+def learn_by_dept(scheme) -> dict[int, Decimal]:
+    return {w.department_id: w.weight_pct for w in scheme.learn_weights.all()}
+
+
 def build_matrix(scheme):
-    """Filas (área) × columnas (reunión) con las ponderaciones guardadas; lo no guardado va en 0."""
+    """Filas (área) × columnas (reunión + Arena Learn) con las ponderaciones guardadas; lo no guardado va en 0."""
     meetings = matrix_meetings(scheme)
-    saved = weights_by_dept(scheme)
+    saved, learn = weights_by_dept(scheme), learn_by_dept(scheme)
     rows = []
     for d in departments():
         vals = [saved.get(d.id, {}).get(mt.id, Decimal("0.00")) for mt in meetings]
-        total = sum(vals, Decimal("0"))
-        rows.append({"department": d, "values": list(zip(meetings, vals)), "total": total,
+        learn_val = learn.get(d.id, Decimal("0.00"))
+        total = sum(vals, learn_val)
+        rows.append({"department": d, "values": list(zip(meetings, vals)), "learn": learn_val, "total": total,
                      "ok": total == HUNDRED, "residual": HUNDRED - total})
     return meetings, rows
 
@@ -156,7 +171,7 @@ def validate_values(values: dict[tuple[int, int], Decimal], depts, meetings) -> 
     """Errores por área (id): cada fila debe sumar exactamente 100.00."""
     errors = {}
     for d in depts:
-        total = sum((values.get((d.id, mt.id), Decimal("0")) for mt in meetings), Decimal("0"))
+        total = sum((values.get((d.id, mt.id), Decimal("0")) for mt in meetings), values.get((d.id, LEARN), Decimal("0")))
         if total != HUNDRED:
             diff = HUNDRED - total
             sign = "faltan" if diff > 0 else "sobran"
@@ -189,6 +204,18 @@ def save_matrix(scheme, values: dict[tuple[int, int], Decimal], *, user=None, no
     m.SchemeWeight.objects.bulk_create(to_create)
     for w in to_update:           # una a una para dejar bitácora (simple_history)
         w.save()
+    learn_existing = {w.department_id: w for w in scheme.learn_weights.all()}
+    learn_changed = 0
+    for d in depts:
+        val = values.get((d.id, LEARN), Decimal("0.00"))
+        w = learn_existing.get(d.id)
+        if w is None:
+            m.SchemeLearnWeight.objects.create(scheme=scheme, department=d, weight_pct=val)
+            learn_changed += 1
+        elif w.weight_pct != val:
+            w.weight_pct = val
+            w.save()
+            learn_changed += 1
     scheme.status = "ACTIVE"
     if note is not None:
         scheme.note = note
@@ -196,7 +223,7 @@ def save_matrix(scheme, values: dict[tuple[int, int], Decimal], *, user=None, no
         scheme.created_by = scheme.created_by or user
     scheme.save()
     recompute(scheme.period)
-    return {"saved": len(to_create) + len(to_update), "errors": {}}
+    return {"saved": len(to_create) + len(to_update) + learn_changed, "errors": {}}
 
 
 def affected_counts(period) -> dict:
@@ -213,6 +240,7 @@ def preview(scheme, values: dict[tuple[int, int], Decimal], limit: int = 8) -> l
     results = (m.ImpactResult.objects.filter(period=scheme.period, department__isnull=False)
                .select_related("user", "department").order_by("department_id", "user__full_name"))
     seen: dict[int, int] = defaultdict(int)
+    learn = dict(m.LearnScore.objects.filter(period=scheme.period).values_list("user_id", "score"))
     scores: dict[int, dict[int, m.MeetingScore]] = defaultdict(dict)
     for ms in m.MeetingScore.objects.filter(period=scheme.period, status="OK"):
         scores[ms.user_id][ms.meeting_id] = ms
@@ -221,6 +249,8 @@ def preview(scheme, values: dict[tuple[int, int], Decimal], limit: int = 8) -> l
             continue
         seen[r.department_id] += 1
         parts = [(values.get((r.department_id, mid), Decimal("0")), ms.score) for mid, ms in scores[r.user_id].items()]
+        if r.user_id in learn:
+            parts.append((values.get((r.department_id, LEARN), Decimal("0")), learn[r.user_id]))
         proposed = combine(parts)
         rows.append({"user": r.user, "department": r.department, "current": r.calculated, "proposed": proposed})
     return rows
@@ -315,6 +345,9 @@ def recompute(period, *, user_ids=None) -> int:
         meetings += list(m.MeetingSeries.objects.filter(id__in=heavy_ids - have))
     acc = meeting_scores(period, meetings, ids)
     params_row = ap.current(period.end_date)[1]
+    learn_w = learn_by_dept(scheme) if scheme is not None else {}
+    learn_scores = learn_scoring.scores_for(period, ids)
+    learn_scoring.sync_scores(period, ids, learn_scores)
 
     existing_ms = {(x.meeting_id, x.user_id): x
                    for x in m.MeetingScore.objects.filter(period=period, user_id__in=ids)}
@@ -325,12 +358,13 @@ def recompute(period, *, user_ids=None) -> int:
     for u in people:
         dept = u.area.department if u.area_id and u.area.department_id else None
         row = weights.get(dept.id, {}) if dept else {}
+        learn_pct = learn_w.get(dept.id, Decimal("0")) if dept else Decimal("0")
         reasons = []
         if scheme is None:
             reasons.append("sin_esquema")
         elif dept is None:
             reasons.append("sin_area")
-        elif not any(w > 0 for w in row.values()):
+        elif not any(w > 0 for w in row.values()) and learn_pct <= 0:
             reasons.append("sin_esquema")
         if not u.is_active or (u.inactive_since and u.inactive_since <= period.end_date):
             reasons.append("baja")
@@ -358,6 +392,12 @@ def recompute(period, *, user_ids=None) -> int:
                               "score": float(score) if score is not None else None,
                               "faults": float(data["faults"]) if data else None,
                               "counted": data["counted"] if data else 0})
+        if learn_pct > 0:
+            learn_grade = learn_scores.get(u.id, (None, {}))[0]
+            parts.append((learn_pct, learn_grade))
+            breakdown.append({"meeting_id": None, "meeting": LEARN_NAME, "weight": float(learn_pct),
+                              "score": float(learn_grade) if learn_grade is not None else None,
+                              "faults": None, "counted": 0})
         calculated = combine(parts)
         if calculated is None and "sin_esquema" not in reasons and "sin_area" not in reasons:
             reasons.append("sin_datos")

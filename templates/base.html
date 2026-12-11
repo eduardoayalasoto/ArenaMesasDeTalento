@@ -46,7 +46,8 @@
       // Evita doble envío: deshabilita el botón tras enviar (sin perder su name/value).
       document.addEventListener('submit', function (e) {
         const btn = e.submitter;
-        if (!btn || btn.dataset.noLock) return;
+        // Los formularios de diálogo (tache y fondo de drawers/modales) solo cierran: nunca se bloquean.
+        if (!btn || btn.dataset.noLock || (e.target && e.target.method === 'dialog')) return;
         setTimeout(function () { btn.disabled = true; btn.classList.add('opacity-70', 'pointer-events-none'); }, 0);
       });
     </script>
@@ -99,15 +100,51 @@
       document.body.addEventListener("htmx:afterSwap", function (evt) { window.renderIcons(evt.detail.target || document); });
       document.body.addEventListener("htmx:oobAfterSwap", function (evt) { window.renderIcons(evt.detail.target || document); });
       document.body.addEventListener("htmx:load", function (evt) { window.renderIcons(evt.detail.elt || document); });
-      // Errores de red en htmx → toast amigable (flujo nunca bloqueado).
-      document.body.addEventListener("htmx:responseError", function (evt) {
-        var code = evt.detail.xhr ? evt.detail.xhr.status : 0;
-        var msg = code === 403 ? "No tienes permiso para esta acción." : code === 413 ? "El archivo es demasiado grande." : "No se pudo completar la acción. Intenta de nuevo.";
-        window.dispatchEvent(new CustomEvent("toast", { detail: { message: msg, variant: "error" } }));
-      });
-      document.body.addEventListener("htmx:sendError", function () {
-        window.dispatchEvent(new CustomEvent("toast", { detail: { message: "Sin conexión. Revisa tu internet e intenta de nuevo.", variant: "warning" } }));
-      });
+      // Red de seguridad de errores (htmx): la persona siempre sabe qué pasó y qué hacer; nunca un fallo en silencio.
+      (function () {
+        function toast(message, variant) {
+          window.dispatchEvent(new CustomEvent("toast", { detail: { message: message, variant: variant || "error" } }));
+        }
+        function hasOwnToast(xhr) {
+          try { return /"toast"/.test(xhr.getResponseHeader("HX-Trigger") || ""); } catch (e) { return false; }
+        }
+        function explain(code) {
+          if (code === 400 || code === 422) return "Hay datos que no son válidos. Revisa los campos marcados e intenta de nuevo.";
+          if (code === 401) return "Tu sesión terminó. Recarga la página e inicia sesión otra vez.";
+          if (code === 403) return "No tienes permiso para esta acción. Si crees que debería funcionar, avisa a Talento.";
+          if (code === 404) return "Ya no existe lo que intentas abrir o cambiar; quizá otra persona lo eliminó. Recarga la lista.";
+          if (code === 409) return "Alguien más cambió esto mientras lo editabas. Recarga y vuelve a intentarlo.";
+          if (code === 413) return "El archivo es demasiado grande.";
+          if (code === 429) return "Demasiados intentos seguidos. Espera un momento e inténtalo de nuevo.";
+          if (code >= 500) return "Algo falló de nuestro lado y no se guardó nada. Intenta de nuevo; si sigue igual, avisa a Talento con la hora exacta.";
+          return "No se pudo completar la acción. Intenta de nuevo.";
+        }
+        // Si un panel (drawer/modal) no pudo cargar, se cambia el spinner por un mensaje con salida clara.
+        function failPanel(evt, message) {
+          var t = evt.detail.target || evt.target;
+          if (!t || !t.closest || !t.closest("dialog") || !t.querySelector(".loading, [data-spinner]")) return;
+          t.innerHTML = '<div role="alert" class="alert alert-error text-base">' + message +
+            ' Puedes cerrar este panel con la X y volver a abrirlo.</div>';
+        }
+        document.body.addEventListener("htmx:responseError", function (evt) {
+          var xhr = evt.detail.xhr, code = xhr ? xhr.status : 0, msg = explain(code);
+          if (!(xhr && hasOwnToast(xhr))) toast(msg, code === 403 || code === 429 ? "warning" : "error");
+          failPanel(evt, msg);
+        });
+        document.body.addEventListener("htmx:sendError", function (evt) {
+          var msg = "Sin conexión con el servidor. No se guardó nada: revisa tu internet e inténtalo de nuevo.";
+          toast(msg, "warning");
+          failPanel(evt, msg);
+        });
+        document.body.addEventListener("htmx:timeout", function (evt) {
+          var msg = "El servidor tardó demasiado en responder. Es posible que no se haya guardado: revisa antes de repetir.";
+          toast(msg, "warning");
+          failPanel(evt, msg);
+        });
+        document.body.addEventListener("htmx:swapError", function () {
+          toast("La respuesta llegó incompleta y no se pudo mostrar. Recarga la página.", "error");
+        });
+      })();
     </script>
     {% block extra_scripts %}{% endblock %}
   </body>
